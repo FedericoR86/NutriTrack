@@ -1,0 +1,295 @@
+<script lang="ts">
+  import type { Impostazioni, TipoObiettivo } from '../lib/db/db';
+  import { NUTRIENTI_HOME, descriviObiettivo, type ChiaveHome } from '../lib/nutrients';
+
+  let {
+    impostazioni,
+    persistente,
+    onCambia,
+    onTuttiNutrienti,
+    onEsporta,
+    onImporta,
+    messaggioDati,
+  }: {
+    impostazioni: Impostazioni;
+    persistente: boolean | null;
+    onCambia: (imp: Impostazioni) => void;
+    onTuttiNutrienti: () => void;
+    onEsporta: () => void;
+    onImporta: (file: File) => void;
+    messaggioDati: string;
+  } = $props();
+
+  let aperto = $state<ChiaveHome | null>(null);
+
+  function aggiorna(fn: (imp: Impostazioni) => void) {
+    const copia = $state.snapshot(impostazioni) as Impostazioni;
+    fn(copia);
+    onCambia(copia);
+  }
+
+  function cambiaTipo(k: ChiaveHome, tipo: TipoObiettivo) {
+    aggiorna((imp) => {
+      imp.obiettivi[k].tipo = tipo;
+      if (tipo === 'nessuno') imp.obiettivi[k].valore = null;
+    });
+  }
+
+  function cambiaValore(k: ChiaveHome, e: Event) {
+    const n = Number((e.currentTarget as HTMLInputElement).value.replace(',', '.'));
+    aggiorna((imp) => {
+      imp.obiettivi[k].valore = n > 0 ? n : null;
+    });
+  }
+
+  function scegliFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) onImporta(file);
+    input.value = '';
+  }
+</script>
+
+<h1>Obiettivi</h1>
+
+<label class="principale">
+  <span>Nutriente in evidenza</span>
+  <small>Il numero grande in cima alla home.</small>
+  <select value={impostazioni.principale} onchange={(e) => aggiorna((imp) => (imp.principale = (e.currentTarget as HTMLSelectElement).value as ChiaveHome))}>
+    {#each NUTRIENTI_HOME as n (n.key)}
+      <option value={n.key}>{n.label}</option>
+    {/each}
+  </select>
+</label>
+
+<h2>Cosa vuoi vedere nella home</h2>
+<p class="muted">Gli altri nutrienti restano disponibili nella pagina di dettaglio. Tocca un nutriente per cambiare l'obiettivo.</p>
+<p class="muted nota">I valori iniziali sono solo esempi per la prova, non consigli: mettili tu.</p>
+
+<ul class="lista">
+  {#each NUTRIENTI_HOME as n (n.key)}
+    {@const ob = impostazioni.obiettivi[n.key]}
+    <li>
+      <div class="riga">
+        <button type="button" class="nome" aria-expanded={aperto === n.key} onclick={() => (aperto = aperto === n.key ? null : n.key)}>
+          <strong>{n.label}</strong>
+          <small>{descriviObiettivo(ob, n.unita)}</small>
+        </button>
+        {#if n.key === impostazioni.principale}
+          <span class="sempre">in evidenza</span>
+        {:else}
+          <label class="interruttore">
+            <input type="checkbox" role="switch" checked={ob.inHome} aria-label="Mostra {n.label} in home"
+              onchange={(e) => aggiorna((imp) => (imp.obiettivi[n.key].inHome = (e.currentTarget as HTMLInputElement).checked))} />
+            <span></span>
+          </label>
+        {/if}
+      </div>
+
+      {#if aperto === n.key}
+        <div class="modifica">
+          <select aria-label="Tipo di obiettivo per {n.label}" value={ob.tipo} onchange={(e) => cambiaTipo(n.key, (e.currentTarget as HTMLSelectElement).value as TipoObiettivo)}>
+            <option value="min">Almeno (minimo)</option>
+            <option value="max">Al massimo (limite)</option>
+            <option value="nessuno">Nessun obiettivo</option>
+          </select>
+          {#if ob.tipo !== 'nessuno'}
+            <label class="valore">
+              <input type="number" inputmode="decimal" min="1" value={ob.valore ?? ''} aria-label="Valore obiettivo {n.label}" onchange={(e) => cambiaValore(n.key, e)} />
+              {n.unita}
+            </label>
+          {/if}
+        </div>
+      {/if}
+    </li>
+  {/each}
+</ul>
+
+<button type="button" class="riquadro" onclick={onTuttiNutrienti}>Vedi tutti i nutrienti <span>›</span></button>
+
+<h2>I tuoi dati</h2>
+<p class="muted">
+  Il diario resta solo su questo telefono. Esporta un file per non perderlo o per mandarlo a chi ti aiuta a provare l'app.
+  Importare un file <strong>sostituisce</strong> tutto il diario attuale.
+</p>
+<div class="dati">
+  <button type="button" class="azione" onclick={onEsporta}>Esporta diario (.json)</button>
+  <label class="azione">
+    Importa da file
+    <input type="file" accept="application/json,.json" onchange={scegliFile} />
+  </label>
+</div>
+{#if messaggioDati}<p class="messaggio" role="status">{messaggioDati}</p>{/if}
+{#if persistente !== null}
+  <p class="muted piccolo">
+    {persistente
+      ? 'Archiviazione protetta: il browser non cancellerà il diario da solo.'
+      : 'Il browser potrebbe cancellare i dati se lo spazio scarseggia: esporta ogni tanto.'}
+  </p>
+{/if}
+
+<style>
+  h1 {
+    margin: 0 0 1rem;
+    font-size: 1.4rem;
+    text-align: center;
+  }
+  h2 {
+    margin: 1.5rem 0 0.3rem;
+    font-size: 1.1rem;
+  }
+  .muted {
+    color: var(--muted);
+    margin: 0.2rem 0;
+  }
+  .nota,
+  .piccolo {
+    font-size: 0.85rem;
+  }
+  .principale {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .principale small {
+    color: var(--muted);
+  }
+  select,
+  input[type='number'] {
+    font: inherit;
+    font-size: 16px;
+    padding: 0.5rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .lista {
+    list-style: none;
+    margin: 0.5rem 0 1rem;
+    padding: 0;
+  }
+  .lista li {
+    border-bottom: 1px solid var(--border);
+  }
+  .riga {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .nome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.8rem 0;
+    background: none;
+    border: none;
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+  }
+  .nome small {
+    color: var(--muted);
+  }
+  .sempre {
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  .interruttore {
+    position: relative;
+    width: 52px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+  .interruttore input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .interruttore span {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--track);
+    transition: background 0.2s;
+  }
+  .interruttore span::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .interruttore input:checked + span {
+    background: var(--accent);
+  }
+  .interruttore input:checked + span::after {
+    transform: translateX(22px);
+  }
+  .interruttore input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .modifica {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding-bottom: 0.8rem;
+  }
+  .valore {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted);
+  }
+  .valore input {
+    width: 6rem;
+  }
+  .riquadro {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem;
+    border: none;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .dati {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .azione {
+    position: relative;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .azione input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .messaggio {
+    margin-top: 0.6rem;
+    white-space: pre-line;
+  }
+</style>

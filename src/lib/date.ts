@@ -9,6 +9,33 @@ export function localDayKey(date: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Da "AAAA-MM-GG" a Date (mezzogiorno locale, così i cambi d'ora non spostano il giorno). */
+export function dayKeyToDate(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y!, m! - 1, d!, 12);
+}
+
+/** Sposta un giorno avanti o indietro: addDays("2026-12-31", 1) = "2027-01-01". */
+export function addDays(key: string, n: number): string {
+  const d = dayKeyToDate(key);
+  d.setDate(d.getDate() + n);
+  return localDayKey(d);
+}
+
+/** "Oggi", "Ieri", "Domani" oppure il giorno della settimana. */
+export function relativeDayLabel(key: string, today: string = localDayKey()): string {
+  if (key === today) return 'Oggi';
+  if (key === addDays(today, -1)) return 'Ieri';
+  if (key === addDays(today, 1)) return 'Domani';
+  const s = new Intl.DateTimeFormat('it-IT', { weekday: 'long' }).format(dayKeyToDate(key));
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** "ven 18 dicembre" */
+export function shortItalianDate(key: string): string {
+  return new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric', month: 'long' }).format(dayKeyToDate(key));
+}
+
 /** Data leggibile in italiano, es. "sabato 19 dicembre 2026". */
 export function formatItalianDate(date: Date = new Date()): string {
   return new Intl.DateTimeFormat('it-IT', {
