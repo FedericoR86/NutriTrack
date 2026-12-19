@@ -1,0 +1,1547 @@
+{
+  "generatoIl": "2026-12-19",
+  "fonte": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, SR Legacy (aprile 2018). fdc.nal.usda.gov",
+  "alimenti": [
+    {
+      "id": "pasta-cruda",
+      "nome": "Pasta di semola, cruda",
+      "sinonimi": [
+        "pasta",
+        "spaghetti",
+        "penne",
+        "fusilli",
+        "maccheroni",
+        "rigatoni"
+      ],
+      "stato": "crudo",
+      "base": "pasta",
+      "per100g": {
+        "kcal": 371,
+        "proteine": 13.04,
+        "carboidrati": 74.67,
+        "zuccheri": 2.67,
+        "grassi": 1.51,
+        "fibra": 3.2,
+        "sodio": 6
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 169736,
+        "descrizione": "Pasta, dry, enriched",
+        "url": "https://fdc.nal.usda.gov/food-details/169736/nutrients"
+      }
+    },
+    {
+      "id": "pasta-cotta",
+      "nome": "Pasta di semola, cotta",
+      "sinonimi": [
+        "pasta",
+        "spaghetti",
+        "penne",
+        "fusilli",
+        "maccheroni",
+        "rigatoni"
+      ],
+      "stato": "cotto",
+      "base": "pasta",
+      "per100g": {
+        "kcal": 158,
+        "proteine": 5.8,
+        "carboidrati": 30.86,
+        "zuccheri": 0.56,
+        "grassi": 0.93,
+        "fibra": 1.8,
+        "sodio": 1
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 169737,
+        "descrizione": "Pasta, cooked, enriched, without added salt",
+        "url": "https://fdc.nal.usda.gov/food-details/169737/nutrients"
+      }
+    },
+    {
+      "id": "riso-crudo",
+      "nome": "Riso bianco, crudo",
+      "sinonimi": [
+        "riso",
+        "riso bianco",
+        "riso parboiled"
+      ],
+      "stato": "crudo",
+      "base": "riso",
+      "per100g": {
+        "kcal": 365,
+        "proteine": 7.13,
+        "carboidrati": 79.95,
+        "zuccheri": 0.12,
+        "grassi": 0.66,
+        "fibra": 1.3,
+        "sodio": 5
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 168877,
+        "descrizione": "Rice, white, long-grain, regular, raw, enriched",
+        "url": "https://fdc.nal.usda.gov/food-details/168877/nutrients"
+      }
+    },
+    {
+      "id": "riso-cotto",
+      "nome": "Riso bianco, cotto",
+      "sinonimi": [
+        "riso",
+        "riso bianco",
+        "riso bollito"
+      ],
+      "stato": "cotto",
+      "base": "riso",
+      "per100g": {
+        "kcal": 130,
+        "proteine": 2.69,
+        "carboidrati": 28.17,
+        "zuccheri": 0.05,
+        "grassi": 0.28,
+        "fibra": 0.4,
+        "sodio": 1
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 169757,
+        "descrizione": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+        "url": "https://fdc.nal.usda.gov/food-details/169757/nutrients"
+      }
+    },
+    {
+      "id": "pane",
+      "nome": "Pane bianco (tipo italiano)",
+      "sinonimi": [
+        "pane",
+        "pane bianco",
+        "pane comune",
+        "pagnotta",
+        "rosetta"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 259,
+        "proteine": 9.49,
+        "carboidrati": 48.11,
+        "zuccheri": 4.69,
+        "grassi": 2.73,
+        "fibra": 2.1,
+        "sodio": 618
+      },
+      "porzioni": [
+        {
+          "unita": "fetta",
+          "grammi": 29,
+          "descrizioneFonte": "slice",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 174913,
+        "descrizione": "Bread, Italian",
+        "url": "https://fdc.nal.usda.gov/food-details/174913/nutrients"
+      }
+    },
+    {
+      "id": "pane-integrale",
+      "nome": "Pane integrale",
+      "sinonimi": [
+        "pane integrale",
+        "pancarrè integrale"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 252,
+        "proteine": 12.45,
+        "carboidrati": 42.71,
+        "zuccheri": 4.34,
+        "grassi": 3.5,
+        "fibra": 6,
+        "sodio": 455
+      },
+      "porzioni": [
+        {
+          "unita": "fetta",
+          "grammi": 32,
+          "descrizioneFonte": "slice",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 172688,
+        "descrizione": "Bread, whole-wheat, commercially prepared",
+        "url": "https://fdc.nal.usda.gov/food-details/172688/nutrients"
+      }
+    },
+    {
+      "id": "avena",
+      "nome": "Fiocchi d'avena",
+      "sinonimi": [
+        "avena",
+        "fiocchi di avena",
+        "porridge",
+        "oats"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 379,
+        "proteine": 13.15,
+        "carboidrati": 67.7,
+        "zuccheri": 0.99,
+        "grassi": 6.52,
+        "fibra": 10.1,
+        "sodio": 6
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 173904,
+        "descrizione": "Cereals, oats, regular and quick, not fortified, dry",
+        "url": "https://fdc.nal.usda.gov/food-details/173904/nutrients"
+      }
+    },
+    {
+      "id": "farina",
+      "nome": "Farina di frumento bianca",
+      "sinonimi": [
+        "farina",
+        "farina 00",
+        "farina bianca"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 364,
+        "proteine": 10.33,
+        "carboidrati": 76.31,
+        "zuccheri": 0.27,
+        "grassi": 0.98,
+        "fibra": 2.7,
+        "sodio": 2
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 168894,
+        "descrizione": "Wheat flour, white, all-purpose, enriched, bleached",
+        "url": "https://fdc.nal.usda.gov/food-details/168894/nutrients"
+      }
+    },
+    {
+      "id": "patate-crude",
+      "nome": "Patate, crude",
+      "sinonimi": [
+        "patate",
+        "patata"
+      ],
+      "stato": "crudo",
+      "base": "patate",
+      "per100g": {
+        "kcal": 77,
+        "proteine": 2.05,
+        "carboidrati": 17.49,
+        "zuccheri": 0.82,
+        "grassi": 0.09,
+        "fibra": 2.1,
+        "sodio": 6
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 213,
+          "descrizioneFonte": "Potato medium (2-1/4\" to 3-1/4\" dia)",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170026,
+        "descrizione": "Potatoes, flesh and skin, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/170026/nutrients"
+      }
+    },
+    {
+      "id": "patate-lesse",
+      "nome": "Patate lesse",
+      "sinonimi": [
+        "patate",
+        "patata",
+        "patate bollite",
+        "patate lesse"
+      ],
+      "stato": "cotto",
+      "base": "patate",
+      "per100g": {
+        "kcal": 86,
+        "proteine": 1.71,
+        "carboidrati": 20.01,
+        "zuccheri": 0.89,
+        "grassi": 0.1,
+        "fibra": 1.8,
+        "sodio": 5
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170440,
+        "descrizione": "Potatoes, boiled, cooked without skin, flesh, without salt",
+        "url": "https://fdc.nal.usda.gov/food-details/170440/nutrients"
+      }
+    },
+    {
+      "id": "petto-pollo-crudo",
+      "nome": "Petto di pollo, crudo",
+      "sinonimi": [
+        "pollo",
+        "petto di pollo",
+        "chicken",
+        "fesa di pollo"
+      ],
+      "stato": "crudo",
+      "base": "petto-pollo",
+      "per100g": {
+        "kcal": 120,
+        "proteine": 22.5,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 2.62,
+        "fibra": 0,
+        "sodio": 45
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171077,
+        "descrizione": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/171077/nutrients"
+      }
+    },
+    {
+      "id": "petto-pollo-cotto",
+      "nome": "Petto di pollo, cotto (arrosto)",
+      "sinonimi": [
+        "pollo",
+        "petto di pollo",
+        "pollo arrosto",
+        "chicken"
+      ],
+      "stato": "cotto",
+      "base": "petto-pollo",
+      "per100g": {
+        "kcal": 165,
+        "proteine": 31.02,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 3.57,
+        "fibra": 0,
+        "sodio": 74
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171477,
+        "descrizione": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+        "url": "https://fdc.nal.usda.gov/food-details/171477/nutrients"
+      }
+    },
+    {
+      "id": "petto-tacchino-crudo",
+      "nome": "Petto di tacchino, crudo",
+      "sinonimi": [
+        "tacchino",
+        "petto di tacchino",
+        "fesa di tacchino"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 114,
+        "proteine": 23.34,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 2.33,
+        "fibra": 0,
+        "sodio": 74
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 174515,
+        "descrizione": "Turkey, retail parts, breast, meat only, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/174515/nutrients"
+      }
+    },
+    {
+      "id": "manzo-magro-crudo",
+      "nome": "Manzo magro (fesa), crudo",
+      "sinonimi": [
+        "manzo",
+        "carne di manzo",
+        "bistecca",
+        "fesa di manzo",
+        "carne rossa"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 121,
+        "proteine": 23.59,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 2.94,
+        "fibra": 0,
+        "sodio": 54
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171757,
+        "descrizione": "Beef, round, top round steak, boneless, separable lean only, trimmed to 0\" fat, all grades, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/171757/nutrients"
+      }
+    },
+    {
+      "id": "macinato-manzo",
+      "nome": "Macinato di manzo (90% magro), crudo",
+      "sinonimi": [
+        "macinato",
+        "carne macinata",
+        "macinato di manzo",
+        "hamburger"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 176,
+        "proteine": 20,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 10,
+        "fibra": 0,
+        "sodio": 66
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 174030,
+        "descrizione": "Beef, ground, 90% lean meat / 10% fat, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/174030/nutrients"
+      }
+    },
+    {
+      "id": "filetto-maiale",
+      "nome": "Filetto di maiale, crudo",
+      "sinonimi": [
+        "maiale",
+        "filetto di maiale",
+        "lonza"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 109,
+        "proteine": 20.95,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 2.17,
+        "fibra": 0,
+        "sodio": 53
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 168249,
+        "descrizione": "Pork, fresh, loin, tenderloin, separable lean only, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/168249/nutrients"
+      }
+    },
+    {
+      "id": "prosciutto-cotto",
+      "nome": "Prosciutto cotto",
+      "sinonimi": [
+        "prosciutto cotto",
+        "cotto"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 164,
+        "proteine": 16.6,
+        "carboidrati": 3.63,
+        "zuccheri": 1,
+        "grassi": 8.8,
+        "fibra": 1.3,
+        "sodio": 814
+      },
+      "porzioni": [
+        {
+          "unita": "fetta",
+          "grammi": 28,
+          "descrizioneFonte": "slice",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 173864,
+        "descrizione": "Ham, sliced, regular (approximately 11% fat)",
+        "url": "https://fdc.nal.usda.gov/food-details/173864/nutrients"
+      }
+    },
+    {
+      "id": "merluzzo",
+      "nome": "Merluzzo, crudo",
+      "sinonimi": [
+        "merluzzo",
+        "baccalà fresco",
+        "nasello",
+        "pesce bianco"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 82,
+        "proteine": 17.81,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 0.67,
+        "fibra": 0,
+        "sodio": 54
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171955,
+        "descrizione": "Fish, cod, Atlantic, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/171955/nutrients"
+      }
+    },
+    {
+      "id": "salmone",
+      "nome": "Salmone d'allevamento, crudo",
+      "sinonimi": [
+        "salmone"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 208,
+        "proteine": 20.42,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 13.42,
+        "fibra": 0,
+        "sodio": 59
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 175167,
+        "descrizione": "Fish, salmon, Atlantic, farmed, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/175167/nutrients"
+      }
+    },
+    {
+      "id": "tonno-naturale",
+      "nome": "Tonno al naturale, sgocciolato",
+      "sinonimi": [
+        "tonno",
+        "tonno al naturale",
+        "tonno in scatola"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 86,
+        "proteine": 19.44,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 0.96,
+        "fibra": 0,
+        "sodio": 247
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 173709,
+        "descrizione": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
+        "url": "https://fdc.nal.usda.gov/food-details/173709/nutrients"
+      }
+    },
+    {
+      "id": "tonno-olio",
+      "nome": "Tonno sott'olio, sgocciolato",
+      "sinonimi": [
+        "tonno sott'olio",
+        "tonno all'olio",
+        "tonno in scatola"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 198,
+        "proteine": 29.13,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 8.21,
+        "fibra": 0,
+        "sodio": 416
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 173708,
+        "descrizione": "Fish, tuna, light, canned in oil, drained solids",
+        "url": "https://fdc.nal.usda.gov/food-details/173708/nutrients"
+      }
+    },
+    {
+      "id": "gamberi",
+      "nome": "Gamberi, crudi",
+      "sinonimi": [
+        "gamberi",
+        "gamberetti",
+        "mazzancolle"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 85,
+        "proteine": 20.1,
+        "carboidrati": 0,
+        "zuccheri": null,
+        "grassi": 0.51,
+        "fibra": null,
+        "sodio": 119
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 175179,
+        "descrizione": "Crustaceans, shrimp, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/175179/nutrients"
+      }
+    },
+    {
+      "id": "uovo",
+      "nome": "Uovo intero",
+      "sinonimi": [
+        "uovo",
+        "uova",
+        "uovo intero"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 143,
+        "proteine": 12.56,
+        "carboidrati": 0.72,
+        "zuccheri": 0.37,
+        "grassi": 9.51,
+        "fibra": 0,
+        "sodio": 142
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 50,
+          "descrizioneFonte": "large",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171287,
+        "descrizione": "Egg, whole, raw, fresh",
+        "url": "https://fdc.nal.usda.gov/food-details/171287/nutrients"
+      }
+    },
+    {
+      "id": "albume",
+      "nome": "Albume d'uovo",
+      "sinonimi": [
+        "albume",
+        "albumi",
+        "chiara d'uovo",
+        "bianco d'uovo"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 52,
+        "proteine": 10.9,
+        "carboidrati": 0.73,
+        "zuccheri": 0.71,
+        "grassi": 0.17,
+        "fibra": 0,
+        "sodio": 166
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 33,
+          "descrizioneFonte": "large",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 172183,
+        "descrizione": "Egg, white, raw, fresh",
+        "url": "https://fdc.nal.usda.gov/food-details/172183/nutrients"
+      }
+    },
+    {
+      "id": "latte-parz-scremato",
+      "nome": "Latte parzialmente scremato (2% grassi)",
+      "sinonimi": [
+        "latte",
+        "latte parzialmente scremato",
+        "latte ps"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 50,
+        "proteine": 3.3,
+        "carboidrati": 4.8,
+        "zuccheri": 5.06,
+        "grassi": 1.98,
+        "fibra": 0,
+        "sodio": 47
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171267,
+        "descrizione": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+        "url": "https://fdc.nal.usda.gov/food-details/171267/nutrients"
+      }
+    },
+    {
+      "id": "latte-intero",
+      "nome": "Latte intero (3,25% grassi)",
+      "sinonimi": [
+        "latte",
+        "latte intero"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 61,
+        "proteine": 3.15,
+        "carboidrati": 4.8,
+        "zuccheri": 5.05,
+        "grassi": 3.25,
+        "fibra": 0,
+        "sodio": 43
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171265,
+        "descrizione": "Milk, whole, 3.25% milkfat, with added vitamin D",
+        "url": "https://fdc.nal.usda.gov/food-details/171265/nutrients"
+      }
+    },
+    {
+      "id": "yogurt-intero",
+      "nome": "Yogurt bianco intero",
+      "sinonimi": [
+        "yogurt",
+        "yogurt bianco",
+        "yogurt intero"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 61,
+        "proteine": 3.47,
+        "carboidrati": 4.66,
+        "zuccheri": 4.66,
+        "grassi": 3.25,
+        "fibra": 0,
+        "sodio": 46
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171284,
+        "descrizione": "Yogurt, plain, whole milk",
+        "url": "https://fdc.nal.usda.gov/food-details/171284/nutrients"
+      }
+    },
+    {
+      "id": "yogurt-greco-0",
+      "nome": "Yogurt greco bianco 0% grassi",
+      "sinonimi": [
+        "yogurt greco",
+        "greco",
+        "yogurt greco 0"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 59,
+        "proteine": 10.19,
+        "carboidrati": 3.6,
+        "zuccheri": 3.24,
+        "grassi": 0.39,
+        "fibra": 0,
+        "sodio": 36
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170894,
+        "descrizione": "Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)",
+        "url": "https://fdc.nal.usda.gov/food-details/170894/nutrients"
+      }
+    },
+    {
+      "id": "grana",
+      "nome": "Formaggio grana (tipo parmigiano)",
+      "sinonimi": [
+        "parmigiano",
+        "grana",
+        "grana padano",
+        "parmigiano reggiano",
+        "formaggio grattugiato"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 392,
+        "proteine": 35.75,
+        "carboidrati": 3.22,
+        "zuccheri": 0.11,
+        "grassi": 25,
+        "fibra": 0,
+        "sodio": 1175
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170848,
+        "descrizione": "Cheese, parmesan, hard",
+        "url": "https://fdc.nal.usda.gov/food-details/170848/nutrients"
+      }
+    },
+    {
+      "id": "mozzarella",
+      "nome": "Mozzarella (latte intero)",
+      "sinonimi": [
+        "mozzarella",
+        "fiordilatte"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 299,
+        "proteine": 22.17,
+        "carboidrati": 2.4,
+        "zuccheri": 0,
+        "grassi": 22.14,
+        "fibra": 0,
+        "sodio": 486
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170845,
+        "descrizione": "Cheese, mozzarella, whole milk",
+        "url": "https://fdc.nal.usda.gov/food-details/170845/nutrients"
+      }
+    },
+    {
+      "id": "ricotta",
+      "nome": "Ricotta (latte parzialmente scremato)",
+      "sinonimi": [
+        "ricotta"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 138,
+        "proteine": 11.39,
+        "carboidrati": 5.14,
+        "zuccheri": 0.31,
+        "grassi": 7.91,
+        "fibra": 0,
+        "sodio": 99
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171248,
+        "descrizione": "Cheese, ricotta, part skim milk",
+        "url": "https://fdc.nal.usda.gov/food-details/171248/nutrients"
+      }
+    },
+    {
+      "id": "fiocchi-di-latte",
+      "nome": "Fiocchi di latte magri",
+      "sinonimi": [
+        "fiocchi di latte",
+        "cottage cheese",
+        "cottage"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 81,
+        "proteine": 10.45,
+        "carboidrati": 4.76,
+        "zuccheri": 4,
+        "grassi": 2.27,
+        "fibra": 0,
+        "sodio": 308
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 172182,
+        "descrizione": "Cheese, cottage, lowfat, 2% milkfat",
+        "url": "https://fdc.nal.usda.gov/food-details/172182/nutrients"
+      }
+    },
+    {
+      "id": "ceci-cotti",
+      "nome": "Ceci, lessati",
+      "sinonimi": [
+        "ceci",
+        "ceci lessati",
+        "ceci cotti"
+      ],
+      "stato": "cotto",
+      "base": null,
+      "per100g": {
+        "kcal": 164,
+        "proteine": 8.86,
+        "carboidrati": 27.42,
+        "zuccheri": 4.8,
+        "grassi": 2.59,
+        "fibra": 7.6,
+        "sodio": 7
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 173757,
+        "descrizione": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+        "url": "https://fdc.nal.usda.gov/food-details/173757/nutrients"
+      }
+    },
+    {
+      "id": "lenticchie-crude",
+      "nome": "Lenticchie secche, crude",
+      "sinonimi": [
+        "lenticchie",
+        "lenticchie secche"
+      ],
+      "stato": "crudo",
+      "base": "lenticchie",
+      "per100g": {
+        "kcal": 352,
+        "proteine": 24.63,
+        "carboidrati": 63.35,
+        "zuccheri": 2.03,
+        "grassi": 1.06,
+        "fibra": 10.7,
+        "sodio": 6
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 172420,
+        "descrizione": "Lentils, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/172420/nutrients"
+      }
+    },
+    {
+      "id": "lenticchie-cotte",
+      "nome": "Lenticchie, lessate",
+      "sinonimi": [
+        "lenticchie",
+        "lenticchie lessate",
+        "lenticchie cotte"
+      ],
+      "stato": "cotto",
+      "base": "lenticchie",
+      "per100g": {
+        "kcal": 116,
+        "proteine": 9.02,
+        "carboidrati": 20.13,
+        "zuccheri": 1.8,
+        "grassi": 0.38,
+        "fibra": 7.9,
+        "sodio": 2
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 172421,
+        "descrizione": "Lentils, mature seeds, cooked, boiled, without salt",
+        "url": "https://fdc.nal.usda.gov/food-details/172421/nutrients"
+      }
+    },
+    {
+      "id": "cannellini-cotti",
+      "nome": "Fagioli cannellini, lessati",
+      "sinonimi": [
+        "fagioli",
+        "cannellini",
+        "fagioli bianchi"
+      ],
+      "stato": "cotto",
+      "base": null,
+      "per100g": {
+        "kcal": 139,
+        "proteine": 9.73,
+        "carboidrati": 25.09,
+        "zuccheri": 0.34,
+        "grassi": 0.35,
+        "fibra": 6.3,
+        "sodio": 6
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 175203,
+        "descrizione": "Beans, white, mature seeds, cooked, boiled, without salt",
+        "url": "https://fdc.nal.usda.gov/food-details/175203/nutrients"
+      }
+    },
+    {
+      "id": "borlotti-cotti",
+      "nome": "Fagioli borlotti, lessati",
+      "sinonimi": [
+        "fagioli",
+        "borlotti",
+        "fagioli borlotti"
+      ],
+      "stato": "cotto",
+      "base": null,
+      "per100g": {
+        "kcal": 136,
+        "proteine": 9.34,
+        "carboidrati": 24.46,
+        "zuccheri": null,
+        "grassi": 0.46,
+        "fibra": 8.6,
+        "sodio": 1
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 173736,
+        "descrizione": "Beans, cranberry (roman), mature seeds, cooked, boiled, without salt",
+        "url": "https://fdc.nal.usda.gov/food-details/173736/nutrients"
+      }
+    },
+    {
+      "id": "piselli",
+      "nome": "Piselli surgelati, crudi",
+      "sinonimi": [
+        "piselli",
+        "pisellini"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 77,
+        "proteine": 5.22,
+        "carboidrati": 13.62,
+        "zuccheri": 5,
+        "grassi": 0.4,
+        "fibra": 4.5,
+        "sodio": 108
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170016,
+        "descrizione": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+        "url": "https://fdc.nal.usda.gov/food-details/170016/nutrients"
+      }
+    },
+    {
+      "id": "zucchine",
+      "nome": "Zucchine, crude",
+      "sinonimi": [
+        "zucchine",
+        "zucchina",
+        "zucchini"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 17,
+        "proteine": 1.21,
+        "carboidrati": 3.11,
+        "zuccheri": 2.5,
+        "grassi": 0.32,
+        "fibra": 1,
+        "sodio": 8
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 196,
+          "descrizioneFonte": "medium",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 169291,
+        "descrizione": "Squash, summer, zucchini, includes skin, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/169291/nutrients"
+      }
+    },
+    {
+      "id": "broccoli-crudi",
+      "nome": "Broccoli, crudi",
+      "sinonimi": [
+        "broccoli",
+        "broccolo"
+      ],
+      "stato": "crudo",
+      "base": "broccoli",
+      "per100g": {
+        "kcal": 34,
+        "proteine": 2.82,
+        "carboidrati": 6.64,
+        "zuccheri": 1.7,
+        "grassi": 0.37,
+        "fibra": 2.6,
+        "sodio": 33
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170379,
+        "descrizione": "Broccoli, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/170379/nutrients"
+      }
+    },
+    {
+      "id": "broccoli-cotti",
+      "nome": "Broccoli, lessati",
+      "sinonimi": [
+        "broccoli",
+        "broccolo",
+        "broccoli lessi"
+      ],
+      "stato": "cotto",
+      "base": "broccoli",
+      "per100g": {
+        "kcal": 35,
+        "proteine": 2.38,
+        "carboidrati": 7.18,
+        "zuccheri": 1.39,
+        "grassi": 0.41,
+        "fibra": 3.3,
+        "sodio": 41
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 169967,
+        "descrizione": "Broccoli, cooked, boiled, drained, without salt",
+        "url": "https://fdc.nal.usda.gov/food-details/169967/nutrients"
+      }
+    },
+    {
+      "id": "pomodori",
+      "nome": "Pomodori, crudi",
+      "sinonimi": [
+        "pomodoro",
+        "pomodori",
+        "pomodorini"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 18,
+        "proteine": 0.88,
+        "carboidrati": 3.89,
+        "zuccheri": 2.63,
+        "grassi": 0.2,
+        "fibra": 1.2,
+        "sodio": 5
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 123,
+          "descrizioneFonte": "medium whole (2-3/5\" dia)",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170457,
+        "descrizione": "Tomatoes, red, ripe, raw, year round average",
+        "url": "https://fdc.nal.usda.gov/food-details/170457/nutrients"
+      }
+    },
+    {
+      "id": "lattuga",
+      "nome": "Lattuga romana",
+      "sinonimi": [
+        "insalata",
+        "lattuga",
+        "lattuga romana"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 17,
+        "proteine": 1.23,
+        "carboidrati": 3.29,
+        "zuccheri": 1.19,
+        "grassi": 0.3,
+        "fibra": 2.1,
+        "sodio": 8
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 169247,
+        "descrizione": "Lettuce, cos or romaine, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/169247/nutrients"
+      }
+    },
+    {
+      "id": "carote",
+      "nome": "Carote, crude",
+      "sinonimi": [
+        "carota",
+        "carote"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 41,
+        "proteine": 0.93,
+        "carboidrati": 9.58,
+        "zuccheri": 4.74,
+        "grassi": 0.24,
+        "fibra": 2.8,
+        "sodio": 69
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 61,
+          "descrizioneFonte": "medium",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170393,
+        "descrizione": "Carrots, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/170393/nutrients"
+      }
+    },
+    {
+      "id": "spinaci",
+      "nome": "Spinaci, crudi",
+      "sinonimi": [
+        "spinaci",
+        "spinacini"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 23,
+        "proteine": 2.86,
+        "carboidrati": 3.63,
+        "zuccheri": 0.42,
+        "grassi": 0.39,
+        "fibra": 2.2,
+        "sodio": 79
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 168462,
+        "descrizione": "Spinach, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/168462/nutrients"
+      }
+    },
+    {
+      "id": "banana",
+      "nome": "Banana",
+      "sinonimi": [
+        "banana",
+        "banane"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 89,
+        "proteine": 1.09,
+        "carboidrati": 22.84,
+        "zuccheri": 12.23,
+        "grassi": 0.33,
+        "fibra": 2.6,
+        "sodio": 1
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 118,
+          "descrizioneFonte": "medium (7\" to 7-7/8\" long)",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 173944,
+        "descrizione": "Bananas, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/173944/nutrients"
+      }
+    },
+    {
+      "id": "mela",
+      "nome": "Mela, con buccia",
+      "sinonimi": [
+        "mela",
+        "mele"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 52,
+        "proteine": 0.26,
+        "carboidrati": 13.81,
+        "zuccheri": 10.39,
+        "grassi": 0.17,
+        "fibra": 2.4,
+        "sodio": 1
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 182,
+          "descrizioneFonte": "medium (3\" dia)",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171688,
+        "descrizione": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+        "url": "https://fdc.nal.usda.gov/food-details/171688/nutrients"
+      }
+    },
+    {
+      "id": "arancia",
+      "nome": "Arancia",
+      "sinonimi": [
+        "arancia",
+        "arance"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 47,
+        "proteine": 0.94,
+        "carboidrati": 11.75,
+        "zuccheri": 9.35,
+        "grassi": 0.12,
+        "fibra": 2.4,
+        "sodio": 0
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 131,
+          "descrizioneFonte": "fruit (2-5/8\" dia)",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 169097,
+        "descrizione": "Oranges, raw, all commercial varieties",
+        "url": "https://fdc.nal.usda.gov/food-details/169097/nutrients"
+      }
+    },
+    {
+      "id": "mandorle",
+      "nome": "Mandorle",
+      "sinonimi": [
+        "mandorle",
+        "mandorla"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 579,
+        "proteine": 21.15,
+        "carboidrati": 21.55,
+        "zuccheri": 4.35,
+        "grassi": 49.93,
+        "fibra": 12.5,
+        "sodio": 1
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 170567,
+        "descrizione": "Nuts, almonds",
+        "url": "https://fdc.nal.usda.gov/food-details/170567/nutrients"
+      }
+    },
+    {
+      "id": "olio-oliva",
+      "nome": "Olio d'oliva / extravergine",
+      "sinonimi": [
+        "olio",
+        "olio evo",
+        "olio extravergine",
+        "olio extravergine di oliva",
+        "olio d'oliva"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 884,
+        "proteine": 0,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 100,
+        "fibra": 0,
+        "sodio": 2
+      },
+      "porzioni": [],
+      "cucchiai": {
+        "cucchiaio": 12,
+        "cucchiaino": 4,
+        "fonte": "Piano di sviluppo (misure casalinghe)"
+      },
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171413,
+        "descrizione": "Oil, olive, salad or cooking",
+        "url": "https://fdc.nal.usda.gov/food-details/171413/nutrients"
+      }
+    }
+  ]
+}

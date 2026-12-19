@@ -1,0 +1,54 @@
+import type { Alimento } from './types';
+
+/** Minuscolo, senza accenti e apostrofi, spazi singoli: "Tonno sott'olio" → "tonno sott olio". */
+export function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9%]+/g, ' ')
+    .trim();
+}
+
+/** Punteggio di un testo (nome o sinonimo) rispetto alla ricerca. 0 = nessuna corrispondenza. */
+function scoreText(text: string, query: string): number {
+  const t = normalize(text);
+  if (t === query) return 100;
+  if (t.startsWith(query + ' ') || t.startsWith(query)) return 80;
+  const words = t.split(' ');
+  const queryWords = query.split(' ');
+  // tutte le parole cercate devono iniziare una parola del testo ("petto pollo" → "petto di pollo")
+  if (queryWords.every((q) => words.some((w) => w.startsWith(q)))) return 60;
+  if (t.includes(query)) return 40;
+  return 0;
+}
+
+export interface Risultato {
+  alimento: Alimento;
+  punteggio: number;
+}
+
+/**
+ * Cerca per nome italiano e sinonimi. A parità di punteggio vengono prima i "crudi"/"pronti"
+ * (regola del piano: senza indicazione si assume crudo), poi l'ordine alfabetico.
+ */
+export function searchFoods(alimenti: Alimento[], testo: string, limite = 10): Risultato[] {
+  const query = normalize(testo);
+  if (query.length === 0) return [];
+
+  const ordineStato = { crudo: 0, pronto: 0, cotto: 1 } as const;
+
+  return alimenti
+    .map((alimento) => ({
+      alimento,
+      punteggio: Math.max(scoreText(alimento.nome, query), ...alimento.sinonimi.map((s) => scoreText(s, query))),
+    }))
+    .filter((r) => r.punteggio > 0)
+    .sort(
+      (a, b) =>
+        b.punteggio - a.punteggio ||
+        ordineStato[a.alimento.stato] - ordineStato[b.alimento.stato] ||
+        a.alimento.nome.localeCompare(b.alimento.nome, 'it'),
+    )
+    .slice(0, limite);
+}
