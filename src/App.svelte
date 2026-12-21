@@ -24,6 +24,7 @@
   let voci = $state<Voce[]>([]);
   let impostazioni = $state<Impostazioni>(structuredClone(IMPOSTAZIONI_INIZIALI));
   let testoDaAnalizzare = $state('');
+  let pastoScelto = $state<Pasto | null>(null);
   let errore = $state('');
   let messaggioDati = $state('');
   let persistente = $state<boolean | null>(null);
@@ -50,6 +51,63 @@
   }
   avvio();
 
+  // ---- Tasto "indietro" (Android) ----
+  // Cronologia: [uscita] [diario] [eventuale schermata aperta dal diario].
+  // Indietro da una schermata torna al diario; indietro dal diario arriva a "uscita" e chiede conferma.
+  // La voce "diario" si aggiunge al primo tocco: Chrome salta le voci create senza un'azione dell'utente.
+  let livello = 0; // 1 = c'è una schermata aperta sopra il diario nella cronologia
+  let guardia = false;
+  let avvisoUscita = $state(false);
+
+  history.replaceState({ nt: 'uscita' }, '');
+  function armaGuardia() {
+    if (guardia) return;
+    guardia = true;
+    history.pushState({ nt: 'diario' }, '');
+  }
+  addEventListener('pointerdown', armaGuardia, { capture: true });
+  addEventListener('keydown', armaGuardia, { capture: true });
+
+  function vai(nuova: Vista) {
+    if (nuova === 'diario') return tornaAlDiario();
+    armaGuardia();
+    if (livello === 0) history.pushState({ nt: nuova }, '');
+    else history.replaceState({ nt: nuova }, '');
+    livello = 1;
+    vista = nuova;
+  }
+
+  function tornaAlDiario() {
+    if (livello === 1) {
+      livello = 0;
+      history.back();
+    }
+    vista = 'diario';
+  }
+
+  addEventListener('popstate', (e) => {
+    const stato = (e.state as { nt?: string } | null)?.nt;
+    if (stato === 'uscita') {
+      vista = 'diario';
+      livello = 0;
+      if (confirm('Vuoi uscire da NutriTrack?')) {
+        window.close();
+        // Se il telefono non permette di chiudere l'app da qui, basta un altro "indietro".
+        avvisoUscita = true;
+        setTimeout(() => (avvisoUscita = false), 3000);
+        guardia = false;
+      } else {
+        history.pushState({ nt: 'diario' }, '');
+      }
+    } else if (stato === 'inserimento' || stato === 'nutrienti' || stato === 'obiettivi') {
+      vista = stato;
+      livello = 1;
+    } else {
+      vista = 'diario';
+      livello = 0;
+    }
+  });
+
   function cambiaGiorno(delta: number) {
     giorno = addDays(giorno, delta);
     carica();
@@ -71,7 +129,7 @@
       });
     }
     await carica();
-    vista = 'diario';
+    tornaAlDiario();
   }
 
   async function azione(fn: () => Promise<unknown>) {
@@ -140,6 +198,10 @@
     </p>
   {/if}
 
+  {#if avvisoUscita}
+    <p class="avviso-uscita" role="status">Premi di nuovo “indietro” per uscire</p>
+  {/if}
+
   {#if !pronto}
     <p class="muted">Caricamento…</p>
   {:else if vista === 'diario'}
@@ -148,31 +210,32 @@
       {voci}
       {impostazioni}
       onGiorno={cambiaGiorno}
-      onScrivi={(t) => {
+      onScrivi={(t, p) => {
         testoDaAnalizzare = t;
-        vista = 'inserimento';
+        pastoScelto = p ?? null;
+        vai('inserimento');
       }}
       onModificaQuantita={(id, q) => azione(() => modificaQuantita(db, id, q))}
       onElimina={(id) => azione(() => eliminaVoce(db, id))}
-      onTuttiNutrienti={() => (vista = 'nutrienti')}
+      onTuttiNutrienti={() => vai('nutrienti')}
     />
   {:else if vista === 'inserimento'}
     <Inserimento
       testoIniziale={testoDaAnalizzare}
-      pastoIniziale={pastoPerOra(new Date().getHours())}
+      pastoIniziale={pastoScelto ?? pastoPerOra(new Date().getHours())}
       principale={impostazioni.principale}
       onSalva={salvaVoci}
-      onAnnulla={() => (vista = 'diario')}
+      onAnnulla={tornaAlDiario}
     />
   {:else if vista === 'nutrienti'}
-    <Nutrienti {giorno} {voci} {impostazioni} onIndietro={() => (vista = 'diario')} />
+    <Nutrienti {giorno} {voci} {impostazioni} onIndietro={tornaAlDiario} />
   {:else if vista === 'obiettivi'}
     <Obiettivi
       {impostazioni}
       {persistente}
       {messaggioDati}
       onCambia={cambiaImpostazioni}
-      onTuttiNutrienti={() => (vista = 'nutrienti')}
+      onTuttiNutrienti={() => vai('nutrienti')}
       onEsporta={esporta}
       onImporta={importa}
     />
@@ -181,11 +244,11 @@
 
 {#if vista !== 'inserimento'}
   <nav class="schede" aria-label="Sezioni">
-    <button type="button" class:attiva={vista === 'diario' || vista === 'nutrienti'} onclick={() => (vista = 'diario')}>
+    <button type="button" class:attiva={vista === 'diario' || vista === 'nutrienti'} onclick={tornaAlDiario}>
       <span aria-hidden="true">📖</span>Diario
     </button>
     <button type="button" disabled aria-label="Statistiche, in arrivo"><span aria-hidden="true">📊</span>Statistiche<small>presto</small></button>
-    <button type="button" class:attiva={vista === 'obiettivi'} onclick={() => (vista = 'obiettivi')}>
+    <button type="button" class:attiva={vista === 'obiettivi'} onclick={() => vai('obiettivi')}>
       <span aria-hidden="true">🎯</span>Obiettivi
     </button>
     <button type="button" disabled aria-label="Integratori, in arrivo"><span aria-hidden="true">💊</span>Integratori<small>presto</small></button>
@@ -202,6 +265,20 @@
     padding: 0.75rem;
     border-radius: 10px;
     background: color-mix(in srgb, var(--rosso) 20%, transparent);
+  }
+  .avviso-uscita {
+    position: fixed;
+    left: 50%;
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 10;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.9rem;
+    white-space: nowrap;
   }
   .errore button {
     margin-left: 0.5rem;

@@ -27,7 +27,8 @@
     voci: Voce[];
     impostazioni: Impostazioni;
     onGiorno: (delta: number) => void;
-    onScrivi: (testo: string) => void;
+    /** pasto indicato solo quando si aggiunge dall'interno di un pasto */
+    onScrivi: (testo: string, pasto?: Pasto) => void;
     /** valore nell'unità della voce: ml per le voci in millilitri, altrimenti grammi */
     onModificaQuantita: (id: number, valore: number) => void;
     onElimina: (id: number) => void;
@@ -35,6 +36,7 @@
   } = $props();
 
   let testo = $state('');
+  let testoPasto = $state('');
   let aperto = $state<Pasto | null>(null);
 
   const totali = $derived(calcolaTotali(voci));
@@ -56,12 +58,14 @@
     return x === null ? null : (x * v.grammi) / 100;
   };
 
-  function invia(e: SubmitEvent) {
+  /** Senza pasto: campo in basso (pasto proposto dall'ora). Con pasto: campo dentro il pasto aperto. */
+  function invia(e: SubmitEvent, pasto?: Pasto) {
     e.preventDefault();
-    if (testo.trim()) {
-      onScrivi(testo.trim());
-      testo = '';
-    }
+    const t = (pasto ? testoPasto : testo).trim();
+    if (!t) return;
+    onScrivi(t, pasto);
+    if (pasto) testoPasto = '';
+    else testo = '';
   }
 
   /** Le voci in millilitri si leggono e si modificano in ml; le altre in grammi. */
@@ -161,6 +165,11 @@
             <li class="vuoto">Nessun alimento in questo pasto.</li>
           {/each}
         </ul>
+        <form class="aggiungi-pasto" onsubmit={(e) => invia(e, p.key)}>
+          <input type="text" bind:value={testoPasto} enterkeyhint="send" placeholder="es. 10 ml olio"
+            aria-label="Aggiungi alimenti a {p.label}" />
+          <button type="submit" disabled={!testoPasto.trim()}>+ Aggiungi</button>
+        </form>
       {/if}
     </div>
   {/each}
@@ -345,6 +354,36 @@
   .vuoto {
     color: var(--muted);
     font-size: 0.9rem;
+  }
+  .aggiungi-pasto {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 0 0.9rem;
+  }
+  .aggiungi-pasto input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .aggiungi-pasto button {
+    padding: 0 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .aggiungi-pasto button:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   /* Il campo resta sempre visibile sopra la barra in basso, anche con la pagina lunga. */
   .scrivi {
