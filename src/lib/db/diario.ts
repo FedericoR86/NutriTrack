@@ -6,18 +6,43 @@ export function vociDelGiorno(db: NutriDB, giorno: string): Promise<Voce[]> {
   return db.voci.where('giorno').equals(giorno).sortBy('id');
 }
 
-/** Salva una nuova voce copiando i nutrienti dell'alimento. */
+const arrotonda1 = (x: number) => Math.round(x * 10) / 10;
+
+/**
+ * Salva una nuova voce copiando i nutrienti (e la densità) dell'alimento.
+ * Con `ml` la voce è in millilitri: i grammi si ricalcolano dalla densità della fonte.
+ */
 export async function aggiungiVoce(
   db: NutriDB,
-  dati: { giorno: string; pasto: Pasto; alimento: Alimento; grammi: number; stimato: boolean; testoOriginale: string },
+  dati: {
+    giorno: string;
+    pasto: Pasto;
+    alimento: Alimento;
+    grammi: number;
+    ml?: number | null;
+    stimato: boolean;
+    testoOriginale: string;
+  },
 ): Promise<number> {
-  if (!(dati.grammi > 0)) throw new Error('I grammi devono essere maggiori di zero');
+  let grammi = dati.grammi;
+  let ml: number | null = null;
+  let gPerMl: number | null = null;
+  if (dati.ml != null) {
+    if (!(dati.ml > 0)) throw new Error('I millilitri devono essere maggiori di zero');
+    if (!dati.alimento.densita) throw new Error(`${dati.alimento.nome}: la fonte non dà una misura in ml`);
+    ml = dati.ml;
+    gPerMl = dati.alimento.densita.gPerMl;
+    grammi = arrotonda1(ml * gPerMl);
+  }
+  if (!(grammi > 0)) throw new Error('I grammi devono essere maggiori di zero');
   return db.voci.add({
     giorno: dati.giorno,
     pasto: dati.pasto,
     alimentoId: dati.alimento.id,
     nome: dati.alimento.nome,
-    grammi: dati.grammi,
+    grammi,
+    ml,
+    gPerMl,
     stimato: dati.stimato,
     per100g: { ...dati.alimento.per100g },
     fonte: `${dati.alimento.fonte.nome} ${dati.alimento.fonte.fdcId}`,
@@ -26,11 +51,19 @@ export async function aggiungiVoce(
   });
 }
 
-/** Cambia i grammi: un peso scritto dall'utente non è più una stima. */
-export async function modificaGrammi(db: NutriDB, id: number, grammi: number): Promise<void> {
-  if (!(grammi > 0)) throw new Error('I grammi devono essere maggiori di zero');
-  const n = await db.voci.update(id, { grammi, stimato: false });
-  if (n === 0) throw new Error(`Voce ${id} non trovata`);
+/**
+ * Cambia la quantità nell'unità della voce: millilitri per le voci in ml, altrimenti grammi.
+ * Una quantità scritta dall'utente non è più una stima.
+ */
+export async function modificaQuantita(db: NutriDB, id: number, valore: number): Promise<void> {
+  if (!(valore > 0)) throw new Error('La quantità deve essere maggiore di zero');
+  const voce = await db.voci.get(id);
+  if (!voce) throw new Error(`Voce ${id} non trovata`);
+  if (voce.ml != null && voce.gPerMl) {
+    await db.voci.update(id, { ml: valore, grammi: arrotonda1(valore * voce.gPerMl), stimato: false });
+  } else {
+    await db.voci.update(id, { grammi: valore, stimato: false });
+  }
 }
 
 export function eliminaVoce(db: NutriDB, id: number): Promise<void> {

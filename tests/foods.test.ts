@@ -9,9 +9,34 @@ const byId = (id: string) => {
 const primi = (testo: string) => searchFoods(ALIMENTI, testo).map((r) => r.alimento.id);
 
 describe('archivio alimenti', () => {
-  it('contiene 50 alimenti con id unici', () => {
-    expect(ALIMENTI).toHaveLength(50);
-    expect(new Set(ALIMENTI.map((a) => a.id)).size).toBe(50);
+  it('contiene 307 alimenti con id unici, da due tabelle USDA', () => {
+    expect(ALIMENTI).toHaveLength(307);
+    expect(new Set(ALIMENTI.map((a) => a.id)).size).toBe(307);
+    const dataset = new Set(ALIMENTI.map((a) => a.fonte.dataset));
+    expect([...dataset].sort()).toEqual(['FNDDS, Survey Foods (ottobre 2024)', 'SR Legacy (aprile 2018)']);
+  });
+
+  it('piatti pronti da FNDDS: valori come sulla scheda USDA', () => {
+    // fdc 2708615 Pizza, cheese, from restaurant or fast food, thin crust
+    expect(byId('pizza').per100g).toMatchObject({ kcal: 266, proteine: 11.39, carboidrati: 33.33, grassi: 9.69, sodio: 540 });
+    expect(byId('pizza').fonte).toMatchObject({ fdcId: 2708615, dataset: 'FNDDS, Survey Foods (ottobre 2024)' });
+    // fdc 2708753 Lasagna with meat, home recipe
+    expect(byId('lasagne').per100g).toMatchObject({ kcal: 206, proteine: 13.63 });
+    // una pizza intera = "1 medium pizza (11-12" diameter)" = 500 g, stimata
+    expect(byId('pizza').porzioni[0]).toMatchObject({ unita: 'pezzo', grammi: 500, stimato: true });
+  });
+
+  it('densità dei liquidi ricavate dalle misure in volume USDA', () => {
+    // latte: 1 cup = 244 g; 1 cup = 236,588 ml
+    expect(byId('latte-parz-scremato').densita).toEqual({ gPerMl: 1.031, descrizioneFonte: 'cup = 244 g' });
+    // olio: 1 cup = 216 g
+    expect(byId('olio-oliva').densita?.gPerMl).toBe(0.913);
+    // i solidi non hanno densità: non si possono indicare in ml
+    expect(byId('petto-pollo-crudo').densita).toBeNull();
+    for (const a of ALIMENTI.filter((x) => x.densita)) {
+      expect(a.densita!.gPerMl).toBeGreaterThan(0.85);
+      expect(a.densita!.gPerMl).toBeLessThan(1.15);
+    }
   });
 
   it('ogni alimento ha fonte USDA verificabile e kcal/proteine note', () => {
@@ -84,6 +109,22 @@ describe('ricerca', () => {
     expect(primi('parmigiano')[0]).toBe('grana');
     expect(primi('chicken')).toContain('petto-pollo-crudo');
     expect(primi('mele')[0]).toBe('mela');
+  });
+
+  it('a parità vince l\'alimento più comune (ordine dell\'elenco curato)', () => {
+    expect(primi('latte')[0]).toBe('latte-parz-scremato');
+    expect(primi('vino')[0]).toBe('vino-rosso');
+    expect(primi('pomodoro')[0]).toBe('pomodori');
+  });
+
+  it('trova piatti e bevande nuovi', () => {
+    expect(primi('pizza')[0]).toBe('pizza');
+    expect(primi('pasta al pomodoro')[0]).toBe('pasta-pomodoro');
+    expect(primi('cappuccino')[0]).toBe('cappuccino');
+    expect(primi('caffè')[0]).toBe('caffe');
+    expect(primi('latte macchiato')[0]).toBe('latte-macchiato');
+    expect(primi('prosciutto crudo')[0]).toBe('prosciutto-crudo');
+    expect(primi('fette biscottate')[0]).toBe('fette-biscottate');
   });
 
   it('trova con parole non consecutive e ignora gli accenti', () => {

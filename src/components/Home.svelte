@@ -19,7 +19,7 @@
     impostazioni,
     onGiorno,
     onScrivi,
-    onModificaGrammi,
+    onModificaQuantita,
     onElimina,
     onTuttiNutrienti,
   }: {
@@ -28,7 +28,8 @@
     impostazioni: Impostazioni;
     onGiorno: (delta: number) => void;
     onScrivi: (testo: string) => void;
-    onModificaGrammi: (id: number, grammi: number) => void;
+    /** valore nell'unità della voce: ml per le voci in millilitri, altrimenti grammi */
+    onModificaQuantita: (id: number, valore: number) => void;
     onElimina: (id: number) => void;
     onTuttiNutrienti: () => void;
   } = $props();
@@ -63,13 +64,18 @@
     }
   }
 
-  function cambiaGrammi(v: Voce, e: Event) {
+  /** Le voci in millilitri si leggono e si modificano in ml; le altre in grammi. */
+  const inMl = (v: Voce) => v.ml != null;
+  const quantita = (v: Voce) => (inMl(v) ? v.ml! : v.grammi);
+
+  function cambiaQuantita(v: Voce, e: Event) {
     const n = Number((e.currentTarget as HTMLInputElement).value.replace(',', '.'));
-    if (v.id !== undefined && n > 0 && n !== v.grammi) onModificaGrammi(v.id, n);
+    if (v.id !== undefined && n > 0 && n !== quantita(v)) onModificaQuantita(v.id, n);
   }
 
   function elimina(v: Voce) {
-    if (v.id !== undefined && confirm(`Eliminare "${v.nome}" (${arrotonda(v.grammi)} g)?`)) onElimina(v.id);
+    const q = inMl(v) ? `${arrotonda(v.ml!)} ml` : `${arrotonda(v.grammi)} g`;
+    if (v.id !== undefined && confirm(`Eliminare "${v.nome}" (${q})?`)) onElimina(v.id);
   }
 </script>
 
@@ -140,12 +146,14 @@
                 <span>{v.nome}</span>
                 <small>
                   {arrotonda(valoreVoce(v, 'kcal') ?? 0)} kcal{#if principale.key !== 'kcal'} · {pv === null ? 'sconosciuto' : `${arrotonda(pv)} ${principale.unita}`}{/if}
+                  {#if inMl(v)} · {arrotonda(v.grammi)} g{/if}
                   {#if v.stimato}<span class="stimato">peso stimato</span>{/if}
                 </small>
               </div>
               <label class="grammi">
-                <input type="number" inputmode="decimal" min="1" value={v.grammi} aria-label="Grammi di {v.nome}" onchange={(e) => cambiaGrammi(v, e)} />
-                g
+                <input type="number" inputmode="decimal" min="1" value={quantita(v)}
+                  aria-label="{inMl(v) ? 'Millilitri' : 'Grammi'} di {v.nome}" onchange={(e) => cambiaQuantita(v, e)} />
+                {inMl(v) ? 'ml' : 'g'}
               </label>
               <button type="button" class="elimina" aria-label="Elimina {v.nome}" onclick={() => elimina(v)}>✕</button>
             </li>

@@ -10,7 +10,7 @@
     aggiungiVoce,
     eliminaVoce,
     leggiImpostazioni,
-    modificaGrammi,
+    modificaQuantita,
     pastoPerOra,
     salvaImpostazioni,
     vociDelGiorno,
@@ -55,9 +55,20 @@
     carica();
   }
 
-  async function salvaVoci(pasto: Pasto, righe: { alimento: Alimento; grammi: number; stimato: boolean; testo: string }[]) {
+  async function salvaVoci(
+    pasto: Pasto,
+    righe: { alimento: Alimento; grammi: number; ml: number | null; stimato: boolean; testo: string }[],
+  ) {
     for (const r of righe) {
-      await aggiungiVoce(db, { giorno, pasto, alimento: r.alimento, grammi: r.grammi, stimato: r.stimato, testoOriginale: r.testo });
+      await aggiungiVoce(db, {
+        giorno,
+        pasto,
+        alimento: r.alimento,
+        grammi: r.grammi,
+        ml: r.ml,
+        stimato: r.stimato,
+        testoOriginale: r.testo,
+      });
     }
     await carica();
     vista = 'diario';
@@ -141,7 +152,7 @@
         testoDaAnalizzare = t;
         vista = 'inserimento';
       }}
-      onModificaGrammi={(id, g) => azione(() => modificaGrammi(db, id, g))}
+      onModificaQuantita={(id, q) => azione(() => modificaQuantita(db, id, q))}
       onElimina={(id) => azione(() => eliminaVoce(db, id))}
       onTuttiNutrienti={() => (vista = 'nutrienti')}
     />

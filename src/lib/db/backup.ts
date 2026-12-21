@@ -1,6 +1,10 @@
+import { ALIMENTI } from '../foods';
 import { IMPOSTAZIONI_INIZIALI, type Impostazioni, type NutriDB, type Voce } from './db';
+import { convertiVoceVersione1 } from './migrazione';
 
-export const FORMATO = 1;
+/** 2 = grammi e millilitri separati. I file del formato 1 si importano ancora (vengono convertiti). */
+export const FORMATO = 2;
+const FORMATI_LEGGIBILI = [1, 2];
 
 export interface Backup {
   app: 'NutriTrack';
@@ -23,6 +27,7 @@ export async function creaBackup(db: NutriDB): Promise<Backup> {
 const PASTI = ['colazione', 'pranzo', 'cena', 'spuntini'];
 const NUTRIENTI = ['kcal', 'proteine', 'carboidrati', 'zuccheri', 'grassi', 'fibra', 'sodio'];
 const numOrNull = (x: unknown) => x === null || (typeof x === 'number' && Number.isFinite(x));
+const positivoOAssente = (x: unknown) => x === undefined || x === null || (typeof x === 'number' && x > 0);
 
 /** Controlla un file importato. Restituisce l'elenco dei problemi (vuoto = valido). */
 export function validaBackup(dati: unknown): string[] {
@@ -30,7 +35,9 @@ export function validaBackup(dati: unknown): string[] {
   if (typeof dati !== 'object' || dati === null) return ['Il file non contiene un backup NutriTrack'];
   const b = dati as Partial<Backup>;
   if (b.app !== 'NutriTrack') errori.push('Il file non è un backup NutriTrack');
-  if (b.formato !== FORMATO) errori.push(`Formato ${String(b.formato)} non supportato (atteso ${FORMATO})`);
+  if (!FORMATI_LEGGIBILI.includes(b.formato as number)) {
+    errori.push(`Formato ${String(b.formato)} non supportato (atteso ${FORMATI_LEGGIBILI.join(' o ')})`);
+  }
   if (!Array.isArray(b.voci)) return [...errori, 'Elenco delle voci mancante'];
 
   b.voci.forEach((v, i) => {
@@ -40,6 +47,9 @@ export function validaBackup(dati: unknown): string[] {
     if (!PASTI.includes(v.pasto)) errori.push(`${r}: pasto non valido`);
     if (typeof v.alimentoId !== 'string' || typeof v.nome !== 'string') errori.push(`${r}: alimento non valido`);
     if (typeof v.grammi !== 'number' || !(v.grammi > 0)) errori.push(`${r}: grammi non validi`);
+    if (!positivoOAssente(v.ml) || !positivoOAssente(v.gPerMl) || (v.ml != null && !v.gPerMl)) {
+      errori.push(`${r}: millilitri non validi`);
+    }
     if (typeof v.per100g !== 'object' || v.per100g === null || !NUTRIENTI.every((k) => numOrNull((v.per100g as never)[k]))) {
       errori.push(`${r}: valori nutrizionali non validi`);
     }
@@ -51,9 +61,10 @@ export function validaBackup(dati: unknown): string[] {
 export async function ripristinaBackup(db: NutriDB, backup: Backup): Promise<void> {
   const errori = validaBackup(backup);
   if (errori.length > 0) throw new Error(errori.join('\n'));
+  const voci = backup.formato === 1 ? backup.voci.map((v) => convertiVoceVersione1(v, ALIMENTI)) : backup.voci;
   await db.transaction('rw', db.voci, db.impostazioni, async () => {
     await db.voci.clear();
-    await db.voci.bulkAdd(backup.voci);
+    await db.voci.bulkAdd(voci);
     await db.impostazioni.clear();
     await db.impostazioni.put(backup.impostazioni ?? structuredClone(IMPOSTAZIONI_INIZIALI));
   });

@@ -2,14 +2,20 @@
   import { PASTI, type Pasto } from '../lib/db/db';
   import { ALIMENTI, searchFoods, type Alimento } from '../lib/foods';
   import { arrotonda, valore100g, type ChiaveHome } from '../lib/nutrients';
-  import { analizza, calcolaGrammi, type VoceRiconosciuta } from '../lib/parser/parse';
+  import { AVVISO_NO_ML, analizza, calcolaGrammi, grammiDaMl, type VoceRiconosciuta } from '../lib/parser/parse';
 
   interface Riga extends VoceRiconosciuta {
     chiave: number;
     cerca: string;
     /** grammi scritti dall'utente in questa schermata */
     manuale: boolean;
+    /** unità del campo quantità: i liquidi senza quantità partono in ml */
+    unita: 'g' | 'ml';
   }
+
+  /** ml se la quantità è in ml, o se manca e l'alimento è un liquido con densità nota. */
+  const unitaIniziale = (v: { ml: number | null; grammi: number | null; alimento: Alimento | null }) =>
+    v.ml !== null || (v.grammi === null && v.alimento?.densita) ? ('ml' as const) : ('g' as const);
 
   let {
     testoIniziale,
@@ -21,7 +27,10 @@
     testoIniziale: string;
     pastoIniziale: Pasto;
     principale: ChiaveHome;
-    onSalva: (pasto: Pasto, righe: { alimento: Alimento; grammi: number; stimato: boolean; testo: string }[]) => Promise<void>;
+    onSalva: (
+      pasto: Pasto,
+      righe: { alimento: Alimento; grammi: number; ml: number | null; stimato: boolean; testo: string }[],
+    ) => Promise<void>;
     onAnnulla: () => void;
   } = $props();
 
@@ -35,24 +44,38 @@
   let contatore = 0;
 
   function rianalizza() {
-    righe = analizza(testo, ALIMENTI).map((v) => ({ ...v, chiave: contatore++, cerca: '', manuale: false }));
+    righe = analizza(testo, ALIMENTI).map((v) => ({
+      ...v,
+      chiave: contatore++,
+      cerca: '',
+      manuale: false,
+      unita: unitaIniziale(v),
+    }));
   }
   rianalizza();
 
-  /** Cambio di alimento: i grammi scritti a mano restano, quelli da pezzo/cucchiaio si ricalcolano. */
+  /** Cambio di alimento: le quantità scritte a mano restano, quelle da pezzo/cucchiaio/ml si ricalcolano. */
   function scegli(r: Riga, a: Alimento) {
     const vecchio = r.alimento;
     r.alternative = [vecchio, ...r.alternative].filter((x): x is Alimento => !!x && x.id !== a.id);
     r.alimento = a;
     r.cerca = '';
-    if (r.manuale) {
+    if (r.manuale && r.ml !== null) {
+      // millilitri scritti a mano: i grammi dipendono dalla densità del nuovo alimento
+      const g = grammiDaMl(r.ml, a);
+      r.grammi = g;
+      if (g === null) r.ml = null;
+      r.avvisi = g === null ? [AVVISO_NO_ML] : [];
+    } else if (r.manuale) {
       r.avvisi = [];
     } else {
       const g = calcolaGrammi(r.quantita, a);
       r.grammi = g.grammi;
+      r.ml = g.ml;
       r.stimato = g.stimato;
       r.avvisi = g.avvisi;
     }
+    r.unita = r.manuale ? (r.ml !== null ? 'ml' : 'g') : unitaIniziale(r);
     aggiornaStato(r);
   }
 
@@ -60,12 +83,44 @@
     r.stato = !r.alimento ? 'non-trovato' : r.grammi && r.grammi > 0 ? 'ok' : 'manca-quantita';
   }
 
-  function cambiaGrammi(r: Riga, e: Event) {
+  const togliAvvisiQuantita = (r: Riga) =>
+    (r.avvisi = r.avvisi.filter(
+      (a) => !a.startsWith('Indica') && !a.startsWith('Nessun peso') && !a.startsWith('Numero senza') && a !== AVVISO_NO_ML,
+    ));
+
+  /** Il numero scritto è nell'unità mostrata accanto: ml o g. */
+  function cambiaQuantita(r: Riga, e: Event) {
     const n = Number((e.currentTarget as HTMLInputElement).value.replace(',', '.'));
-    r.grammi = n > 0 ? n : null;
+    const valido = n > 0 ? n : null;
+    if (r.unita === 'ml' && r.alimento?.densita) {
+      r.ml = valido;
+      r.grammi = valido === null ? null : grammiDaMl(valido, r.alimento);
+    } else {
+      r.ml = null;
+      r.grammi = valido;
+    }
     r.stimato = false;
     r.manuale = r.grammi !== null;
-    r.avvisi = r.avvisi.filter((a) => !a.startsWith('Indica') && !a.startsWith('Nessun peso') && !a.startsWith('Numero senza'));
+    togliAvvisiQuantita(r);
+    aggiornaStato(r);
+  }
+
+  /** Passa da grammi a millilitri (o viceversa) tenendo il numero scritto. */
+  function cambiaUnita(r: Riga, unita: string) {
+    if (!r.alimento) return;
+    if (unita === 'ml' && r.unita === 'g') {
+      const n = r.grammi;
+      r.ml = n;
+      r.grammi = n === null ? null : grammiDaMl(n, r.alimento);
+      r.unita = 'ml';
+    } else if (unita === 'g' && r.unita === 'ml') {
+      r.grammi = r.ml;
+      r.ml = null;
+      r.unita = 'g';
+    }
+    r.stimato = false;
+    r.manuale = r.grammi !== null;
+    togliAvvisiQuantita(r);
     aggiornaStato(r);
   }
 
@@ -87,7 +142,7 @@
     try {
       await onSalva(
         pasto,
-        righe.map((r) => ({ alimento: r.alimento!, grammi: r.grammi!, stimato: r.stimato, testo })),
+        righe.map((r) => ({ alimento: r.alimento!, grammi: r.grammi!, ml: r.ml, stimato: r.stimato, testo })),
       );
     } catch (e) {
       errore = e instanceof Error ? e.message : String(e);
@@ -136,12 +191,23 @@
               <option value={a.id}>{a.nome}</option>
             {/each}
           </select>
-          <label class="grammi">
-            <input type="number" inputmode="decimal" min="1" value={r.grammi ?? ''} placeholder="?" aria-label="Grammi"
-              onchange={(e) => cambiaGrammi(r, e)} />
-            g
-          </label>
+          <span class="grammi">
+            <input type="number" inputmode="decimal" min="1" value={(r.unita === 'ml' ? r.ml : r.grammi) ?? ''} placeholder="?"
+              aria-label={r.unita === 'ml' ? 'Millilitri' : 'Grammi'} onchange={(e) => cambiaQuantita(r, e)} />
+            {#if r.alimento.densita}
+              <select class="unita" aria-label="Unità" value={r.unita}
+                onchange={(e) => cambiaUnita(r, (e.currentTarget as HTMLSelectElement).value)}>
+                <option value="g">g</option>
+                <option value="ml">ml</option>
+              </select>
+            {:else}
+              g
+            {/if}
+          </span>
         </div>
+        {#if r.ml !== null && r.grammi}
+          <p class="muted conversione">{arrotonda(r.ml)} ml = {arrotonda(r.grammi)} g ({r.alimento.densita?.descrizioneFonte}, fonte USDA)</p>
+        {/if}
       {/if}
 
       <input class="cerca" type="search" bind:value={r.cerca}
@@ -293,6 +359,14 @@
     width: 4.5rem;
     padding: 0.5rem;
     text-align: right;
+  }
+  .scelta select.unita {
+    flex: none;
+    padding: 0.5rem 0.3rem;
+  }
+  .conversione {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
   }
   .cerca {
     width: 100%;

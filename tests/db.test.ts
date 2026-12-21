@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ALIMENTI } from '../src/lib/foods';
 import { NutriDB } from '../src/lib/db/db';
@@ -6,7 +7,7 @@ import {
   aggiungiVoce,
   eliminaVoce,
   leggiImpostazioni,
-  modificaGrammi,
+  modificaQuantita,
   pastoPerOra,
   salvaImpostazioni,
   vociDelGiorno,
@@ -46,7 +47,7 @@ describe('diario in IndexedDB', () => {
 
   it('modifica i grammi (non più stimati) ed elimina', async () => {
     const id = await aggiungiVoce(db, { ...base, alimento: banana, grammi: 118, stimato: true });
-    await modificaGrammi(db, id, 130);
+    await modificaQuantita(db, id, 130);
     expect((await vociDelGiorno(db, base.giorno))[0]).toMatchObject({ grammi: 130, stimato: false });
     await eliminaVoce(db, id);
     expect(await vociDelGiorno(db, base.giorno)).toHaveLength(0);
@@ -55,7 +56,7 @@ describe('diario in IndexedDB', () => {
   it('rifiuta grammi zero o negativi', async () => {
     await expect(aggiungiVoce(db, { ...base, alimento: banana, grammi: 0 })).rejects.toThrow();
     const id = await aggiungiVoce(db, { ...base, alimento: banana, grammi: 10 });
-    await expect(modificaGrammi(db, id, -5)).rejects.toThrow();
+    await expect(modificaQuantita(db, id, -5)).rejects.toThrow();
   });
 
   it('impostazioni: valori iniziali, poi quelle salvate', async () => {
@@ -67,6 +68,74 @@ describe('diario in IndexedDB', () => {
     const di_nuovo = await leggiImpostazioni(db);
     expect(di_nuovo.principale).toBe('kcal');
     expect(di_nuovo.obiettivi.fibra).toEqual({ tipo: 'min', valore: 30, inHome: true });
+  });
+});
+
+describe('grammi e millilitri', () => {
+  const latte = ALIMENTI.find((a) => a.id === 'latte-parz-scremato')!;
+
+  it('una voce in ml salva i ml, la densità e i grammi calcolati', async () => {
+    const id = await aggiungiVoce(db, { ...base, alimento: latte, grammi: 0, ml: 200 });
+    expect(await db.voci.get(id)).toMatchObject({ ml: 200, gPerMl: 1.031, grammi: 206.2 });
+  });
+
+  it('modificare una voce in ml cambia i ml e ricalcola i grammi', async () => {
+    const id = await aggiungiVoce(db, { ...base, alimento: latte, grammi: 0, ml: 200 });
+    await modificaQuantita(db, id, 300);
+    expect(await db.voci.get(id)).toMatchObject({ ml: 300, grammi: 309.3, stimato: false });
+  });
+
+  it('le voci in grammi restano in grammi', async () => {
+    const id = await aggiungiVoce(db, { ...base, alimento: latte, grammi: 250 });
+    await modificaQuantita(db, id, 100);
+    expect(await db.voci.get(id)).toMatchObject({ ml: null, grammi: 100 });
+  });
+
+  it('rifiuta i ml per un alimento senza misura in volume', async () => {
+    await expect(aggiungiVoce(db, { ...base, alimento: pollo, grammi: 0, ml: 100 })).rejects.toThrow('ml');
+  });
+});
+
+describe('dati della versione 1 (ml contati come grammi)', () => {
+  const vecchie = [
+    // "200 ml latte": salvata come 200 g stimati → va convertita
+    { giorno: '2026-12-18', pasto: 'colazione', alimentoId: 'latte-parz-scremato', nome: 'Latte', grammi: 200, stimato: true, testoOriginale: '200 ml latte, 1 banana' },
+    // banana a pezzo, stessa frase: non è un liquido, resta com'è
+    { giorno: '2026-12-18', pasto: 'colazione', alimentoId: 'banana', nome: 'Banana', grammi: 118, stimato: true, testoOriginale: '200 ml latte, 1 banana' },
+    // olio da cucchiaio: stimato ma non da ml, resta in grammi
+    { giorno: '2026-12-18', pasto: 'pranzo', alimentoId: 'olio-oliva', nome: 'Olio', grammi: 12, stimato: true, testoOriginale: '1 cucchiaio olio, 200 ml latte' },
+    // latte corretto a mano (non più stimato): i grammi sono dell'utente, resta com'è
+    { giorno: '2026-12-18', pasto: 'cena', alimentoId: 'latte-parz-scremato', nome: 'Latte', grammi: 250, stimato: false, testoOriginale: '200 ml latte' },
+  ].map((v) => ({ ...v, per100g: latteOBanana(v.alimentoId), fonte: 'USDA', creatoIl: '2026-12-18T08:00:00Z' }));
+
+  function latteOBanana(id: string) {
+    return { ...ALIMENTI.find((a) => a.id === id)!.per100g };
+  }
+
+  function controlla(voci: { ml?: number | null; grammi: number; stimato: boolean }[]) {
+    expect(voci[0]).toMatchObject({ ml: 200, gPerMl: 1.031, grammi: 206.2, stimato: false });
+    expect(voci[1]).toMatchObject({ ml: null, grammi: 118, stimato: true });
+    expect(voci[2]).toMatchObject({ ml: null, grammi: 12, stimato: true });
+    expect(voci[3]).toMatchObject({ ml: null, grammi: 250, stimato: false });
+  }
+
+  it('aprendo un diario della versione 1 le voci in ml vengono convertite', async () => {
+    const nome = `test-${n++}`;
+    const v1 = new Dexie(nome);
+    v1.version(1).stores({ voci: '++id, giorno, [giorno+pasto]', impostazioni: 'id' });
+    await v1.table('voci').bulkAdd(vecchie);
+    v1.close();
+
+    const nuovo = new NutriDB(nome);
+    controlla(await nuovo.voci.orderBy('id').toArray());
+    await nuovo.delete();
+  });
+
+  it('un file esportato con la versione 1 si importa e viene convertito', async () => {
+    const file = { app: 'NutriTrack', formato: 1, esportatoIl: '2026-12-19T10:00:00Z', impostazioni: null, voci: vecchie };
+    expect(validaBackup(file)).toEqual([]);
+    await ripristinaBackup(db, file as never);
+    controlla(await db.voci.orderBy('id').toArray());
   });
 });
 

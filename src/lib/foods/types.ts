@@ -29,6 +29,13 @@ export interface Cucchiai {
   fonte: string;
 }
 
+/** Grammi per millilitro, ricavati da una misura in volume USDA (es. 1 cup di latte = 244 g). */
+export interface Densita {
+  gPerMl: number;
+  /** la riga USDA usata, es. "cup = 244 g" */
+  descrizioneFonte: string;
+}
+
 export interface Alimento {
   id: string;
   nome: string;
@@ -39,6 +46,8 @@ export interface Alimento {
   per100g: Nutrienti;
   porzioni: Porzione[];
   cucchiai: Cucchiai | null;
+  /** null = la fonte non dà una misura in volume: l'alimento non si può indicare in ml */
+  densita: Densita | null;
   fonte: {
     nome: 'USDA FoodData Central';
     dataset: string;

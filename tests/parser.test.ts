@@ -93,10 +93,43 @@ describe('altri casi', () => {
     expect(voci('2 fette di pane')).toMatchObject([{ id: 'pane', grammi: 58, stimato: true }]);
   });
 
-  it('ml contati come grammi, con avviso', () => {
-    const [v] = voci('200 ml latte');
-    expect(v).toMatchObject({ grammi: 200, stimato: true });
-    expect(v!.avvisi).toContain('Millilitri contati come grammi');
+  it('ml separati dai grammi: grammi dalla densità USDA (latte: 1 cup = 244 g)', () => {
+    const [v] = analizza('200 ml latte', ALIMENTI);
+    expect(v).toMatchObject({ ml: 200, stimato: false, stato: 'ok', avvisi: [] });
+    // 200 × 244 / 236,588 = 206,26 → 206,2 (densità arrotondata a 1,031)
+    expect(v!.grammi).toBe(206.2);
+    expect(analizza('20 cl di latte', ALIMENTI)[0]).toMatchObject({ ml: 200, grammi: 206.2 });
+    expect(analizza('1,5 l acqua', ALIMENTI)[0]).toMatchObject({ ml: 1500, grammi: 1521 });
+  });
+
+  it('olio in ml: più leggero dell\'acqua (1 cup = 216 g)', () => {
+    expect(analizza('10 ml olio', ALIMENTI)[0]).toMatchObject({ ml: 10, grammi: 9.1 });
+  });
+
+  it('ml per un alimento senza misura in volume: chiede i grammi, nessun numero inventato', () => {
+    const [v] = analizza('200 ml pollo', ALIMENTI);
+    expect(v).toMatchObject({ grammi: null, ml: null, stato: 'manca-quantita' });
+    expect(v!.avvisi).toContain('La fonte non dà una misura in ml per questo alimento: indica i grammi');
+  });
+
+  it('i grammi restano grammi anche per i liquidi', () => {
+    expect(analizza('250 g latte', ALIMENTI)[0]).toMatchObject({ grammi: 250, ml: null });
+  });
+
+  it('numero senza unità per un liquido: millilitri', () => {
+    const [v] = analizza('200 latte', ALIMENTI);
+    expect(v).toMatchObject({ ml: 200, grammi: 206.2 });
+    expect(v!.avvisi).toContain('Numero senza unità: interpretato come millilitri');
+  });
+
+  it('un caffè = 1 fl oz di espresso da USDA (29,6 g), stimato', () => {
+    expect(analizza('1 caffè', ALIMENTI)[0]).toMatchObject({ grammi: 30, stimato: true, stato: 'ok' });
+  });
+
+  it('liquido senza peso a pezzo: chiede ml o grammi', () => {
+    const [v] = analizza('1 cappuccino', ALIMENTI);
+    expect(v).toMatchObject({ grammi: null, stato: 'manca-quantita' });
+    expect(v!.avvisi).toContain('Nessun peso a pezzo noto: indica i ml o i grammi');
   });
 
   it('numero senza unità e senza peso a pezzo: grammi se ≥ 20, altrimenti chiede', () => {

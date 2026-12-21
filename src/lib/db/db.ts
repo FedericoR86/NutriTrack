@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie';
+import { ALIMENTI } from '../foods';
 import type { Nutrienti } from '../foods/types';
 import type { ChiaveHome } from '../nutrients';
+import { convertiVoceVersione1 } from './migrazione';
 
 export type Pasto = 'colazione' | 'pranzo' | 'cena' | 'spuntini';
 export const PASTI: { key: Pasto; label: string }[] = [
@@ -18,8 +20,16 @@ export interface Voce {
   pasto: Pasto;
   alimentoId: string;
   nome: string;
+  /** sempre presente: i nutrienti si calcolano sui grammi */
   grammi: number;
-  /** peso da pezzo/cucchiaio/ml: è una stima */
+  /**
+   * Millilitri scritti dall'utente (solo liquidi). Se presente, il diario mostra e modifica i ml
+   * e i grammi ne derivano: grammi = ml × gPerMl. Assente nelle voci create prima della versione 2.
+   */
+  ml?: number | null;
+  /** densità copiata dall'archivio al momento dell'inserimento, come i nutrienti */
+  gPerMl?: number | null;
+  /** peso da pezzo/cucchiaio: è una stima */
   stimato: boolean;
   per100g: Nutrienti;
   fonte: string;
@@ -71,6 +81,17 @@ export class NutriDB extends Dexie {
       voci: '++id, giorno, [giorno+pasto]',
       impostazioni: 'id',
     });
+    // Versione 2: grammi e millilitri separati. Le voci in ml salvate prima (1 ml = 1 g) vengono convertite.
+    this.version(2)
+      .stores({ voci: '++id, giorno, [giorno+pasto]', impostazioni: 'id' })
+      .upgrade((tx) =>
+        tx
+          .table<Voce>('voci')
+          .toCollection()
+          .modify((v) => {
+            Object.assign(v, convertiVoceVersione1(v, ALIMENTI));
+          }),
+      );
   }
 }
 

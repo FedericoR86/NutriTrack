@@ -30,7 +30,8 @@ export interface Risultato {
 
 /**
  * Cerca per nome italiano e sinonimi. A parità di punteggio vengono prima i "crudi"/"pronti"
- * (regola del piano: senza indicazione si assume crudo), poi l'ordine alfabetico.
+ * (regola del piano: senza indicazione si assume crudo), poi l'ordine dell'archivio:
+ * nell'elenco curato l'alimento più comune viene prima (es. "latte" → latte parzialmente scremato).
  */
 export function searchFoods(alimenti: Alimento[], testo: string, limite = 10): Risultato[] {
   const query = normalize(testo);
@@ -39,8 +40,9 @@ export function searchFoods(alimenti: Alimento[], testo: string, limite = 10): R
   const ordineStato = { crudo: 0, pronto: 0, cotto: 1 } as const;
 
   return alimenti
-    .map((alimento) => ({
+    .map((alimento, indice) => ({
       alimento,
+      indice,
       punteggio: Math.max(scoreText(alimento.nome, query), ...alimento.sinonimi.map((s) => scoreText(s, query))),
     }))
     .filter((r) => r.punteggio > 0)
@@ -48,7 +50,8 @@ export function searchFoods(alimenti: Alimento[], testo: string, limite = 10): R
       (a, b) =>
         b.punteggio - a.punteggio ||
         ordineStato[a.alimento.stato] - ordineStato[b.alimento.stato] ||
-        a.alimento.nome.localeCompare(b.alimento.nome, 'it'),
+        a.indice - b.indice,
     )
-    .slice(0, limite);
+    .slice(0, limite)
+    .map(({ alimento, punteggio }) => ({ alimento, punteggio }));
 }

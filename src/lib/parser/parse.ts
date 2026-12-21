@@ -15,6 +15,8 @@ export interface VoceRiconosciuta {
   /** altre scelte possibili per il menu di correzione */
   alternative: Alimento[];
   grammi: number | null;
+  /** millilitri scritti dall'utente (solo liquidi con densità nota); i grammi ne derivano */
+  ml: number | null;
   stimato: boolean;
   avvisi: string[];
   stato: StatoVoce;
@@ -218,23 +220,36 @@ function scegliAlimento(parole: string[], alimenti: Alimento[]) {
   return { alimento, alternative, avvisi };
 }
 
+/** Grammi corrispondenti a dei millilitri, con la densità della fonte (arrotondati a 0,1 g). */
+export function grammiDaMl(ml: number, alimento: Alimento): number | null {
+  if (!alimento.densita) return null;
+  return Math.round(ml * alimento.densita.gPerMl * 10) / 10;
+}
+
+export const AVVISO_NO_ML = 'La fonte non dà una misura in ml per questo alimento: indica i grammi';
+
 /** Calcola i grammi dalla quantità. Mai un peso inventato: se manca il dato, chiede. */
 export function calcolaGrammi(
   q: Quantita | null,
   alimento: Alimento,
-): { grammi: number | null; stimato: boolean; avvisi: string[] } {
-  if (!q) return { grammi: null, stimato: false, avvisi: ['Indica la quantità in grammi'] };
+): { grammi: number | null; ml: number | null; stimato: boolean; avvisi: string[] } {
+  const niente = { grammi: null, ml: null, stimato: false };
+  if (!q) return { ...niente, avvisi: ['Indica la quantità in grammi'] };
 
   switch (q.unita) {
     case 'g':
-      return { grammi: q.numero * q.fattore, stimato: false, avvisi: [] };
-    case 'ml':
-      return { grammi: q.numero * q.fattore, stimato: true, avvisi: ['Millilitri contati come grammi'] };
+      return { grammi: q.numero * q.fattore, ml: null, stimato: false, avvisi: [] };
+    case 'ml': {
+      const ml = q.numero * q.fattore;
+      const grammi = grammiDaMl(ml, alimento);
+      if (grammi === null) return { ...niente, avvisi: [AVVISO_NO_ML] };
+      return { grammi, ml, stimato: false, avvisi: [] };
+    }
     case 'cucchiaio':
     case 'cucchiaino': {
       const peso = alimento.cucchiai?.[q.unita];
-      if (!peso) return { grammi: null, stimato: false, avvisi: [`Nessun peso a ${q.unita} noto: indica i grammi`] };
-      return { grammi: q.numero * peso, stimato: true, avvisi: [] };
+      if (!peso) return { ...niente, avvisi: [`Nessun peso a ${q.unita} noto: indica i grammi`] };
+      return { grammi: q.numero * peso, ml: null, stimato: true, avvisi: [] };
     }
     case 'fetta':
     case 'pezzo':
@@ -243,12 +258,17 @@ export function calcolaGrammi(
         q.unita === null
           ? (alimento.porzioni.find((p) => p.unita === 'pezzo') ?? alimento.porzioni.find((p) => p.unita === 'fetta'))
           : alimento.porzioni.find((p) => p.unita === q.unita);
-      if (porzione) return { grammi: Math.round(q.numero * porzione.grammi), stimato: true, avvisi: [] };
+      if (porzione) return { grammi: Math.round(q.numero * porzione.grammi), ml: null, stimato: true, avvisi: [] };
       if (q.unita === null && q.numero >= 20) {
-        return { grammi: q.numero, stimato: false, avvisi: ['Numero senza unità: interpretato come grammi'] };
+        // un liquido con densità nota si misura in ml: "200 latte" = 200 ml
+        if (alimento.densita) {
+          return { grammi: grammiDaMl(q.numero, alimento), ml: q.numero, stimato: false, avvisi: ['Numero senza unità: interpretato come millilitri'] };
+        }
+        return { grammi: q.numero, ml: null, stimato: false, avvisi: ['Numero senza unità: interpretato come grammi'] };
       }
       const cosa = q.unita ?? 'pezzo';
-      return { grammi: null, stimato: false, avvisi: [`Nessun peso a ${cosa} noto: indica i grammi`] };
+      const indica = alimento.densita ? 'indica i ml o i grammi' : 'indica i grammi';
+      return { ...niente, avvisi: [`Nessun peso a ${cosa} noto: ${indica}`] };
     }
   }
 }
@@ -264,6 +284,7 @@ export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[
         alimento: null,
         alternative: [],
         grammi: null,
+        ml: null,
         stimato: false,
         avvisi: ['Alimento non trovato'],
         stato: 'non-trovato' as const,
@@ -276,6 +297,7 @@ export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[
       alimento: scelta.alimento,
       alternative: scelta.alternative,
       grammi: g.grammi,
+      ml: g.ml,
       stimato: g.stimato,
       avvisi: [...scelta.avvisi, ...g.avvisi],
       stato: g.grammi === null ? ('manca-quantita' as const) : ('ok' as const),
