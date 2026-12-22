@@ -280,12 +280,24 @@ export function calcolaGrammi(
   }
 }
 
+/** Le pizze "stima da ricetta": hanno il peso della pizza intera e sono i gusti della tendina. */
+export const ePizza = (a: Pick<Alimento, 'fonte'> | null | undefined) => a?.fonte.nome === 'Stima da ricetta';
+export const gustiPizza = (alimenti: Alimento[]) => alimenti.filter(ePizza);
+
+/** "Pizza" senza quantità = una pizza intera: il peso indicativo viene dalla ricetta del gusto. */
+export const PIZZA_INTERA: Quantita = { numero: 1, unita: 'pezzo', fattore: 1 };
+
 /** Analizza una frase e restituisce le voci riconosciute, nell'ordine in cui sono scritte. */
 export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[] {
   return dividi(frase).map((p) => {
     const testo = p.testo.join(' ').replace(/' /g, "'");
     const u = p.quantita?.unita;
     const scelta = scegliAlimento(p.parole, alimenti, u === 'cucchiaio' || u === 'cucchiaino');
+    if (ePizza(scelta.alimento)) {
+      // tutti i gusti nella tendina, nell'ordine dell'archivio; senza quantità si parte dalla pizza intera
+      scelta.alternative = gustiPizza(alimenti).filter((a) => a.id !== scelta.alimento!.id);
+      if (!p.quantita) p.quantita = PIZZA_INTERA;
+    }
     if (!scelta.alimento) {
       return {
         testo,

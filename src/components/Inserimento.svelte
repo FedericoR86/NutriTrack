@@ -4,7 +4,7 @@
   import { fonteBreve, searchFoods, type Alimento } from '../lib/foods';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { arrotonda, valore100g, type ChiaveHome } from '../lib/nutrients';
-  import { AVVISO_NO_ML, analizza, calcolaGrammi, grammiDaMl, type VoceRiconosciuta } from '../lib/parser/parse';
+  import { AVVISO_NO_ML, analizza, calcolaGrammi, ePizza, grammiDaMl, type VoceRiconosciuta } from '../lib/parser/parse';
 
   interface Riga extends VoceRiconosciuta {
     chiave: number;
@@ -92,6 +92,11 @@
     r.alternative = [vecchio, ...r.alternative].filter((x): x is Alimento => !!x && x.id !== a.id);
     r.alimento = a;
     r.cerca = '';
+    if (ePizza(a)) {
+      // ogni gusto scelto parte sempre da pizza intera; poi uno cambia in Metà o scrive i grammi
+      quantaPizza(r, 1);
+      return;
+    }
     if (r.manuale && r.ml !== null) {
       // millilitri scritti a mano: i grammi dipendono dalla densità del nuovo alimento
       const g = grammiDaMl(r.ml, a);
@@ -110,6 +115,21 @@
     r.unita = r.manuale ? (r.ml !== null ? 'ml' : 'g') : unitaIniziale(r);
     aggiornaStato(r);
   }
+
+  /** Pizza intera o metà: i grammi vengono dal peso della pizza intera del gusto scelto. */
+  function quantaPizza(r: Riga, parte: number) {
+    if (!r.alimento) return;
+    r.quantita = { numero: parte, unita: 'pezzo', fattore: 1 };
+    const g = calcolaGrammi(r.quantita, r.alimento);
+    r.grammi = g.grammi;
+    r.ml = null;
+    r.unita = 'g';
+    r.stimato = g.stimato;
+    r.manuale = false;
+    togliAvvisiQuantita(r);
+    aggiornaStato(r);
+  }
+  const partePizza = (r: Riga) => (r.manuale ? null : r.quantita?.unita === 'pezzo' ? r.quantita.numero : null);
 
   function aggiornaStato(r: Riga) {
     r.stato = !r.alimento ? 'non-trovato' : r.grammi && r.grammi > 0 ? 'ok' : 'manca-quantita';
@@ -252,6 +272,13 @@
             {/if}
           </span>
         </div>
+        {#if ePizza(r.alimento)}
+          <div class="parti-pizza" role="group" aria-label="Quanta pizza">
+            <button type="button" aria-pressed={partePizza(r) === 1} onclick={() => quantaPizza(r, 1)}>Intera</button>
+            <button type="button" aria-pressed={partePizza(r) === 0.5} onclick={() => quantaPizza(r, 0.5)}>Metà</button>
+            <span class="muted">o scrivi i grammi</span>
+          </div>
+        {/if}
         {#if r.ml !== null && r.grammi}
           <p class="muted conversione">{arrotonda(r.ml)} ml = {arrotonda(r.grammi)} g ({r.alimento.densita?.descrizioneFonte}{r.alimento.fonte.nome === 'Open Food Facts' ? '' : ', fonte USDA'})</p>
         {/if}
@@ -397,6 +424,30 @@
   .origine {
     margin: 0 0 0.4rem;
     color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .parti-pizza {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .parti-pizza button {
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .parti-pizza button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .parti-pizza span {
     font-size: 0.85rem;
   }
   .scelta {

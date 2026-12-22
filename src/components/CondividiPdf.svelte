@@ -60,7 +60,7 @@
         <button type="button" class="chiudi" aria-label="Chiudi" onclick={() => (aperto = false)}>✕</button>
       </div>
       <p class="spiega">
-        {giorni.length > 1 ? 'Tutta la settimana' : 'Questo giorno'}: obiettivi, totali e cosa hai mangiato. Lo mandi tu, con
+        {giorni.length > 1 ? 'Tutta la settimana' : 'Questo giorno'}: cosa hai mangiato, pasto per pasto. Lo mandi tu, con
         WhatsApp, Mail o dove vuoi. L'app non lo invia a nessuno da sola.
       </p>
       <label class="nome">
