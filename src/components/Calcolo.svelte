@@ -1,0 +1,241 @@
+<script lang="ts">
+  import { relativeDayLabel } from '../lib/date';
+  import type { Impostazioni, Voce } from '../lib/db/db';
+  import { ALIMENTI, searchFoods, type Alimento } from '../lib/foods';
+  import { quantitaPer } from '../lib/inverso';
+  import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
+
+  let { giorno, voci, impostazioni }: { giorno: string; voci: Voce[]; impostazioni: Impostazioni } = $props();
+
+  const totali = $derived(calcolaTotali(voci));
+  const giornoTesto = $derived(relativeDayLabel(giorno).toLowerCase());
+
+  /** Quanto manca al minimo o resta fino al limite del giorno; null se non c'è obiettivo o non manca niente. */
+  function rimanente(k: ChiaveHome): { valore: number; testo: string } | null {
+    const ob = impostazioni.obiettivi[k];
+    if (ob.tipo === 'nessuno' || ob.valore === null) return null;
+    const diff = ob.valore - totali[k].valore;
+    if (diff <= 0) return null;
+    const u = infoNutriente(k).unita;
+    return { valore: diff, testo: `${giornoTesto} ${ob.tipo === 'min' ? 'ne mancano' : 'ne restano'} ${arrotonda(diff)} ${u}` };
+  }
+  const valoreIniziale = (k: ChiaveHome) => {
+    const r = rimanente(k);
+    return r ? Math.round(r.valore) : null;
+  };
+
+  let cerca = $state('');
+  let alimento = $state<Alimento | null>(null);
+  let nutriente = $state<ChiaveHome>('kcal');
+  // svelte-ignore state_referenced_locally
+  let valore = $state<number | null>(valoreIniziale('kcal'));
+
+  const info = $derived(infoNutriente(nutriente));
+  const resto = $derived(rimanente(nutriente));
+  const risultato = $derived(alimento && valore !== null && valore > 0 ? quantitaPer(alimento, nutriente, valore) : null);
+
+  function scegli(a: Alimento) {
+    alimento = a;
+    cerca = '';
+  }
+  function cambiaNutriente(k: ChiaveHome) {
+    nutriente = k;
+    valore = valoreIniziale(k);
+  }
+  const nomeMinuscolo = (a: Alimento) => a.nome.charAt(0).toLowerCase() + a.nome.slice(1);
+  const unitaPezzo = (u: 'pezzo' | 'fetta', n: number) => (u === 'fetta' ? (n === 1 ? 'fetta' : 'fette') : n === 1 ? 'pezzo' : 'pezzi');
+</script>
+
+<h1>Quanto ne posso mangiare?</h1>
+<p class="muted intro">Scegli un alimento e quante calorie (o grammi di un nutriente) vuoi ancora: ti dico quanti grammi corrispondono.</p>
+
+<div class="campo">
+  <span>Alimento</span>
+  {#if alimento}
+    <span class="scelto">
+      <strong>{alimento.nome}</strong>
+      <button type="button" class="link" onclick={() => (alimento = null)}>cambia</button>
+    </span>
+  {:else}
+    <input type="search" bind:value={cerca} placeholder="Cerca, es. fiocchi di latte" aria-label="Cerca alimento" />
+  {/if}
+</div>
+{#if !alimento && cerca.trim()}
+  <ul class="risultati">
+    {#each searchFoods(ALIMENTI, cerca, 6) as s (s.alimento.id)}
+      <li><button type="button" onclick={() => scegli(s.alimento)}>{s.alimento.nome}</button></li>
+    {:else}
+      <li class="muted">Nessun risultato</li>
+    {/each}
+  </ul>
+{/if}
+
+<div class="campo">
+  <span>Quanto ne vuoi</span>
+  <div class="riga">
+    <input type="number" inputmode="decimal" min="1" bind:value={valore} aria-label="Valore da raggiungere" />
+    <select aria-label="Nutriente" value={nutriente}
+      onchange={(e) => cambiaNutriente((e.currentTarget as HTMLSelectElement).value as ChiaveHome)}>
+      {#each NUTRIENTI_HOME as n (n.key)}
+        <option value={n.key}>{n.unita === 'kcal' ? 'kcal' : `g di ${n.label.toLowerCase()}`}</option>
+      {/each}
+    </select>
+  </div>
+  {#if resto}
+    <p class="muted nota">
+      Dal diario: {resto.testo}.
+      {#if valore !== Math.round(resto.valore)}
+        <button type="button" class="link" onclick={() => (valore = Math.round(resto.valore))}>Usa questo valore</button>
+      {/if}
+    </p>
+  {/if}
+</div>
+
+{#if alimento && risultato}
+  <section class="risultato">
+    {#if risultato.tipo === 'ok'}
+      <p class="grande">≈ {arrotonda(risultato.grammi)} g</p>
+      <p>
+        di {nomeMinuscolo(alimento)}
+        {#if risultato.ml !== null}<br />(≈ {arrotonda(risultato.ml)} ml){/if}
+      </p>
+      {#if risultato.pezzi}
+        <p class="muted">
+          ≈ {arrotonda(risultato.pezzi.quantita)} {unitaPezzo(risultato.pezzi.unita, risultato.pezzi.quantita)}
+          (1 {risultato.pezzi.unita} ≈ {risultato.pezzi.grammiPezzo} g, peso stimato)
+        </p>
+      {/if}
+      <ul class="valori">
+        {#each NUTRIENTI_HOME.filter((n) => n.key !== 'sale') as n (n.key)}
+          <li class:evidenza={n.key === nutriente}>
+            <span>{n.label}</span>
+            <span>{risultato.valori[n.key] === null ? 'sconosciuto' : `${arrotonda(risultato.valori[n.key]!)} ${n.unita}`}</span>
+          </li>
+        {/each}
+      </ul>
+      <p class="muted nota">
+        Valori per 100 g: {alimento.fonte.nome === 'Stima da ricetta' ? 'stima da ricetta (ingredienti USDA)' : 'USDA FoodData Central'}.
+        È un calcolo indicativo, non viene salvato nel diario.
+      </p>
+    {:else if risultato.tipo === 'zero'}
+      <p>{alimento.nome} non contiene {info.label.toLowerCase()}: nessuna quantità ti fa arrivare a {arrotonda(valore!)} {info.unita}.</p>
+    {:else}
+      <p>La fonte non indica {info.label.toLowerCase()} per {nomeMinuscolo(alimento)}: non posso fare il calcolo.</p>
+    {/if}
+  </section>
+{:else if alimento}
+  <p class="muted">Scrivi quanto ne vuoi per vedere i grammi.</p>
+{/if}
+
+<style>
+  h1 {
+    margin: 0.3rem 0 0.2rem;
+    font-size: 1.3rem;
+  }
+  .intro {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .campo {
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .campo > span:first-child {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+  input,
+  select {
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.55rem 0.6rem;
+  }
+  input[type='search'] {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .riga {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .riga input {
+    width: 6.5rem;
+  }
+  .riga select {
+    flex: 1;
+    min-width: 0;
+  }
+  .scelto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .link {
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+  }
+  .nota {
+    margin: 0.4rem 0 0;
+    font-size: 0.85rem;
+  }
+  .risultati {
+    list-style: none;
+    margin: -0.6rem 0 1rem;
+    padding: 0;
+  }
+  .risultati button {
+    width: 100%;
+    padding: 0.55rem 0.25rem;
+    text-align: left;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .risultato {
+    padding: 1rem;
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .risultato p {
+    margin: 0 0 0.4rem;
+  }
+  .grande {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .valori {
+    list-style: none;
+    margin: 0.8rem 0 0.4rem;
+    padding: 0;
+  }
+  .valori li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .valori li.evidenza {
+    font-weight: 700;
+  }
+</style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Calcolo from './components/Calcolo.svelte';
   import Home from './components/Home.svelte';
   import Inserimento from './components/Inserimento.svelte';
   import Nutrienti from './components/Nutrienti.svelte';
@@ -17,7 +18,7 @@
   } from './lib/db/diario';
   import type { Alimento } from './lib/foods';
 
-  type Vista = 'diario' | 'inserimento' | 'nutrienti' | 'obiettivi';
+  type Vista = 'diario' | 'inserimento' | 'nutrienti' | 'obiettivi' | 'calcolo';
 
   let vista = $state<Vista>('diario');
   let giorno = $state(localDayKey());
@@ -99,7 +100,7 @@
       } else {
         history.pushState({ nt: 'diario' }, '');
       }
-    } else if (stato === 'inserimento' || stato === 'nutrienti' || stato === 'obiettivi') {
+    } else if (stato === 'inserimento' || stato === 'nutrienti' || stato === 'obiettivi' || stato === 'calcolo') {
       vista = stato;
       livello = 1;
     } else {
@@ -212,7 +213,7 @@
       onGiorno={cambiaGiorno}
       onScrivi={(t, p) => {
         testoDaAnalizzare = t;
-        pastoScelto = p ?? null;
+        pastoScelto = p;
         vai('inserimento');
       }}
       onModificaQuantita={(id, q) => azione(() => modificaQuantita(db, id, q))}
@@ -239,6 +240,8 @@
       onEsporta={esporta}
       onImporta={importa}
     />
+  {:else if vista === 'calcolo'}
+    <Calcolo {giorno} {voci} {impostazioni} />
   {/if}
 </main>
 
@@ -251,7 +254,9 @@
     <button type="button" class:attiva={vista === 'obiettivi'} onclick={() => vai('obiettivi')}>
       <span aria-hidden="true">🎯</span>Obiettivi
     </button>
-    <button type="button" disabled aria-label="Integratori, in arrivo"><span aria-hidden="true">💊</span>Integratori<small>presto</small></button>
+    <button type="button" class:attiva={vista === 'calcolo'} onclick={() => vai('calcolo')}>
+      <span aria-hidden="true">🧮</span>Calcola
+    </button>
   </nav>
 {/if}
 
