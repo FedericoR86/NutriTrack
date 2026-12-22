@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CondividiPdf from './CondividiPdf.svelte';
   import { addDays, localDayKey, relativeDayLabel, shortItalianDate } from '../lib/date';
   import { acquaDelGiorno } from '../lib/db/acqua';
   import { db, type Impostazioni, type Voce } from '../lib/db/db';
@@ -149,6 +150,8 @@
       </p>
     {/if}
   </section>
+
+  <CondividiPdf giorni={[{ giorno, voci, acquaMl }]} {impostazioni} />
 
   {#if fonti.length}
     <p class="piccolo">Valori dall'archivio dell'app: {fonti.join(' · ')}.</p>

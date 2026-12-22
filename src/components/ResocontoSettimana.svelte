@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CondividiPdf from './CondividiPdf.svelte';
   import { addDays, giornoEData, giorniDellaSettimana, intervalloSettimana, localDayKey } from '../lib/date';
   import { acquaDelGiorno } from '../lib/db/acqua';
   import { db, type Impostazioni, type Voce } from '../lib/db/db';
@@ -197,6 +198,8 @@
       {#if giorni.includes(oggi)}Oggi conta come gli altri giorni anche se non è ancora finito.{/if}
     </p>
   </section>
+
+  <CondividiPdf giorni={dati} {impostazioni} />
 
   {#if fonti.length}
     <p class="piccolo">Valori dall'archivio dell'app: {fonti.join(' · ')}.</p>
