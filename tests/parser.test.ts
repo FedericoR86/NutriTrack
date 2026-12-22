@@ -84,6 +84,24 @@ describe('altri casi', () => {
     expect(voci('mezzo etto di parmigiano')).toMatchObject([{ id: 'grana', grammi: 50, stimato: false }]);
   });
 
+  it('cucchiai e cucchiaini con i pesi USDA (zucchero, miele, crema, parmigiano…)', () => {
+    // zucchero: USDA 169655 "tsp" = 4,2 g; cucchiaio = 3 cucchiaini
+    expect(voci('1 cucchiaino di zucchero')).toMatchObject([{ id: 'zucchero', grammi: 4.2, stimato: true, stato: 'ok' }]);
+    expect(voci('1 cucchiaio di zucchero')).toMatchObject([{ id: 'zucchero', grammi: 12.6 }]);
+    // miele: USDA 169640 "tbsp" = 21 g
+    expect(voci('2 cucchiai di miele')).toMatchObject([{ id: 'miele', grammi: 42, stimato: true }]);
+    // crema di nocciole: "serving 2 TBSP" = 37 g → 18,5 g a cucchiaio
+    expect(voci('un cucchiaio di nutella')).toMatchObject([{ id: 'crema-nocciole', grammi: 18.5 }]);
+    expect(voci('1 cucchiaio di olio di semi')).toMatchObject([{ id: 'olio-semi', grammi: 13.6 }]);
+    expect(voci('1 cucchiaio di burro')).toMatchObject([{ id: 'burro', grammi: 14.2 }]);
+    // l'olio d'oliva resta quello del piano: 12 g
+    expect(voci('1 cucchiaio di olio')).toMatchObject([{ id: 'olio-oliva', grammi: 12 }]);
+  });
+
+  it('"1 cucchiaio di parmigiano" usa il formaggio grattugiato, che ha il peso a cucchiaio', () => {
+    expect(voci('1 cucchiaio di parmigiano')).toMatchObject([{ id: 'grana-grattugiato', grammi: 5, stato: 'ok' }]);
+  });
+
   it('cucchiaino di olio = 4 g; "d\'olio" con apostrofo', () => {
     expect(voci('2 cucchiaini di olio')).toMatchObject([{ id: 'olio-oliva', grammi: 8, stimato: true }]);
     expect(voci("un cucchiaio d'olio")).toMatchObject([{ id: 'olio-oliva', grammi: 12 }]);

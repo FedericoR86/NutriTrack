@@ -67,6 +67,12 @@ interface Selezione {
   /** "modifier" (SR Legacy) o "portion_description" (FNDDS) della riga porzione USDA da usare */
   porzioni?: { unita: 'pezzo' | 'fetta'; modifier: string }[];
   cucchiai?: { cucchiaio: number; cucchiaino: number; fonte: string };
+  /**
+   * Righe porzione USDA in tbsp/tsp da cui ricavare il peso di cucchiaio e cucchiaino.
+   * Se c'è una sola delle due, l'altra si ricava con 1 tbsp = 3 tsp (definizione delle misure USA).
+   * "diviso": la riga vale più cucchiai, es. "serving 2 TBSP" → diviso 2.
+   */
+  cucchiaiUsda?: { cucchiaio?: string; cucchiaino?: string; diviso?: number };
   /** riga porzione USDA in volume da cui ricavare i grammi per millilitro, es. "cup" o "1 fl oz" */
   ml?: string;
 }
@@ -148,6 +154,33 @@ function calcolaDensita(s: Selezione): Densita | null {
   return { gPerMl: Math.round(gPerMl * 1000) / 1000, descrizioneFonte: `${s.ml} = ${riga.gram_weight} g` };
 }
 
+/** Peso di cucchiaio e cucchiaino dalle righe porzione USDA (arrotondato a 0,1 g). */
+function calcolaCucchiai(s: Selezione): Alimento['cucchiai'] {
+  if (s.cucchiai && s.cucchiaiUsda) errors.push(`${s.id}: indicare cucchiai OPPURE cucchiaiUsda, non tutti e due`);
+  if (s.cucchiai) return s.cucchiai;
+  const c = s.cucchiaiUsda;
+  if (!c) return null;
+  const peso = (testo: string) => {
+    const r = trovaPorzione(s, testo);
+    if (!r) return null;
+    return Number(r.gram_weight) / Number(r.amount || 1) / (c.diviso ?? 1);
+  };
+  const tbsp = c.cucchiaio ? peso(c.cucchiaio) : null;
+  const tsp = c.cucchiaino ? peso(c.cucchiaino) : null;
+  if (tbsp === null && tsp === null) {
+    errors.push(`${s.id}: nessuna riga cucchiaio/cucchiaino trovata`);
+    return null;
+  }
+  const t1 = (x: number) => Math.round(x * 10) / 10;
+  const righe = [c.cucchiaio && `"${c.cucchiaio}"`, c.cucchiaino && `"${c.cucchiaino}"`].filter(Boolean).join(' e ');
+  const derivato = tbsp === null || tsp === null ? '; l\'altra misura da 1 cucchiaio = 3 cucchiaini' : '';
+  return {
+    cucchiaio: t1(tbsp ?? tsp! * 3),
+    cucchiaino: t1(tsp ?? tbsp! / 3),
+    fonte: `USDA ${s.fdcId}, porzione ${righe}${derivato}`,
+  };
+}
+
 const alimenti: Alimento[] = selezione.map((s) => {
   const tabella = s.tabella ?? 'sr';
   const d = dati[tabella];
@@ -182,7 +215,7 @@ const alimenti: Alimento[] = selezione.map((s) => {
     base: s.base ?? null,
     per100g,
     porzioni,
-    cucchiai: s.cucchiai ?? null,
+    cucchiai: calcolaCucchiai(s),
     densita: calcolaDensita(s),
     fonte: {
       nome: 'USDA FoodData Central',
@@ -230,7 +263,7 @@ for (const [id, codice] of Object.entries(abbinamenti)) {
   if (!a || !s || a.fonte.nome !== 'USDA FoodData Central') continue;
   if (s.per100g.kcal === null || s.per100g.proteine === null) errors.push(`CREA ${codice}: mancano kcal o proteine`);
   usati.add(codice);
-  const misure = a.porzioni.length > 0 || a.densita ? { fdcId: a.fonte.fdcId, url: a.fonte.url } : null;
+  const misure = a.porzioni.length > 0 || a.densita || a.cucchiai ? { fdcId: a.fonte.fdcId, url: a.fonte.url } : null;
   a.per100g = { ...s.per100g };
   a.fonte = fonteCrea(s, misure);
 }

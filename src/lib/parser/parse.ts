@@ -189,7 +189,7 @@ function dividi(frase: string): Pezzo[] {
 }
 
 /** Sceglie l'alimento e applica la regola crudo/cotto. */
-function scegliAlimento(parole: string[], alimenti: Alimento[]) {
+function scegliAlimento(parole: string[], alimenti: Alimento[], aCucchiai = false) {
   const avvisi: string[] = [];
   let richiesto: 'crudo' | 'cotto' | null = null;
   const nome = parole.filter((w) => {
@@ -199,9 +199,16 @@ function scegliAlimento(parole: string[], alimenti: Alimento[]) {
     return false;
   });
 
-  const risultati = searchFoods(alimenti, nome.join(' '), 6).map((r) => r.alimento);
+  const trovati = searchFoods(alimenti, nome.join(' '), 6);
+  const risultati = trovati.map((r) => r.alimento);
   let alimento = risultati[0] ?? null;
   if (!alimento) return { alimento: null, alternative: [], avvisi };
+  // "1 cucchiaio di parmigiano": se il primo non ha il peso a cucchiaio, si preferisce un risultato
+  // quasi equivalente (nome o sinonimo che inizia con le parole scritte) che ce l'ha: il grattugiato.
+  if (aCucchiai && !alimento.cucchiai) {
+    const conCucchiaio = trovati.find((r) => r.alimento.cucchiai && r.punteggio >= 80);
+    if (conCucchiaio) alimento = conCucchiaio.alimento;
+  }
 
   const varianti = alimento.base ? alimenti.filter((a) => a.base === alimento!.base) : [];
   if (richiesto) {
@@ -277,7 +284,8 @@ export function calcolaGrammi(
 export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[] {
   return dividi(frase).map((p) => {
     const testo = p.testo.join(' ').replace(/' /g, "'");
-    const scelta = scegliAlimento(p.parole, alimenti);
+    const u = p.quantita?.unita;
+    const scelta = scegliAlimento(p.parole, alimenti, u === 'cucchiaio' || u === 'cucchiaino');
     if (!scelta.alimento) {
       return {
         testo,

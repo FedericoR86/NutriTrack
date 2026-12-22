@@ -3908,8 +3908,7 @@
         "parmigiano",
         "grana",
         "grana padano",
-        "parmigiano reggiano",
-        "formaggio grattugiato"
+        "parmigiano reggiano"
       ],
       "stato": "pronto",
       "base": null,
@@ -3955,7 +3954,11 @@
         "sodio": 700
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 5,
+        "cucchiaino": 1.7,
+        "fonte": "USDA 171247, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -3964,7 +3967,10 @@
         "categoria": "Formaggi e latticini",
         "porzioneCrea": 50,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/162410",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 171247,
+          "url": "https://fdc.nal.usda.gov/food-details/171247/nutrients"
+        }
       }
     },
     {
@@ -4141,7 +4147,11 @@
         "sodio": 330
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 14.5,
+        "cucchiaino": 4.8,
+        "fonte": "USDA 173418, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -4150,7 +4160,10 @@
         "categoria": "Formaggi e latticini",
         "porzioneCrea": 50,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/162050",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 173418,
+          "url": "https://fdc.nal.usda.gov/food-details/173418/nutrients"
+        }
       }
     },
     {
@@ -4393,7 +4406,11 @@
         "sodio": 34
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 15,
+        "cucchiaino": 5,
+        "fonte": "USDA 170859, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": {
         "gPerMl": 1.006,
         "descrizioneFonte": "cup, fluid (yields 2 cups whipped) = 238 g"
@@ -4430,7 +4447,11 @@
         "sodio": null
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 15,
+        "cucchiaino": 5,
+        "fonte": "USDA 170857, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": {
         "gPerMl": 1.014,
         "descrizioneFonte": "cup = 240 g"
@@ -4466,7 +4487,11 @@
         "sodio": 7
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 14.2,
+        "cucchiaino": 4.7,
+        "fonte": "USDA 173430, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -4475,7 +4500,10 @@
         "categoria": "Oli e grassi",
         "porzioneCrea": 10,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/190010",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 173430,
+          "url": "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+        }
       }
     },
     {
@@ -5046,7 +5074,11 @@
         "sodio": 582
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 15,
+        "cucchiaino": 5,
+        "fonte": "USDA 2707402, porzione \"1 tablespoon\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -5055,7 +5087,10 @@
         "categoria": "Alimenti Etnici",
         "porzioneCrea": 70,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/PE0016",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 2707402,
+          "url": "https://fdc.nal.usda.gov/food-details/2707402/nutrients"
+        }
       }
     },
     {
@@ -6302,7 +6337,11 @@
         "sodio": 760
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 16,
+        "cucchiaino": 5.3,
+        "fonte": "USDA 170459, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -6311,7 +6350,10 @@
         "categoria": "Verdure e ortaggi",
         "porzioneCrea": 100,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/006660",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 170459,
+          "url": "https://fdc.nal.usda.gov/food-details/170459/nutrients"
+        }
       }
     },
     {
@@ -6394,7 +6436,11 @@
         "sodio": 2348
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 8.6,
+        "cucchiaino": 2.9,
+        "fonte": "USDA 172238, porzione \"tbsp, drained\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "USDA FoodData Central",
@@ -7510,7 +7556,11 @@
         "sodio": 370
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 16,
+        "cucchiaino": 5.3,
+        "fonte": "USDA 172470, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -7519,7 +7569,10 @@
         "categoria": "Oli e grassi",
         "porzioneCrea": 10,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/009010",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 172470,
+          "url": "https://fdc.nal.usda.gov/food-details/172470/nutrients"
+        }
       }
     },
     {
@@ -7570,7 +7623,11 @@
         "sodio": 30
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 10.3,
+        "cucchiaino": 3.4,
+        "fonte": "USDA 169414, porzione \"tbsp, whole\" e \"tsp, whole\""
+      },
       "densita": null,
       "fonte": {
         "nome": "USDA FoodData Central",
@@ -7700,7 +7757,11 @@
         "sodio": 0
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 13.6,
+        "cucchiaino": 4.5,
+        "fonte": "USDA 171025, porzione \"tbsp\" e \"tsp\""
+      },
       "densita": {
         "gPerMl": 0.921,
         "descrizioneFonte": "cup = 218 g"
@@ -7736,7 +7797,11 @@
         "sodio": 0
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 13.6,
+        "cucchiaino": 4.5,
+        "fonte": "USDA 171412, porzione \"tbsp\" e \"tsp\""
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -7745,7 +7810,10 @@
         "categoria": "Oli e grassi",
         "porzioneCrea": 10,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/009620",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 171412,
+          "url": "https://fdc.nal.usda.gov/food-details/171412/nutrients"
+        }
       }
     },
     {
@@ -7768,7 +7836,11 @@
         "sodio": 38758
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 18,
+        "cucchiaino": 6,
+        "fonte": "USDA 173468, porzione \"tbsp\" e \"tsp\""
+      },
       "densita": null,
       "fonte": {
         "nome": "USDA FoodData Central",
@@ -7798,7 +7870,11 @@
         "sodio": 23
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 16,
+        "cucchiaino": 5.3,
+        "fonte": "USDA 172241, porzione \"tbsp\" e \"tsp\""
+      },
       "densita": {
         "gPerMl": 1.078,
         "descrizioneFonte": "cup = 255 g"
@@ -7831,7 +7907,11 @@
         "sodio": 8
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 14.9,
+        "cucchiaino": 5,
+        "fonte": "USDA 172240, porzione \"tbsp\" e \"tsp\""
+      },
       "densita": null,
       "fonte": {
         "nome": "USDA FoodData Central",
@@ -7860,7 +7940,11 @@
         "sodio": null
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 13.8,
+        "cucchiaino": 4.6,
+        "fonte": "USDA 171009, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -7869,7 +7953,10 @@
         "categoria": "Prodotti vari",
         "porzioneCrea": 10,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/502760",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 171009,
+          "url": "https://fdc.nal.usda.gov/food-details/171009/nutrients"
+        }
       }
     },
     {
@@ -7890,7 +7977,11 @@
         "sodio": 1120
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 17,
+        "cucchiaino": 5.7,
+        "fonte": "USDA 168556, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -7899,7 +7990,10 @@
         "categoria": "Prodotti vari",
         "porzioneCrea": 30,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/502260",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 168556,
+          "url": "https://fdc.nal.usda.gov/food-details/168556/nutrients"
+        }
       }
     },
     {
@@ -7921,7 +8015,11 @@
         "sodio": 1104
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 15,
+        "cucchiaino": 5,
+        "fonte": "USDA 172234, porzione \"tsp or 1 packet\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "USDA FoodData Central",
@@ -7951,7 +8049,11 @@
         "sodio": 416
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 16,
+        "cucchiaino": 5.3,
+        "fonte": "USDA 2710175, porzione \"1 tablespoon\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -7960,7 +8062,10 @@
         "categoria": "Ricette Italiane",
         "porzioneCrea": 100,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/PC0008",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 2710175,
+          "url": "https://fdc.nal.usda.gov/food-details/2710175/nutrients"
+        }
       }
     },
     {
@@ -8050,7 +8155,11 @@
         "sodio": 1
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 12.6,
+        "cucchiaino": 4.2,
+        "fonte": "USDA 169655, porzione \"tsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -8059,7 +8168,10 @@
         "categoria": "Dolci",
         "porzioneCrea": 5,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/201500",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 169655,
+          "url": "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        }
       }
     },
     {
@@ -8081,7 +8193,11 @@
         "sodio": 28
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 9,
+        "cucchiaino": 3,
+        "fonte": "USDA 168833, porzione \"tsp unpacked\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "USDA FoodData Central",
@@ -8109,7 +8225,11 @@
         "sodio": 11
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 21,
+        "cucchiaino": 7,
+        "fonte": "USDA 169640, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -8118,7 +8238,10 @@
         "categoria": "Dolci",
         "porzioneCrea": 20,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/210010",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 169640,
+          "url": "https://fdc.nal.usda.gov/food-details/169640/nutrients"
+        }
       }
     },
     {
@@ -8141,7 +8264,11 @@
         "sodio": 12
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 20,
+        "cucchiaino": 6.7,
+        "fonte": "USDA 169641, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -8150,7 +8277,10 @@
         "categoria": "Dolci",
         "porzioneCrea": 20,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/204500",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 169641,
+          "url": "https://fdc.nal.usda.gov/food-details/169641/nutrients"
+        }
       }
     },
     {
@@ -8174,7 +8304,11 @@
         "sodio": 50
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 18.5,
+        "cucchiaino": 6.2,
+        "fonte": "USDA 168000, porzione \"serving 2 TBSP\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -8183,7 +8317,10 @@
         "categoria": "Dolci",
         "porzioneCrea": 30,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/203500",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 168000,
+          "url": "https://fdc.nal.usda.gov/food-details/168000/nutrients"
+        }
       }
     },
     {
@@ -8269,7 +8406,11 @@
         "sodio": null
       },
       "porzioni": [],
-      "cucchiai": null,
+      "cucchiai": {
+        "cucchiaio": 5.4,
+        "cucchiaino": 1.8,
+        "fonte": "USDA 169593, porzione \"tbsp\"; l'altra misura da 1 cucchiaio = 3 cucchiaini"
+      },
       "densita": null,
       "fonte": {
         "nome": "CREA",
@@ -8278,7 +8419,10 @@
         "categoria": "Prodotti vari",
         "porzioneCrea": 30,
         "url": "https://www.alimentinutrizione.it/tabelle-nutrizionali/508010",
-        "misureUsda": null
+        "misureUsda": {
+          "fdcId": 169593,
+          "url": "https://fdc.nal.usda.gov/food-details/169593/nutrients"
+        }
       }
     },
     {
