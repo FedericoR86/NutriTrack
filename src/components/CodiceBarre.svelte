@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Scanner from './Scanner.svelte';
   import { db, type Prodotto } from '../lib/db/db';
   import { mieiProdotti, salvaProdotto } from '../lib/foods/catalogo.svelte';
   import {
@@ -39,8 +40,20 @@
     return Number.isFinite(n) && n >= 0 ? n : NaN;
   };
 
-  async function cerca(e: SubmitEvent) {
+  let scansione = $state(false);
+
+  function lettoDallaFotocamera(codice: string) {
+    scansione = false;
+    testo = codice;
+    cercaCodiceScritto();
+  }
+
+  function cerca(e: SubmitEvent) {
     e.preventDefault();
+    cercaCodiceScritto();
+  }
+
+  async function cercaCodiceScritto() {
     const codice = pulisciCodice(testo);
     if (!codice) {
       stato = 'errore';
@@ -109,6 +122,14 @@
     <button type="button" class="chiudi" aria-label="Chiudi codice a barre" onclick={onChiudi}>✕</button>
   </div>
 
+  {#if scansione}
+    <Scanner onCodice={lettoDallaFotocamera} onChiudi={() => (scansione = false)} />
+  {:else}
+    <button type="button" class="scansiona" onclick={() => (scansione = true)} disabled={stato === 'cerco'}>
+      📷 Scansiona con la fotocamera
+    </button>
+  {/if}
+
   <form onsubmit={cerca}>
     <input type="text" inputmode="numeric" autocomplete="off" bind:value={testo} enterkeyhint="search"
       aria-label="Numero del codice a barre" placeholder="Numeri sotto le barre" />
@@ -161,7 +182,7 @@
       Il prodotto resta sul telefono: la prossima volta lo trovi anche senza internet, scrivendone il nome.
     </p>
   {:else}
-    <p class="muted nota">Scrivi il numero e tocca Cerca. Serve internet solo la prima volta per ogni prodotto.</p>
+    <p class="muted nota">Scansiona il codice, oppure scrivi il numero e tocca Cerca. Serve internet solo la prima volta per ogni prodotto.</p>
   {/if}
 </section>
 
@@ -189,6 +210,18 @@
     border: none;
     color: var(--muted);
     font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .scansiona {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 0.5rem;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
     cursor: pointer;
   }
   form {
