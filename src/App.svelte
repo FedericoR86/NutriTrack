@@ -274,7 +274,7 @@
       <span aria-hidden="true">📖</span>Diario
     </button>
     <button type="button" class:attiva={vista === 'statistiche'} onclick={() => vai('statistiche')}>
-      <span aria-hidden="true">📊</span>Statistiche
+      <span aria-hidden="true">📊</span>Andamento
     </button>
     <button type="button" class:attiva={vista === 'obiettivi'} onclick={() => vai('obiettivi')}>
       <span aria-hidden="true">🎯</span>Obiettivi
