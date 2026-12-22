@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inVista } from '../lib/inVista';
   import { relativeDayLabel, shortItalianDate } from '../lib/date';
   import { PASTI, type Impostazioni, type Pasto, type Voce } from '../lib/db/db';
   import { ALIMENTI } from '../lib/foods';
@@ -199,7 +200,7 @@
       </button>
 
       {#if aperto === p.key}
-        <ul class="voci">
+        <ul class="voci" use:inVista={'.pasto'}>
           {#each lista as v (v.id)}
             {@const pv = valoreVoce(v, principale.key)}
             <li>

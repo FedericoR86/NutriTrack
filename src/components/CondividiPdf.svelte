@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inVista } from '../lib/inVista';
   import type { Impostazioni } from '../lib/db/db';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { condividiFile, creaPdf, type GiornoPdf } from '../lib/pdf';
@@ -53,7 +54,7 @@
   {#if !aperto}
     <button type="button" class="apri" onclick={() => (aperto = true)}>📤 Condividi in PDF</button>
   {:else}
-    <section class="box">
+    <section class="box" use:inVista>
       <div class="testa">
         <strong>Condividi in PDF</strong>
         <button type="button" class="chiudi" aria-label="Chiudi" onclick={() => (aperto = false)}>✕</button>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inVista } from '../lib/inVista';
   import { localDayKey } from '../lib/date';
   import { acquaDelGiorno, aggiungiAcqua, annullaUltimaAcqua } from '../lib/db/acqua';
   import { db, type Bevuta, type ImpostazioniAcqua } from '../lib/db/db';
@@ -114,7 +115,7 @@
     </button>
   </div>
   {#if sceltaAperta}
-    <div class="scelte">
+    <div class="scelte" use:inVista>
       {#each misure as m (m.nome)}
         <button type="button" class:scelta={m.ml === misura} onclick={() => scegli(m.ml)}>{m.nome}<br />{m.ml} ml</button>
       {/each}

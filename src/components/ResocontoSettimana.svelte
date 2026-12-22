@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inVista } from '../lib/inVista';
   import CondividiPdf from './CondividiPdf.svelte';
   import { addDays, giornoEData, giorniDellaSettimana, intervalloSettimana, localDayKey } from '../lib/date';
   import { acquaDelGiorno } from '../lib/db/acqua';
@@ -132,7 +133,7 @@
             <small>{quota}% {DEL_NUTRIENTE[colonna]} della settimana</small>
           </div>
           {#if aperto}
-            <div class="dentro">
+            <div class="dentro" use:inVista={'.giorno'}>
               {#each riepilogoPasti(r.voci, colonna) as p (p.pasto)}
                 <div class="pasto">
                   <div class="riga pasto-testa">

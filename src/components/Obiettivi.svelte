@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inVista } from '../lib/inVista';
   import { db, type Impostazioni, type TipoObiettivo } from '../lib/db/db';
   import { ALIMENTI, CITAZIONE_CREA, CITAZIONE_USDA, URL_CREA, URL_USDA } from '../lib/foods';
   import { eliminaProdotto, mieiProdotti } from '../lib/foods/catalogo.svelte';
@@ -111,7 +112,7 @@
       </div>
 
       {#if aperto === n.key}
-        <div class="modifica">
+        <div class="modifica" use:inVista={'li'}>
           <select aria-label="Tipo di obiettivo per {n.label}" value={ob.tipo} onchange={(e) => cambiaTipo(n.key, (e.currentTarget as HTMLSelectElement).value as TipoObiettivo)}>
             <option value="min">Almeno (minimo)</option>
             <option value="max">Al massimo (limite)</option>
