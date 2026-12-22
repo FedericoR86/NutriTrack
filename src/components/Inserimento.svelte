@@ -222,6 +222,12 @@
         </ul>
       {/if}
 
+      {#if r.alimento?.fonte.nome === 'Stima da ricetta'}
+        <p class="muted ricetta">
+          {r.alimento.fonte.tipo === 'adattata' ? 'Stima da ricetta adattata' : 'Stima da ricetta italiana'}:
+          {r.alimento.fonte.nota}. 1 pizza = ingredienti crudi; se pesi la pizza cotta il risultato è un po' basso.
+        </p>
+      {/if}
       {#if r.stimato}<span class="tag stimato">peso stimato</span>{/if}
       {#each r.avvisi as a (a)}<span class="tag avviso">{a}</span>{/each}
 
@@ -364,7 +370,8 @@
     flex: none;
     padding: 0.5rem 0.3rem;
   }
-  .conversione {
+  .conversione,
+  .ricetta {
     margin: 0.35rem 0 0;
     font-size: 0.8rem;
   }

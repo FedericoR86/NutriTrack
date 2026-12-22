@@ -1,5 +1,5 @@
 {
-  "generatoIl": "2026-12-21",
+  "generatoIl": "2026-12-22",
   "fonte": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy (aprile 2018); FNDDS, Survey Foods (ottobre 2024). fdc.nal.usda.gov",
   "alimenti": [
     {
@@ -8398,79 +8398,1396 @@
     },
     {
       "id": "pizza",
-      "nome": "Pizza al formaggio, pasta sottile (simile a margherita)",
+      "nome": "Pizza margherita",
       "sinonimi": [
         "pizza",
         "pizza margherita",
         "margherita",
-        "pizza al formaggio",
-        "pizza bianca"
+        "pizza pomodoro e mozzarella",
+        "pizza bufala",
+        "pizza alla bufala"
       ],
       "stato": "pronto",
       "base": null,
       "per100g": {
-        "kcal": 266,
-        "proteine": 11.39,
-        "carboidrati": 33.33,
-        "zuccheri": 3.58,
-        "grassi": 9.69,
-        "fibra": 2.3,
-        "sodio": 540
+        "kcal": 214.47,
+        "proteine": 9.1,
+        "carboidrati": 28.49,
+        "zuccheri": 0.57,
+        "grassi": 6.83,
+        "fibra": 1.32,
+        "sodio": 542
       },
       "porzioni": [
         {
           "unita": "pezzo",
-          "grammi": 500,
-          "descrizioneFonte": "1 medium pizza (11-12\" diameter)",
-          "stimato": true
-        },
-        {
-          "unita": "fetta",
-          "grammi": 63,
-          "descrizioneFonte": "1 piece, medium pizza",
+          "grammi": 380,
+          "descrizioneFonte": "1 pizza intera = 380 g di ingredienti crudi",
           "stimato": true
         }
       ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
-        "nome": "USDA FoodData Central",
-        "dataset": "FNDDS, Survey Foods (ottobre 2024)",
-        "fdcId": 2708615,
-        "descrizione": "Pizza, cheese, from restaurant or fast food, thin crust",
-        "url": "https://fdc.nal.usda.gov/food-details/2708615/nutrients"
+        "nome": "Stima da ricetta",
+        "tipo": "stg",
+        "nota": "Margherita STG con i valori medi del disciplinare: panetto 215 g (180-250), pomodoro 70 g (60-80), mozzarella 90 g (80-100), olio 4,5 g (4-5)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine"
+        ],
+        "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32010R0097",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          }
+        ]
       }
     },
     {
-      "id": "pizza-carne",
-      "nome": "Pizza con carne o salumi (bordo farcito)",
+      "id": "pizza-marinara",
+      "nome": "Pizza marinara (pomodoro, aglio, origano)",
       "sinonimi": [
-        "pizza con salame",
-        "pizza al salame",
-        "pizza diavola",
-        "pizza con prosciutto",
-        "pizza capricciosa"
+        "pizza marinara",
+        "marinara",
+        "pizza rossa",
+        "pizza al pomodoro",
+        "pizza pomodoro"
       ],
       "stato": "pronto",
       "base": null,
       "per100g": {
-        "kcal": 278,
-        "proteine": 12.81,
-        "carboidrati": 27.28,
-        "zuccheri": 2.76,
-        "grassi": 13.05,
-        "fibra": 1.5,
-        "sodio": 630
+        "kcal": 179.71,
+        "proteine": 4.82,
+        "carboidrati": 34.97,
+        "zuccheri": 0.83,
+        "grassi": 1.98,
+        "fibra": 1.73,
+        "sodio": 537
       },
-      "porzioni": [],
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 305,
+          "descrizioneFonte": "1 pizza intera = 305 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
-        "nome": "USDA FoodData Central",
-        "dataset": "FNDDS, Survey Foods (ottobre 2024)",
-        "fdcId": 2708653,
-        "descrizione": "Pizza, with meat other than pepperoni, stuffed crust",
-        "url": "https://fdc.nal.usda.gov/food-details/2708653/nutrients"
+        "nome": "Stima da ricetta",
+        "tipo": "stg",
+        "nota": "Disciplinare STG, variante senza mozzarella: pomodoro 70-100 g (usato 85 g), olio 4-5 g",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine"
+        ],
+        "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32010R0097",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 85
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-napoletana",
+      "nome": "Pizza napoletana / romana (con acciughe)",
+      "sinonimi": [
+        "pizza napoletana",
+        "napoletana",
+        "pizza romana",
+        "romana",
+        "pizza con acciughe",
+        "pizza alle acciughe",
+        "pizza acciughe"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 214.39,
+        "proteine": 9.45,
+        "carboidrati": 27.97,
+        "zuccheri": 0.56,
+        "grassi": 6.88,
+        "fibra": 1.29,
+        "sodio": 598
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 387,
+          "descrizioneFonte": "1 pizza intera = 387 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "fvg",
+        "nota": "Margherita + acciughe sott'olio 7 g (capitolato FVG). A Roma la stessa pizza si chiama «romana»",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "acciughe-olio",
+            "nome": "Acciughe sott'olio, sgocciolate",
+            "grammi": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-prosciutto",
+      "nome": "Pizza prosciutto cotto",
+      "sinonimi": [
+        "pizza prosciutto",
+        "pizza al prosciutto",
+        "pizza prosciutto cotto",
+        "pizza con prosciutto",
+        "pizza cotto"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 208.6,
+        "proteine": 9.97,
+        "carboidrati": 25.6,
+        "zuccheri": 0.62,
+        "grassi": 7.06,
+        "fibra": 1.31,
+        "sodio": 573
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 430,
+          "descrizioneFonte": "1 pizza intera = 430 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "fvg",
+        "nota": "Margherita + prosciutto cotto 50 g (capitolato FVG: nel testo è scritto «pomodoro cotto», evidente refuso)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "prosciutto-cotto",
+            "nome": "Prosciutto cotto",
+            "grammi": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-funghi",
+      "nome": "Pizza ai funghi",
+      "sinonimi": [
+        "pizza funghi",
+        "pizza ai funghi",
+        "pizza con funghi"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 196.12,
+        "proteine": 8.52,
+        "carboidrati": 26.08,
+        "zuccheri": 0.7,
+        "grassi": 6.21,
+        "fibra": 1.29,
+        "sodio": 491
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 420,
+          "descrizioneFonte": "1 pizza intera = 420 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "fvg",
+        "nota": "Margherita + funghi 40 g (capitolato FVG)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "funghi",
+            "nome": "Funghi champignon, crudi",
+            "grammi": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-prosciutto-funghi",
+      "nome": "Pizza prosciutto e funghi",
+      "sinonimi": [
+        "pizza prosciutto e funghi",
+        "prosciutto e funghi",
+        "pizza cotto e funghi",
+        "pizza prosciutto funghi"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 192.7,
+        "proteine": 9.38,
+        "carboidrati": 23.69,
+        "zuccheri": 0.73,
+        "grassi": 6.49,
+        "fibra": 1.29,
+        "sodio": 525
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 470,
+          "descrizioneFonte": "1 pizza intera = 470 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "adattata",
+        "nota": "Margherita + prosciutto cotto 50 g + funghi 40 g (le dosi delle due pizze FVG insieme)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "prosciutto-cotto",
+            "nome": "Prosciutto cotto",
+            "grammi": 50
+          },
+          {
+            "id": "funghi",
+            "nome": "Funghi champignon, crudi",
+            "grammi": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-capricciosa",
+      "nome": "Pizza capricciosa",
+      "sinonimi": [
+        "pizza capricciosa",
+        "capricciosa"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 203.49,
+        "proteine": 9.53,
+        "carboidrati": 25.07,
+        "zuccheri": 0.57,
+        "grassi": 6.98,
+        "fibra": 1.32,
+        "sodio": 516
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 440,
+          "descrizioneFonte": "1 pizza intera = 440 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "fvg",
+        "nota": "Margherita + uovo sodo 30 g, carciofini 10 g, prosciutto cotto 20 g (capitolato FVG); carciofini con i valori dei carciofi crudi",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "uovo-sodo",
+            "nome": "Uovo sodo / in camicia",
+            "grammi": 30
+          },
+          {
+            "id": "carciofi",
+            "nome": "Carciofi, crudi",
+            "grammi": 10
+          },
+          {
+            "id": "prosciutto-cotto",
+            "nome": "Prosciutto cotto",
+            "grammi": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-quattro-stagioni",
+      "nome": "Pizza quattro stagioni",
+      "sinonimi": [
+        "pizza quattro stagioni",
+        "quattro stagioni",
+        "pizza 4 stagioni",
+        "4 stagioni"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 198.71,
+        "proteine": 8.97,
+        "carboidrati": 24.87,
+        "zuccheri": 0.61,
+        "grassi": 6.85,
+        "fibra": 1.41,
+        "sodio": 547
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 450,
+          "descrizioneFonte": "1 pizza intera = 450 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "fvg",
+        "nota": "Margherita + prosciutto cotto 30 g, carciofini 10 g, funghi 10 g, olive nere 20 g (capitolato FVG)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "prosciutto-cotto",
+            "nome": "Prosciutto cotto",
+            "grammi": 30
+          },
+          {
+            "id": "carciofi",
+            "nome": "Carciofi, crudi",
+            "grammi": 10
+          },
+          {
+            "id": "funghi",
+            "nome": "Funghi champignon, crudi",
+            "grammi": 10
+          },
+          {
+            "id": "olive-nere",
+            "nome": "Olive nere",
+            "grammi": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-quattro-formaggi",
+      "nome": "Pizza quattro formaggi (bianca)",
+      "sinonimi": [
+        "pizza quattro formaggi",
+        "quattro formaggi",
+        "pizza 4 formaggi",
+        "4 formaggi",
+        "pizza ai formaggi"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 270.25,
+        "proteine": 11.63,
+        "carboidrati": 34.69,
+        "zuccheri": 0.2,
+        "grassi": 8.96,
+        "fibra": 1.2,
+        "sodio": 734
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 305,
+          "descrizioneFonte": "1 pizza intera = 305 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "fvg",
+        "nota": "Impasto + gorgonzola 20 g, taleggio 20 g, grana 15 g, mozzarella 30 g (capitolato FVG), senza pomodoro; taleggio con i valori del provolone",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 30
+          },
+          {
+            "id": "gorgonzola",
+            "nome": "Formaggio erborinato (tipo gorgonzola)",
+            "grammi": 20
+          },
+          {
+            "id": "provolone",
+            "nome": "Provolone",
+            "grammi": 20
+          },
+          {
+            "id": "grana",
+            "nome": "Formaggio grana (tipo parmigiano)",
+            "grammi": 15
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-diavola",
+      "nome": "Pizza diavola (salame piccante)",
+      "sinonimi": [
+        "pizza diavola",
+        "diavola",
+        "pizza salame piccante",
+        "pizza al salame",
+        "pizza con salame",
+        "pizza salamino",
+        "pizza salame"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 229.9,
+        "proteine": 10.02,
+        "carboidrati": 26.49,
+        "zuccheri": 0.61,
+        "grassi": 9.04,
+        "fibra": 1.22,
+        "sodio": 641
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 410,
+          "descrizioneFonte": "1 pizza intera = 410 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "adattata",
+        "nota": "Margherita + salame 30 g (stessa dose del prosciutto nella quattro stagioni FVG)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "salame",
+            "nome": "Salame",
+            "grammi": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-vegetariana",
+      "nome": "Pizza vegetariana / ortolana",
+      "sinonimi": [
+        "pizza vegetariana",
+        "vegetariana",
+        "pizza ortolana",
+        "ortolana",
+        "pizza alle verdure",
+        "pizza con verdure",
+        "pizza verdure"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 202.96,
+        "proteine": 8.14,
+        "carboidrati": 25.67,
+        "zuccheri": 0.86,
+        "grassi": 7.34,
+        "fibra": 1.37,
+        "sodio": 479
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 430,
+          "descrizioneFonte": "1 pizza intera = 430 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "fvg",
+        "nota": "Margherita + zucchine, melanzane e peperoni alla piastra 15 g ciascuno, olio totale 10 g come nel capitolato FVG",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 10
+          },
+          {
+            "id": "zucchine",
+            "nome": "Zucchine, crude",
+            "grammi": 15
+          },
+          {
+            "id": "melanzane",
+            "nome": "Melanzane, crude",
+            "grammi": 15
+          },
+          {
+            "id": "peperone-rosso",
+            "nome": "Peperone rosso, crudo",
+            "grammi": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-wurstel",
+      "nome": "Pizza wurstel",
+      "sinonimi": [
+        "pizza wurstel",
+        "pizza würstel",
+        "pizza ai wurstel",
+        "pizza con wurstel"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 221.67,
+        "proteine": 9.21,
+        "carboidrati": 26.17,
+        "zuccheri": null,
+        "grassi": 8.64,
+        "fibra": 1.19,
+        "sodio": 594
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 420,
+          "descrizioneFonte": "1 pizza intera = 420 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "adattata",
+        "nota": "Margherita + wurstel 40 g (dose stimata, come i funghi nella pizza FVG)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "wurstel",
+            "nome": "Würstel",
+            "grammi": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-wurstel-patatine",
+      "nome": "Pizza wurstel e patatine",
+      "sinonimi": [
+        "pizza wurstel e patatine",
+        "wurstel e patatine",
+        "pizza patatine",
+        "pizza con patatine",
+        "pizza patatine e wurstel"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 219.61,
+        "proteine": 8.57,
+        "carboidrati": 25.5,
+        "zuccheri": null,
+        "grassi": 9.03,
+        "fibra": 1.23,
+        "sodio": 555
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 460,
+          "descrizioneFonte": "1 pizza intera = 460 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "adattata",
+        "nota": "Margherita + wurstel 40 g + patatine fritte 40 g (dosi stimate)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "wurstel",
+            "nome": "Würstel",
+            "grammi": 40
+          },
+          {
+            "id": "patatine-fritte",
+            "nome": "Patatine fritte",
+            "grammi": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-salsiccia",
+      "nome": "Pizza salsiccia",
+      "sinonimi": [
+        "pizza salsiccia",
+        "pizza con salsiccia",
+        "pizza alla salsiccia"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 221.67,
+        "proteine": 9.55,
+        "carboidrati": 26.06,
+        "zuccheri": 0.63,
+        "grassi": 8.49,
+        "fibra": 1.19,
+        "sodio": 544
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 420,
+          "descrizioneFonte": "1 pizza intera = 420 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "adattata",
+        "nota": "Margherita + salsiccia cruda 40 g (dose stimata)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "salsiccia",
+            "nome": "Salsiccia di maiale, cruda",
+            "grammi": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-tonno-cipolla",
+      "nome": "Pizza tonno e cipolla",
+      "sinonimi": [
+        "pizza tonno e cipolla",
+        "tonno e cipolla",
+        "pizza tonno",
+        "pizza al tonno",
+        "pizza con tonno"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 205.03,
+        "proteine": 10.56,
+        "carboidrati": 25.03,
+        "zuccheri": 0.68,
+        "grassi": 6.65,
+        "fibra": 1.21,
+        "sodio": 506
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 440,
+          "descrizioneFonte": "1 pizza intera = 440 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "adattata",
+        "nota": "Margherita + tonno sott'olio sgocciolato 40 g + cipolla 20 g (dosi stimate)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "tonno-olio",
+            "nome": "Tonno sott'olio, sgocciolato",
+            "grammi": 40
+          },
+          {
+            "id": "cipolla",
+            "nome": "Cipolla, cruda",
+            "grammi": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-crudo-rucola",
+      "nome": "Pizza crudo e rucola",
+      "sinonimi": [
+        "pizza crudo e rucola",
+        "crudo e rucola",
+        "pizza crudo",
+        "pizza al crudo",
+        "pizza prosciutto crudo",
+        "pizza rucola"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 208.25,
+        "proteine": 10.69,
+        "carboidrati": 25.29,
+        "zuccheri": 0.55,
+        "grassi": 6.83,
+        "fibra": 1.2,
+        "sodio": 730
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 430,
+          "descrizioneFonte": "1 pizza intera = 430 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "adattata",
+        "nota": "Margherita + prosciutto crudo 40 g + rucola 10 g (dosi stimate)",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "mozzarella",
+            "nome": "Mozzarella (latte intero)",
+            "grammi": 90
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "prosciutto-crudo",
+            "nome": "Prosciutto crudo",
+            "grammi": 40
+          },
+          {
+            "id": "rucola",
+            "nome": "Rucola",
+            "grammi": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza-frutti-di-mare",
+      "nome": "Pizza ai frutti di mare",
+      "sinonimi": [
+        "pizza ai frutti di mare",
+        "pizza frutti di mare",
+        "frutti di mare",
+        "pizza pescatora",
+        "pizza allo scoglio"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 167.33,
+        "proteine": 7.73,
+        "carboidrati": 28.76,
+        "zuccheri": null,
+        "grassi": 1.99,
+        "fibra": 1.32,
+        "sodio": 527
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 380,
+          "descrizioneFonte": "1 pizza intera = 380 g di ingredienti crudi",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "fvg",
+        "nota": "Impasto + pomodoro + cozze 30 g, polpo 20 g, seppie 20 g, vongole 20 g (capitolato FVG, dove si chiama «marinara»), senza mozzarella",
+        "riferimenti": [
+          "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+          "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze"
+        ],
+        "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf",
+        "ingredienti": [
+          {
+            "id": "farina",
+            "nome": "Farina di frumento bianca",
+            "grammi": 135.7
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 75.4
+          },
+          {
+            "id": "sale",
+            "nome": "Sale da cucina",
+            "grammi": 4
+          },
+          {
+            "id": "pelati",
+            "nome": "Pomodori pelati / polpa",
+            "grammi": 70
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 4.5
+          },
+          {
+            "id": "cozze",
+            "nome": "Cozze (sgusciate), crude",
+            "grammi": 30
+          },
+          {
+            "id": "polpo",
+            "nome": "Polpo, crudo",
+            "grammi": 20
+          },
+          {
+            "id": "calamari",
+            "nome": "Calamari / seppie, crudi",
+            "grammi": 20
+          },
+          {
+            "id": "vongole",
+            "nome": "Vongole (sgusciate), cotte",
+            "grammi": 20
+          }
+        ]
       }
     },
     {

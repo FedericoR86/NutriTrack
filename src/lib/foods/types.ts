@@ -48,13 +48,29 @@ export interface Alimento {
   cucchiai: Cucchiai | null;
   /** null = la fonte non dà una misura in volume: l'alimento non si può indicare in ml */
   densita: Densita | null;
-  fonte: {
-    nome: 'USDA FoodData Central';
-    dataset: string;
-    fdcId: number;
-    descrizione: string;
-    url: string;
-  };
+  fonte: FonteUsda | FonteRicetta;
+}
+
+export interface FonteUsda {
+  nome: 'USDA FoodData Central';
+  dataset: string;
+  fdcId: number;
+  descrizione: string;
+  url: string;
+}
+
+/** Piatto calcolato sommando gli ingredienti crudi di una ricetta (es. le pizze italiane). */
+export interface FonteRicetta {
+  nome: 'Stima da ricetta';
+  /** 'adattata' = condimento stimato da noi sul modello delle ricette ufficiali */
+  tipo: 'stg' | 'fvg' | 'adattata';
+  /** spiegazione breve della ricetta, mostrata nell'app */
+  nota: string;
+  /** citazione completa delle fonti della ricetta */
+  riferimenti: string[];
+  url: string;
+  /** ingredienti crudi in grammi; i valori di ciascuno vengono dall'archivio (USDA) */
+  ingredienti: { id: string; nome: string; grammi: number }[];
 }
 
 export interface ArchivioAlimenti {

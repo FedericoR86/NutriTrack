@@ -45,7 +45,10 @@ export async function aggiungiVoce(
     gPerMl,
     stimato: dati.stimato,
     per100g: { ...dati.alimento.per100g },
-    fonte: `${dati.alimento.fonte.nome} ${dati.alimento.fonte.fdcId}`,
+    fonte:
+      dati.alimento.fonte.nome === 'Stima da ricetta'
+        ? `Stima da ricetta (${dati.alimento.fonte.tipo}): ${dati.alimento.fonte.ingredienti.map((i) => `${i.id} ${i.grammi} g`).join(', ')}; valori ingredienti USDA`
+        : `${dati.alimento.fonte.nome} ${dati.alimento.fonte.fdcId}`,
     testoOriginale: dati.testoOriginale,
     creatoIl: new Date().toISOString(),
   });

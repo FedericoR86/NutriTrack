@@ -186,6 +186,86 @@ const alimenti: Alimento[] = selezione.map((s) => {
   };
 });
 
+// ---- Pizze italiane: stima da ricetta (data/ricette-pizze.json) ----
+// Non esistono valori ufficiali per i gusti italiani: ogni pizza è la somma dei suoi ingredienti crudi,
+// con i valori degli ingredienti presi dall'archivio qui sopra (nessun numero nutrizionale scritto a mano).
+interface RicettePizze {
+  fonti: Record<'stg' | 'fvg', { testo: string; url: string }>;
+  impasto: { ingredienti: Record<string, number> };
+  base: { nota: string; ingredienti: Record<string, number> };
+  pizze: {
+    id: string;
+    nome: string;
+    fonte: 'stg' | 'fvg' | 'adattata';
+    nota?: string;
+    sinonimi: string[];
+    ingredienti: Record<string, number>;
+  }[];
+}
+const ricette: RicettePizze = JSON.parse(readFileSync(join(root, 'data', 'ricette-pizze.json'), 'utf8'));
+const perId = new Map(alimenti.map((a) => [a.id, a]));
+
+/** Espande "impasto" e "base" negli ingredienti veri, in grammi. */
+function espandi(ingr: Record<string, number>): Map<string, number> {
+  const out = new Map<string, number>();
+  const aggiungi = (id: string, g: number) => out.set(id, (out.get(id) ?? 0) + g);
+  for (const [id, g] of Object.entries(ingr)) {
+    if (id === 'base') {
+      for (const [bid, bg] of espandi(ricette.base.ingredienti)) aggiungi(bid, bg * g);
+    } else if (id === 'impasto') {
+      const tot = Object.values(ricette.impasto.ingredienti).reduce((s, x) => s + x, 0);
+      for (const [iid, ig] of Object.entries(ricette.impasto.ingredienti)) aggiungi(iid, (ig / tot) * g);
+    } else aggiungi(id, g);
+  }
+  return out;
+}
+
+const tondo = (x: number, d: number) => Math.round(x * 10 ** d) / 10 ** d;
+const pizze: Alimento[] = ricette.pizze.map((p) => {
+  if (ids.has(p.id)) errors.push(`pizza ${p.id}: id già usato nell'archivio USDA`);
+  ids.add(p.id);
+  const ingr = espandi(p.ingredienti);
+  for (const id of ingr.keys()) if (!perId.has(id)) errors.push(`pizza ${p.id}: ingrediente "${id}" non è nell'archivio`);
+  const peso = [...ingr.values()].reduce((s, g) => s + g, 0);
+  const per100g = Object.fromEntries(
+    (Object.keys(NUTRIENTI) as (keyof Nutrienti)[]).map((k) => {
+      let tot = 0;
+      for (const [id, g] of ingr) {
+        const v = perId.get(id)?.per100g[k];
+        if (v === null || v === undefined) return [k, null]; // un ingrediente sconosciuto rende sconosciuto il totale
+        tot += (v * g) / 100;
+      }
+      return [k, tondo((tot / peso) * 100, k === 'sodio' ? 0 : 2)];
+    }),
+  ) as unknown as Nutrienti;
+  const pesoPizza = Math.round(peso);
+  const fonti = p.fonte === 'adattata' ? ['stg', 'fvg'] : p.fonte === 'fvg' ? ['stg', 'fvg'] : ['stg'];
+  return {
+    id: p.id,
+    nome: p.nome,
+    sinonimi: p.sinonimi,
+    stato: 'pronto',
+    base: null,
+    per100g,
+    porzioni: [
+      { unita: 'pezzo', grammi: pesoPizza, descrizioneFonte: `1 pizza intera = ${pesoPizza} g di ingredienti crudi`, stimato: true },
+    ],
+    cucchiai: null,
+    densita: null,
+    fonte: {
+      nome: 'Stima da ricetta',
+      tipo: p.fonte,
+      nota: p.nota ?? ricette.base.nota,
+      riferimenti: fonti.map((f) => ricette.fonti[f as 'stg' | 'fvg'].testo),
+      url: ricette.fonti[p.fonte === 'stg' ? 'stg' : 'fvg'].url,
+      ingredienti: [...ingr].map(([id, g]) => ({ id, nome: perId.get(id)?.nome ?? id, grammi: tondo(g, 1) })),
+    },
+  };
+});
+// Le pizze vanno subito prima del calzone, così "pizza" trova per prima la margherita.
+const posCalzone = alimenti.findIndex((a) => a.id === 'calzone');
+alimenti.splice(posCalzone < 0 ? alimenti.length : posCalzone, 0, ...pizze);
+
 if (errors.length > 0) {
   console.error(`ERRORE: ${errors.length} problemi, foods.json NON aggiornato:\n- ${errors.join('\n- ')}`);
   process.exit(1);
@@ -206,5 +286,6 @@ const unknown = alimenti.flatMap((a) =>
 const conMl = alimenti.filter((a) => a.densita);
 console.log(`OK: ${alimenti.length} alimenti scritti in src/lib/foods/foods.json`);
 console.log(`  da SR Legacy: ${selezione.filter((s) => (s.tabella ?? 'sr') === 'sr').length}, da FNDDS: ${selezione.filter((s) => s.tabella === 'fndds').length}`);
+console.log(`  pizze da ricetta: ${pizze.map((p) => `${p.id} ${p.porzioni[0]!.grammi} g ${Math.round((p.per100g.kcal ?? 0) * p.porzioni[0]!.grammi / 100)} kcal`).join(', ')}`);
 console.log(`  misurabili in ml: ${conMl.map((a) => `${a.id} ${a.densita!.gPerMl}`).join(', ')}`);
 console.log(`Valori sconosciuti (assenti in USDA, lasciati vuoti): ${unknown.length ? unknown.join(', ') : 'nessuno'}`);

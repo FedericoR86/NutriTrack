@@ -1,0 +1,131 @@
+{
+  "nota": [
+    "Pizze italiane stimate da ricetta: nessuna tabella ufficiale (CREA, BDA, USDA) ha i gusti classici italiani.",
+    "Ogni pizza = somma degli ingredienti CRUDI in grammi; i valori di ogni ingrediente sono quelli già nell'archivio (USDA).",
+    "1 pizza = peso totale degli ingredienti crudi: kcal e nutrienti della pizza intera sono quelli della ricetta.",
+    "Chi pesa la pizza cotta ottiene una stima un po' bassa, perché in forno la pizza perde acqua.",
+    "fonte 'stg' = disciplinare Pizza Napoletana STG; 'fvg' = condimenti dal capitolato Regione FVG; 'adattata' = stessa base, condimento stimato da noi sul modello delle altre ricette.",
+    "Gli ingredienti senza quantità nelle fonti (aglio, origano, basilico, sale in superficie, lievito 3 g su 2,8 kg) sono trascurati."
+  ],
+  "fonti": {
+    "stg": {
+      "testo": "Reg. (UE) n. 97/2010, disciplinare «Pizza Napoletana» STG: impasto 1 l acqua, 1800 g farina, 50-55 g sale, 3 g lievito; panetto 180-250 g; pizza margherita 60-80 g pomodoro pelato, 80-100 g mozzarella, 4-5 g olio extravergine",
+      "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32010R0097"
+    },
+    "fvg": {
+      "testo": "Regione Autonoma Friuli Venezia Giulia, ARDISS, procedura aperta ristorazione mense universitarie (2016), Allegato 3 «Grammature degli alimenti», sezione Pizze",
+      "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/MODULI/bandi_avvisi/strutture/Direzione_centrale_autonomie_locali_e_coordinamento_delle_riforme/allegati/18042016/40_CAP_TECNICO_ALLEGATO_3_-_Grammature_degli_alimenti.pdf"
+    }
+  },
+  "impasto": {
+    "nota": "Proporzioni del disciplinare STG (sale: valore medio fra 50 e 55 g)",
+    "ingredienti": { "farina": 1800, "acqua": 1000, "sale": 52.5 }
+  },
+  "base": {
+    "nota": "Margherita STG con i valori medi del disciplinare: panetto 215 g (180-250), pomodoro 70 g (60-80), mozzarella 90 g (80-100), olio 4,5 g (4-5)",
+    "ingredienti": { "impasto": 215, "pelati": 70, "mozzarella": 90, "olio-oliva": 4.5 }
+  },
+  "pizze": [
+    {
+      "id": "pizza", "nome": "Pizza margherita", "fonte": "stg",
+      "sinonimi": ["pizza", "pizza margherita", "margherita", "pizza pomodoro e mozzarella", "pizza bufala", "pizza alla bufala"],
+      "ingredienti": { "base": 1 }
+    },
+    {
+      "id": "pizza-marinara", "nome": "Pizza marinara (pomodoro, aglio, origano)", "fonte": "stg",
+      "nota": "Disciplinare STG, variante senza mozzarella: pomodoro 70-100 g (usato 85 g), olio 4-5 g",
+      "sinonimi": ["pizza marinara", "marinara", "pizza rossa", "pizza al pomodoro", "pizza pomodoro"],
+      "ingredienti": { "impasto": 215, "pelati": 85, "olio-oliva": 4.5 }
+    },
+    {
+      "id": "pizza-napoletana", "nome": "Pizza napoletana / romana (con acciughe)", "fonte": "fvg",
+      "nota": "Margherita + acciughe sott'olio 7 g (capitolato FVG). A Roma la stessa pizza si chiama «romana»",
+      "sinonimi": ["pizza napoletana", "napoletana", "pizza romana", "romana", "pizza con acciughe", "pizza alle acciughe", "pizza acciughe"],
+      "ingredienti": { "base": 1, "acciughe-olio": 7 }
+    },
+    {
+      "id": "pizza-prosciutto", "nome": "Pizza prosciutto cotto", "fonte": "fvg",
+      "nota": "Margherita + prosciutto cotto 50 g (capitolato FVG: nel testo è scritto «pomodoro cotto», evidente refuso)",
+      "sinonimi": ["pizza prosciutto", "pizza al prosciutto", "pizza prosciutto cotto", "pizza con prosciutto", "pizza cotto"],
+      "ingredienti": { "base": 1, "prosciutto-cotto": 50 }
+    },
+    {
+      "id": "pizza-funghi", "nome": "Pizza ai funghi", "fonte": "fvg",
+      "nota": "Margherita + funghi 40 g (capitolato FVG)",
+      "sinonimi": ["pizza funghi", "pizza ai funghi", "pizza con funghi"],
+      "ingredienti": { "base": 1, "funghi": 40 }
+    },
+    {
+      "id": "pizza-prosciutto-funghi", "nome": "Pizza prosciutto e funghi", "fonte": "adattata",
+      "nota": "Margherita + prosciutto cotto 50 g + funghi 40 g (le dosi delle due pizze FVG insieme)",
+      "sinonimi": ["pizza prosciutto e funghi", "prosciutto e funghi", "pizza cotto e funghi", "pizza prosciutto funghi"],
+      "ingredienti": { "base": 1, "prosciutto-cotto": 50, "funghi": 40 }
+    },
+    {
+      "id": "pizza-capricciosa", "nome": "Pizza capricciosa", "fonte": "fvg",
+      "nota": "Margherita + uovo sodo 30 g, carciofini 10 g, prosciutto cotto 20 g (capitolato FVG); carciofini con i valori dei carciofi crudi",
+      "sinonimi": ["pizza capricciosa", "capricciosa"],
+      "ingredienti": { "base": 1, "uovo-sodo": 30, "carciofi": 10, "prosciutto-cotto": 20 }
+    },
+    {
+      "id": "pizza-quattro-stagioni", "nome": "Pizza quattro stagioni", "fonte": "fvg",
+      "nota": "Margherita + prosciutto cotto 30 g, carciofini 10 g, funghi 10 g, olive nere 20 g (capitolato FVG)",
+      "sinonimi": ["pizza quattro stagioni", "quattro stagioni", "pizza 4 stagioni", "4 stagioni"],
+      "ingredienti": { "base": 1, "prosciutto-cotto": 30, "carciofi": 10, "funghi": 10, "olive-nere": 20 }
+    },
+    {
+      "id": "pizza-quattro-formaggi", "nome": "Pizza quattro formaggi (bianca)", "fonte": "fvg",
+      "nota": "Impasto + gorgonzola 20 g, taleggio 20 g, grana 15 g, mozzarella 30 g (capitolato FVG), senza pomodoro; taleggio con i valori del provolone",
+      "sinonimi": ["pizza quattro formaggi", "quattro formaggi", "pizza 4 formaggi", "4 formaggi", "pizza ai formaggi"],
+      "ingredienti": { "impasto": 215, "mozzarella": 30, "gorgonzola": 20, "provolone": 20, "grana": 15, "olio-oliva": 4.5 }
+    },
+    {
+      "id": "pizza-diavola", "nome": "Pizza diavola (salame piccante)", "fonte": "adattata",
+      "nota": "Margherita + salame 30 g (stessa dose del prosciutto nella quattro stagioni FVG)",
+      "sinonimi": ["pizza diavola", "diavola", "pizza salame piccante", "pizza al salame", "pizza con salame", "pizza salamino", "pizza salame"],
+      "ingredienti": { "base": 1, "salame": 30 }
+    },
+    {
+      "id": "pizza-vegetariana", "nome": "Pizza vegetariana / ortolana", "fonte": "fvg",
+      "nota": "Margherita + zucchine, melanzane e peperoni alla piastra 15 g ciascuno, olio totale 10 g come nel capitolato FVG",
+      "sinonimi": ["pizza vegetariana", "vegetariana", "pizza ortolana", "ortolana", "pizza alle verdure", "pizza con verdure", "pizza verdure"],
+      "ingredienti": { "impasto": 215, "pelati": 70, "mozzarella": 90, "olio-oliva": 10, "zucchine": 15, "melanzane": 15, "peperone-rosso": 15 }
+    },
+    {
+      "id": "pizza-wurstel", "nome": "Pizza wurstel", "fonte": "adattata",
+      "nota": "Margherita + wurstel 40 g (dose stimata, come i funghi nella pizza FVG)",
+      "sinonimi": ["pizza wurstel", "pizza würstel", "pizza ai wurstel", "pizza con wurstel"],
+      "ingredienti": { "base": 1, "wurstel": 40 }
+    },
+    {
+      "id": "pizza-wurstel-patatine", "nome": "Pizza wurstel e patatine", "fonte": "adattata",
+      "nota": "Margherita + wurstel 40 g + patatine fritte 40 g (dosi stimate)",
+      "sinonimi": ["pizza wurstel e patatine", "wurstel e patatine", "pizza patatine", "pizza con patatine", "pizza patatine e wurstel"],
+      "ingredienti": { "base": 1, "wurstel": 40, "patatine-fritte": 40 }
+    },
+    {
+      "id": "pizza-salsiccia", "nome": "Pizza salsiccia", "fonte": "adattata",
+      "nota": "Margherita + salsiccia cruda 40 g (dose stimata)",
+      "sinonimi": ["pizza salsiccia", "pizza con salsiccia", "pizza alla salsiccia"],
+      "ingredienti": { "base": 1, "salsiccia": 40 }
+    },
+    {
+      "id": "pizza-tonno-cipolla", "nome": "Pizza tonno e cipolla", "fonte": "adattata",
+      "nota": "Margherita + tonno sott'olio sgocciolato 40 g + cipolla 20 g (dosi stimate)",
+      "sinonimi": ["pizza tonno e cipolla", "tonno e cipolla", "pizza tonno", "pizza al tonno", "pizza con tonno"],
+      "ingredienti": { "base": 1, "tonno-olio": 40, "cipolla": 20 }
+    },
+    {
+      "id": "pizza-crudo-rucola", "nome": "Pizza crudo e rucola", "fonte": "adattata",
+      "nota": "Margherita + prosciutto crudo 40 g + rucola 10 g (dosi stimate)",
+      "sinonimi": ["pizza crudo e rucola", "crudo e rucola", "pizza crudo", "pizza al crudo", "pizza prosciutto crudo", "pizza rucola"],
+      "ingredienti": { "base": 1, "prosciutto-crudo": 40, "rucola": 10 }
+    },
+    {
+      "id": "pizza-frutti-di-mare", "nome": "Pizza ai frutti di mare", "fonte": "fvg",
+      "nota": "Impasto + pomodoro + cozze 30 g, polpo 20 g, seppie 20 g, vongole 20 g (capitolato FVG, dove si chiama «marinara»), senza mozzarella",
+      "sinonimi": ["pizza ai frutti di mare", "pizza frutti di mare", "frutti di mare", "pizza pescatora", "pizza allo scoglio"],
+      "ingredienti": { "impasto": 215, "pelati": 70, "olio-oliva": 4.5, "cozze": 30, "polpo": 20, "calamari": 20, "vongole": 20 }
+    }
+  ]
+}

@@ -9,21 +9,43 @@ const byId = (id: string) => {
 const primi = (testo: string) => searchFoods(ALIMENTI, testo).map((r) => r.alimento.id);
 
 describe('archivio alimenti', () => {
-  it('contiene 307 alimenti con id unici, da due tabelle USDA', () => {
-    expect(ALIMENTI).toHaveLength(307);
-    expect(new Set(ALIMENTI.map((a) => a.id)).size).toBe(307);
-    const dataset = new Set(ALIMENTI.map((a) => a.fonte.dataset));
+  it('contiene 305 alimenti USDA (due tabelle) e 17 pizze stimate da ricetta, con id unici', () => {
+    expect(ALIMENTI).toHaveLength(322);
+    expect(new Set(ALIMENTI.map((a) => a.id)).size).toBe(322);
+    const usda = ALIMENTI.filter((a) => a.fonte.nome === 'USDA FoodData Central');
+    expect(usda).toHaveLength(305);
+    const dataset = new Set(usda.map((a) => (a.fonte.nome === 'USDA FoodData Central' ? a.fonte.dataset : '')));
     expect([...dataset].sort()).toEqual(['FNDDS, Survey Foods (ottobre 2024)', 'SR Legacy (aprile 2018)']);
+    expect(ALIMENTI.filter((a) => a.fonte.nome === 'Stima da ricetta')).toHaveLength(17);
   });
 
   it('piatti pronti da FNDDS: valori come sulla scheda USDA', () => {
-    // fdc 2708615 Pizza, cheese, from restaurant or fast food, thin crust
-    expect(byId('pizza').per100g).toMatchObject({ kcal: 266, proteine: 11.39, carboidrati: 33.33, grassi: 9.69, sodio: 540 });
-    expect(byId('pizza').fonte).toMatchObject({ fdcId: 2708615, dataset: 'FNDDS, Survey Foods (ottobre 2024)' });
     // fdc 2708753 Lasagna with meat, home recipe
     expect(byId('lasagne').per100g).toMatchObject({ kcal: 206, proteine: 13.63 });
-    // una pizza intera = "1 medium pizza (11-12" diameter)" = 500 g, stimata
-    expect(byId('pizza').porzioni[0]).toMatchObject({ unita: 'pezzo', grammi: 500, stimato: true });
+  });
+
+  it('pizze italiane: somma degli ingredienti della ricetta, con i valori dell\'archivio', () => {
+    const m = byId('pizza');
+    if (m.fonte.nome !== 'Stima da ricetta') throw new Error('la margherita deve essere una stima da ricetta');
+    // disciplinare STG, valori medi: panetto 215 g (farina 1800 : acqua 1000 : sale 52,5), pelati 70, mozzarella 90, olio 4,5
+    const grammi = Object.fromEntries(m.fonte.ingredienti.map((i) => [i.id, i.grammi]));
+    expect(grammi).toEqual({ farina: 135.7, acqua: 75.4, sale: 4, pelati: 70, mozzarella: 90, 'olio-oliva': 4.5 });
+    // ricalcolo indipendente delle kcal della pizza intera
+    const kcal = m.fonte.ingredienti.reduce((s, i) => s + (byId(i.id).per100g.kcal! * i.grammi) / 100, 0);
+    const pezzo = m.porzioni[0]!;
+    expect(pezzo).toMatchObject({ unita: 'pezzo', grammi: 380, stimato: true });
+    expect((m.per100g.kcal! * pezzo.grammi) / 100).toBeCloseTo(kcal, -1);
+    // una margherita intera fra 700 e 950 kcal: ordine di grandezza realistico
+    expect(kcal).toBeGreaterThan(700);
+    expect(kcal).toBeLessThan(950);
+    // gusti classici presenti, con fonte dichiarata
+    for (const id of ['pizza-marinara', 'pizza-napoletana', 'pizza-capricciosa', 'pizza-quattro-stagioni', 'pizza-quattro-formaggi', 'pizza-diavola', 'pizza-prosciutto-funghi', 'pizza-vegetariana', 'pizza-tonno-cipolla']) {
+      const p = byId(id);
+      expect(p.fonte.nome).toBe('Stima da ricetta');
+      expect(p.porzioni[0]!.grammi).toBeGreaterThan(250);
+    }
+    // un ingrediente con valore sconosciuto rende sconosciuto il totale (wurstel: zuccheri assenti in USDA)
+    expect(byId('pizza-wurstel').per100g.zuccheri).toBeNull();
   });
 
   it('densità dei liquidi ricavate dalle misure in volume USDA', () => {
@@ -39,9 +61,16 @@ describe('archivio alimenti', () => {
     }
   });
 
-  it('ogni alimento ha fonte USDA verificabile e kcal/proteine note', () => {
+  it('ogni alimento ha fonte verificabile e kcal/proteine note', () => {
     for (const a of ALIMENTI) {
-      expect(a.fonte.nome).toBe('USDA FoodData Central');
+      expect(a.per100g.kcal).not.toBeNull();
+      expect(a.per100g.proteine).not.toBeNull();
+      if (a.fonte.nome === 'Stima da ricetta') {
+        expect(a.fonte.url).toMatch(/^https:\/\//);
+        expect(a.fonte.riferimenti.length).toBeGreaterThan(0);
+        expect(a.fonte.ingredienti.length).toBeGreaterThan(2);
+        continue;
+      }
       expect(a.fonte.fdcId).toBeGreaterThan(0);
       expect(a.fonte.url).toBe(`https://fdc.nal.usda.gov/food-details/${a.fonte.fdcId}/nutrients`);
       expect(a.fonte.descrizione.length).toBeGreaterThan(0);
@@ -119,6 +148,11 @@ describe('ricerca', () => {
 
   it('trova piatti e bevande nuovi', () => {
     expect(primi('pizza')[0]).toBe('pizza');
+    expect(primi('capricciosa')[0]).toBe('pizza-capricciosa');
+    expect(primi('pizza diavola')[0]).toBe('pizza-diavola');
+    expect(primi('pizza romana')[0]).toBe('pizza-napoletana');
+    expect(primi('prosciutto e funghi')[0]).toBe('pizza-prosciutto-funghi');
+    expect(primi('4 formaggi')[0]).toBe('pizza-quattro-formaggi');
     expect(primi('pasta al pomodoro')[0]).toBe('pasta-pomodoro');
     expect(primi('cappuccino')[0]).toBe('cappuccino');
     expect(primi('caffè')[0]).toBe('caffe');
