@@ -81,34 +81,6 @@
   <p class="vuoto-giorno">Niente segnato {passato ? 'in questo giorno' : 'oggi, per ora'}.</p>
 {:else}
   <section class="scheda">
-    <h2>Obiettivi</h2>
-    {#each conObiettivo as { n, esito } (n.key)}
-      {@const ob = impostazioni.obiettivi[n.key]}
-      <div class="esito">
-        <span class="nome"><span class={esito!.ok ? 'ok' : 'no'}>{esito!.ok ? '✓' : '✗'}</span> {n.label}</span>
-        <span class="num">{arrotonda(totali[n.key].valore)} / {arrotonda(ob.valore ?? 0)} {n.unita}</span>
-        <small>
-          {ob.tipo === 'min' ? 'Almeno' : 'Al massimo'} {arrotonda(ob.valore ?? 0)} {n.unita} ·
-          <span class={esito!.ok ? 'ok' : 'no'}>{esito!.testo}</span>
-          {#if totali[n.key].parziale}· manca il dato per qualche alimento{/if}
-        </small>
-      </div>
-    {/each}
-    {#if impostazioni.acqua.inHome && acquaEsito}
-      <div class="esito">
-        <span class="nome"><span class={acquaEsito.ok ? 'ok' : 'no'}>{acquaEsito.ok ? '✓' : '✗'}</span> Acqua</span>
-        <span class="num">{litri(acquaMl)} / {litri(impostazioni.acqua.obiettivoMl)} L</span>
-        <small>Almeno {litri(impostazioni.acqua.obiettivoMl)} litri · <span class={acquaEsito.ok ? 'ok' : 'no'}>{acquaEsito.testo}</span></small>
-      </div>
-    {/if}
-    {#if senzaObiettivo.length}
-      <p class="piccolo">
-        Senza obiettivo: {senzaObiettivo.map((n) => `${n.label} ${arrotonda(totali[n.key].valore)} ${n.unita}`).join(' · ')}
-      </p>
-    {/if}
-  </section>
-
-  <section class="scheda">
     <h2>Cosa hai mangiato</h2>
     <div class="scelte">
       {#each NUTRIENTI_HOME.filter((n) => n.key !== 'kcal') as n (n.key)}
@@ -148,6 +120,34 @@
         {/if}
       </div>
     {/each}
+  </section>
+
+  <section class="scheda">
+    <h2>Obiettivi</h2>
+    {#each conObiettivo as { n, esito } (n.key)}
+      {@const ob = impostazioni.obiettivi[n.key]}
+      <div class="esito">
+        <span class="nome"><span class={esito!.ok ? 'ok' : 'no'}>{esito!.ok ? '✓' : '✗'}</span> {n.label}</span>
+        <span class="num">{arrotonda(totali[n.key].valore)} / {arrotonda(ob.valore ?? 0)} {n.unita}</span>
+        <small>
+          {ob.tipo === 'min' ? 'Almeno' : 'Al massimo'} {arrotonda(ob.valore ?? 0)} {n.unita} ·
+          <span class={esito!.ok ? 'ok' : 'no'}>{esito!.testo}</span>
+          {#if totali[n.key].parziale}· manca il dato per qualche alimento{/if}
+        </small>
+      </div>
+    {/each}
+    {#if impostazioni.acqua.inHome && acquaEsito}
+      <div class="esito">
+        <span class="nome"><span class={acquaEsito.ok ? 'ok' : 'no'}>{acquaEsito.ok ? '✓' : '✗'}</span> Acqua</span>
+        <span class="num">{litri(acquaMl)} / {litri(impostazioni.acqua.obiettivoMl)} L</span>
+        <small>Almeno {litri(impostazioni.acqua.obiettivoMl)} litri · <span class={acquaEsito.ok ? 'ok' : 'no'}>{acquaEsito.testo}</span></small>
+      </div>
+    {/if}
+    {#if senzaObiettivo.length}
+      <p class="piccolo">
+        Senza obiettivo: {senzaObiettivo.map((n) => `${n.label} ${arrotonda(totali[n.key].valore)} ${n.unita}`).join(' · ')}
+      </p>
+    {/if}
   </section>
 
   {#if fonti.length}
@@ -268,7 +268,7 @@
     align-items: baseline;
     font-variant-numeric: tabular-nums;
   }
-  .riga > :last-child {
+  .riga > :not(:first-child) {
     text-align: right;
     white-space: nowrap;
   }

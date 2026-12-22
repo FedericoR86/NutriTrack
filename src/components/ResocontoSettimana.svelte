@@ -102,48 +102,6 @@
   <p class="vuoto-settimana">Niente segnato in questa settimana.</p>
 {:else if righe.length}
   <section class="scheda">
-    <h2>Obiettivi</h2>
-    <table>
-      <thead>
-        <tr>
-          <th></th>
-          {#each righe as r, i (r.giorno)}
-            <th class:oggi={r.giorno === oggi}>{SIGLE[i]}<br />{Number(r.giorno.slice(8))}</th>
-          {/each}
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each conObiettivo as n (n.key)}
-          {@const ob = impostazioni.obiettivi[n.key]}
-          <tr>
-            <td>{n.label}<small>{ob.tipo === 'min' ? 'almeno' : 'max'} {arrotonda(ob.valore ?? 0)} {n.unita}</small></td>
-            {#each righe as r (r.giorno)}
-              {@const e = segno(r, n.key)}
-              <td class="segno {e ? (e.ok ? 'ok' : 'no') : 'neutro'}">{e ? (e.ok ? '✓' : '✗') : r.futuro ? '' : '–'}</td>
-            {/each}
-            <td class="conto">{conto(n.key)}</td>
-          </tr>
-        {/each}
-        {#if impostazioni.acqua.inHome}
-          <tr>
-            <td>Acqua<small>almeno {litri(impostazioni.acqua.obiettivoMl)} L</small></td>
-            {#each righe as r (r.giorno)}
-              {@const e = segno(r, 'acqua')}
-              <td class="segno {e ? (e.ok ? 'ok' : 'no') : 'neutro'}">{e ? (e.ok ? '✓' : '✗') : r.futuro ? '' : '–'}</td>
-            {/each}
-            <td class="conto">{conto('acqua')}</td>
-          </tr>
-        {/if}
-      </tbody>
-    </table>
-    <p class="piccolo">
-      ✓ obiettivo raggiunto · ✗ mancato o superato · – niente segnato. A destra: in quanti giorni segnati l'hai raggiunto.
-      {#if giorni.includes(oggi)}Oggi conta come gli altri giorni anche se non è ancora finito.{/if}
-    </p>
-  </section>
-
-  <section class="scheda">
     <h2>Cosa hai mangiato</h2>
     <div class="scelte">
       {#each NUTRIENTI_HOME.filter((n) => n.key !== 'kcal') as n (n.key)}
@@ -196,6 +154,48 @@
         {/if}
       </div>
     {/each}
+  </section>
+
+  <section class="scheda">
+    <h2>Obiettivi</h2>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          {#each righe as r, i (r.giorno)}
+            <th class:oggi={r.giorno === oggi}>{SIGLE[i]}<br />{Number(r.giorno.slice(8))}</th>
+          {/each}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each conObiettivo as n (n.key)}
+          {@const ob = impostazioni.obiettivi[n.key]}
+          <tr>
+            <td>{n.label}<small>{ob.tipo === 'min' ? 'almeno' : 'max'} {arrotonda(ob.valore ?? 0)} {n.unita}</small></td>
+            {#each righe as r (r.giorno)}
+              {@const e = segno(r, n.key)}
+              <td class="segno {e ? (e.ok ? 'ok' : 'no') : 'neutro'}">{e ? (e.ok ? '✓' : '✗') : r.futuro ? '' : '–'}</td>
+            {/each}
+            <td class="conto">{conto(n.key)}</td>
+          </tr>
+        {/each}
+        {#if impostazioni.acqua.inHome}
+          <tr>
+            <td>Acqua<small>almeno {litri(impostazioni.acqua.obiettivoMl)} L</small></td>
+            {#each righe as r (r.giorno)}
+              {@const e = segno(r, 'acqua')}
+              <td class="segno {e ? (e.ok ? 'ok' : 'no') : 'neutro'}">{e ? (e.ok ? '✓' : '✗') : r.futuro ? '' : '–'}</td>
+            {/each}
+            <td class="conto">{conto('acqua')}</td>
+          </tr>
+        {/if}
+      </tbody>
+    </table>
+    <p class="piccolo">
+      ✓ obiettivo raggiunto · ✗ mancato o superato · – niente segnato. A destra: in quanti giorni segnati l'hai raggiunto.
+      {#if giorni.includes(oggi)}Oggi conta come gli altri giorni anche se non è ancora finito.{/if}
+    </p>
   </section>
 
   {#if fonti.length}
@@ -419,7 +419,7 @@
     align-items: baseline;
     font-variant-numeric: tabular-nums;
   }
-  .riga > :last-child {
+  .riga > :not(:first-child) {
     text-align: right;
     white-space: nowrap;
   }
