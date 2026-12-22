@@ -43,7 +43,11 @@
     valore = valoreIniziale(k);
   }
   const nomeMinuscolo = (a: Alimento) => a.nome.charAt(0).toLowerCase() + a.nome.slice(1);
-  const unitaPezzo = (u: 'pezzo' | 'fetta', n: number) => (u === 'fetta' ? (n === 1 ? 'fetta' : 'fette') : n === 1 ? 'pezzo' : 'pezzi');
+  /** singolare/plurale sul numero come viene mostrato (0,95 → "1" → "pezzo") */
+  const unitaPezzo = (u: 'pezzo' | 'fetta', n: number) => {
+    const uno = arrotonda(n) === '1';
+    return u === 'fetta' ? (uno ? 'fetta' : 'fette') : uno ? 'pezzo' : 'pezzi';
+  };
 </script>
 
 <h1>Quanto ne posso mangiare?</h1>
