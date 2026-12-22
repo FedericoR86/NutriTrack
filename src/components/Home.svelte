@@ -19,6 +19,7 @@
     impostazioni,
     onGiorno,
     onScrivi,
+    onCodice,
     onModificaQuantita,
     onElimina,
     onTuttiNutrienti,
@@ -29,6 +30,8 @@
     onGiorno: (delta: number) => void;
     /** testo scritto dentro un pasto aperto, con il pasto a cui aggiungerlo */
     onScrivi: (testo: string, pasto: Pasto) => void;
+    /** aggiunta con il codice a barre al pasto */
+    onCodice: (pasto: Pasto) => void;
     /** valore nell'unità della voce: ml per le voci in millilitri, altrimenti grammi */
     onModificaQuantita: (id: number, valore: number) => void;
     onElimina: (id: number) => void;
@@ -167,6 +170,13 @@
           <input type="text" bind:value={testoPasto} enterkeyhint="send"
             aria-label="Aggiungi alimenti a {p.label}" />
           <button type="submit" disabled={!testoPasto.trim()}>+ Aggiungi</button>
+          <button type="button" class="codice" aria-label="Aggiungi a {p.label} con il codice a barre" title="Codice a barre"
+            onclick={() => onCodice(p.key)}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+              <rect x="2" y="5" width="2" height="14" /><rect x="6" y="5" width="1" height="14" /><rect x="9" y="5" width="2" height="14" />
+              <rect x="13" y="5" width="1" height="14" /><rect x="16" y="5" width="3" height="14" /><rect x="21" y="5" width="1" height="14" />
+            </svg>
+          </button>
         </form>
       {/if}
     </div>
@@ -371,6 +381,11 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+  }
+  .aggiungi-pasto .codice {
+    display: flex;
+    align-items: center;
+    padding: 0 0.6rem;
   }
   .aggiungi-pasto button:disabled {
     opacity: 0.4;

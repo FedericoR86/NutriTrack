@@ -51,7 +51,25 @@ export interface Alimento {
   cucchiai: Cucchiai | null;
   /** null = la fonte non dà una misura in volume: l'alimento non si può indicare in ml */
   densita: Densita | null;
-  fonte: FonteCrea | FonteUsda | FonteRicetta;
+  fonte: FonteCrea | FonteUsda | FonteRicetta | FonteOff;
+}
+
+/**
+ * Prodotto confezionato letto da Open Food Facts con il codice a barre e salvato sul telefono
+ * ("I miei prodotti"). I valori sono quelli dell'etichetta, inseriti dagli utenti di Open Food Facts
+ * e controllati da chi usa l'app prima del salvataggio.
+ */
+export interface FonteOff {
+  nome: 'Open Food Facts';
+  /** codice a barre (EAN/UPC) */
+  codice: string;
+  marca: string;
+  url: string;
+  /** l'etichetta dà i valori per 100 ml: 1 ml si conta come 1 g */
+  per100ml: boolean;
+  /** true se l'utente ha cambiato qualche valore rispetto a Open Food Facts */
+  modificato: boolean;
+  salvatoIl: string;
 }
 
 /** Tabelle di composizione degli alimenti CREA (aggiornamento 2019). Si usano citando la fonte. */

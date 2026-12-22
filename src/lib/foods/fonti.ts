@@ -9,6 +9,10 @@ export const CITAZIONE_USDA =
   'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy (aprile 2018) e FNDDS Survey Foods (ottobre 2024).';
 export const URL_USDA = 'https://fdc.nal.usda.gov';
 
+export const CITAZIONE_OFF =
+  'Open Food Facts, database libero dei prodotti alimentari (openfoodfacts.org), dati con licenza Open Database License (ODbL), immagini CC-BY-SA.';
+export const URL_OFF = 'https://world.openfoodfacts.org';
+
 /** Nome breve della fonte dei valori per 100 g, da mostrare accanto a un alimento. */
 export function fonteBreve(a: Alimento): string {
   switch (a.fonte.nome) {
@@ -18,6 +22,8 @@ export function fonteBreve(a: Alimento): string {
       return 'USDA FoodData Central';
     case 'Stima da ricetta':
       return 'stima da ricetta (ingredienti CREA/USDA)';
+    case 'Open Food Facts':
+      return `etichetta, Open Food Facts (cod. ${a.fonte.codice})${a.fonte.modificato ? ', corretta da te' : ''}`;
   }
 }
 
@@ -31,5 +37,7 @@ export function fonteVoce(a: Alimento): string {
       return `USDA FoodData Central ${f.fdcId}`;
     case 'Stima da ricetta':
       return `Stima da ricetta (${f.tipo}): ${f.ingredienti.map((i) => `${i.id} ${i.grammi} g`).join(', ')}; valori ingredienti dall'archivio`;
+    case 'Open Food Facts':
+      return `Open Food Facts ${f.codice}${f.modificato ? ' (valori corretti a mano)' : ''}`;
   }
 }

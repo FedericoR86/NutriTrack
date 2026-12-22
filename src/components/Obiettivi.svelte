@@ -1,9 +1,20 @@
 <script lang="ts">
-  import type { Impostazioni, TipoObiettivo } from '../lib/db/db';
+  import { db, type Impostazioni, type TipoObiettivo } from '../lib/db/db';
   import { ALIMENTI, CITAZIONE_CREA, CITAZIONE_USDA, URL_CREA, URL_USDA } from '../lib/foods';
+  import { eliminaProdotto, mieiProdotti } from '../lib/foods/catalogo.svelte';
+  import { CITAZIONE_OFF, URL_OFF } from '../lib/foods/fonti';
   import { NUTRIENTI_HOME, descriviObiettivo, type ChiaveHome } from '../lib/nutrients';
 
   const quanti = (nome: string) => ALIMENTI.filter((a) => a.fonte.nome === nome).length;
+
+  async function togli(id: string, nome: string) {
+    if (!confirm(`Eliminare “${nome}” da I miei prodotti?`)) return;
+    try {
+      await eliminaProdotto(db, id);
+    } catch (e) {
+      alert(`Prodotto non eliminato: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
 
   let {
     impostazioni,
@@ -131,6 +142,21 @@
   </p>
 {/if}
 
+<h2>I miei prodotti</h2>
+{#if mieiProdotti().length === 0}
+  <p class="muted">Nessun prodotto salvato. Aggiungili da un pasto con il pulsante del codice a barre.</p>
+{:else}
+  <ul class="prodotti">
+    {#each mieiProdotti() as p (p.id)}
+      <li>
+        <span>{p.nome}<br /><small class="muted">cod. {p.fonte.codice}{p.fonte.modificato ? ' · valori corretti da te' : ''}</small></span>
+        <button type="button" onclick={() => togli(p.id, p.nome)}>Elimina</button>
+      </li>
+    {/each}
+  </ul>
+  <p class="muted piccolo">Eliminare un prodotto non cambia le voci già salvate nel diario.</p>
+{/if}
+
 <h2>Fonti dei dati</h2>
 <p class="muted">
   Ogni alimento indica da dove vengono i suoi valori. In ordine di precedenza:
@@ -145,6 +171,11 @@
     <strong>USDA FoodData Central</strong> ({quanti('USDA FoodData Central')} alimenti non presenti nel CREA, più i pesi
     a pezzo e i grammi per millilitro). Fonte: {CITAZIONE_USDA}
     <a href={URL_USDA} target="_blank" rel="noopener">{URL_USDA}</a>.
+  </li>
+  <li>
+    <strong>Open Food Facts</strong> ({mieiProdotti().length} prodotti salvati da te con il codice a barre): valori
+    dell'etichetta inseriti dagli utenti di Open Food Facts e controllati da te prima del salvataggio. Fonte: {CITAZIONE_OFF}
+    <a href={URL_OFF} target="_blank" rel="noopener">{URL_OFF}</a>.
   </li>
   <li>
     <strong>Stime da ricetta</strong> ({quanti('Stima da ricetta')} pizze): somma degli ingredienti con i valori qui
@@ -336,5 +367,27 @@
   .fonti a {
     color: var(--accent);
     word-break: break-all;
+  }
+  .prodotti {
+    list-style: none;
+    margin: 0.4rem 0;
+    padding: 0;
+  }
+  .prodotti li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .prodotti button {
+    padding: 0.35rem 0.7rem;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--rosso);
+    font: inherit;
+    cursor: pointer;
   }
 </style>

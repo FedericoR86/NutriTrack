@@ -1,7 +1,8 @@
 <script lang="ts">
   import { relativeDayLabel } from '../lib/date';
   import type { Impostazioni, Voce } from '../lib/db/db';
-  import { ALIMENTI, fonteBreve, searchFoods, type Alimento } from '../lib/foods';
+  import { fonteBreve, searchFoods, type Alimento } from '../lib/foods';
+  import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { quantitaPer } from '../lib/inverso';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
 
@@ -66,7 +67,7 @@
 </div>
 {#if !alimento && cerca.trim()}
   <ul class="risultati">
-    {#each searchFoods(ALIMENTI, cerca, 6) as s (s.alimento.id)}
+    {#each searchFoods(tuttiAlimenti(), cerca, 6) as s (s.alimento.id)}
       <li><button type="button" onclick={() => scegli(s.alimento)}>{s.alimento.nome}</button></li>
     {:else}
       <li class="muted">Nessun risultato</li>

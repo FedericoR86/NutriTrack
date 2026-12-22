@@ -1,6 +1,9 @@
 import Dexie, { type Table } from 'dexie';
 import { ALIMENTI } from '../foods';
-import type { Nutrienti } from '../foods/types';
+import type { Alimento, FonteOff, Nutrienti } from '../foods/types';
+
+/** Prodotto confezionato salvato dall'utente con il codice a barre ("I miei prodotti"). */
+export type Prodotto = Alimento & { fonte: FonteOff };
 import type { ChiaveHome } from '../nutrients';
 import { convertiVoceVersione1 } from './migrazione';
 
@@ -74,6 +77,7 @@ export const IMPOSTAZIONI_INIZIALI: Impostazioni = {
 export class NutriDB extends Dexie {
   voci!: Table<Voce, number>;
   impostazioni!: Table<Impostazioni, string>;
+  prodotti!: Table<Prodotto, string>;
 
   constructor(nome = 'nutritrack') {
     super(nome);
@@ -92,6 +96,8 @@ export class NutriDB extends Dexie {
             Object.assign(v, convertiVoceVersione1(v, ALIMENTI));
           }),
       );
+    // Versione 3: "I miei prodotti" (codice a barre). Le voci del diario non cambiano.
+    this.version(3).stores({ voci: '++id, giorno, [giorno+pasto]', impostazioni: 'id', prodotti: 'id' });
   }
 }
 

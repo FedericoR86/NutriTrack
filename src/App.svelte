@@ -17,6 +17,7 @@
     vociDelGiorno,
   } from './lib/db/diario';
   import type { Alimento } from './lib/foods';
+  import { caricaProdotti } from './lib/foods/catalogo.svelte';
 
   type Vista = 'diario' | 'inserimento' | 'nutrienti' | 'obiettivi' | 'calcolo';
 
@@ -26,6 +27,7 @@
   let impostazioni = $state<Impostazioni>(structuredClone(IMPOSTAZIONI_INIZIALI));
   let testoDaAnalizzare = $state('');
   let pastoScelto = $state<Pasto | null>(null);
+  let apriCodice = $state(false);
   let errore = $state('');
   let messaggioDati = $state('');
   let persistente = $state<boolean | null>(null);
@@ -42,6 +44,7 @@
   async function avvio() {
     try {
       impostazioni = await leggiImpostazioni(db);
+      await caricaProdotti(db);
       await carica();
       // Chiede al browser di non cancellare il diario quando serve spazio.
       if (navigator.storage?.persist) persistente = await navigator.storage.persist();
@@ -183,6 +186,7 @@
       }
       await ripristinaBackup(db, dati);
       impostazioni = await leggiImpostazioni(db);
+      await caricaProdotti(db);
       await carica();
       messaggioDati = `Importate ${dati.voci.length} voci.`;
     } catch (e) {
@@ -214,6 +218,13 @@
       onScrivi={(t, p) => {
         testoDaAnalizzare = t;
         pastoScelto = p;
+        apriCodice = false;
+        vai('inserimento');
+      }}
+      onCodice={(p) => {
+        testoDaAnalizzare = '';
+        pastoScelto = p;
+        apriCodice = true;
         vai('inserimento');
       }}
       onModificaQuantita={(id, q) => azione(() => modificaQuantita(db, id, q))}
@@ -224,6 +235,7 @@
     <Inserimento
       testoIniziale={testoDaAnalizzare}
       pastoIniziale={pastoScelto ?? pastoPerOra(new Date().getHours())}
+      codiceAperto={apriCodice}
       principale={impostazioni.principale}
       onSalva={salvaVoci}
       onAnnulla={tornaAlDiario}

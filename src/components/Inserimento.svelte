@@ -1,6 +1,8 @@
 <script lang="ts">
-  import { PASTI, type Pasto } from '../lib/db/db';
-  import { ALIMENTI, fonteBreve, searchFoods, type Alimento } from '../lib/foods';
+  import CodiceBarre from './CodiceBarre.svelte';
+  import { PASTI, type Pasto, type Prodotto } from '../lib/db/db';
+  import { fonteBreve, searchFoods, type Alimento } from '../lib/foods';
+  import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { arrotonda, valore100g, type ChiaveHome } from '../lib/nutrients';
   import { AVVISO_NO_ML, analizza, calcolaGrammi, grammiDaMl, type VoceRiconosciuta } from '../lib/parser/parse';
 
@@ -11,6 +13,8 @@
     manuale: boolean;
     /** unità del campo quantità: i liquidi senza quantità partono in ml */
     unita: 'g' | 'ml';
+    /** voce aggiunta con il codice a barre (non nasce dalla frase) */
+    codice?: string;
   }
 
   /** ml se la quantità è in ml, o se manca e l'alimento è un liquido con densità nota. */
@@ -20,12 +24,15 @@
   let {
     testoIniziale,
     pastoIniziale,
+    codiceAperto = false,
     principale,
     onSalva,
     onAnnulla,
   }: {
     testoIniziale: string;
     pastoIniziale: Pasto;
+    /** apre subito il riquadro del codice a barre */
+    codiceAperto?: boolean;
     principale: ChiaveHome;
     onSalva: (
       pasto: Pasto,
@@ -42,17 +49,42 @@
   let salvataggio = $state(false);
   let errore = $state('');
   let contatore = 0;
+  // svelte-ignore state_referenced_locally
+  let mostraCodice = $state(codiceAperto);
 
   function rianalizza() {
-    righe = analizza(testo, ALIMENTI).map((v) => ({
+    const daFrase = analizza(testo, tuttiAlimenti()).map((v) => ({
       ...v,
       chiave: contatore++,
       cerca: '',
       manuale: false,
       unita: unitaIniziale(v),
     }));
+    // le voci aggiunte con il codice a barre non vengono dalla frase: restano
+    righe = [...daFrase, ...righe.filter((r) => r.codice)];
   }
   rianalizza();
+
+  /** Prodotto letto con il codice a barre: nuova voce, la quantità la scrive l'utente. */
+  function aggiungiProdotto(p: Prodotto) {
+    righe.push({
+      testo: `codice a barre ${p.fonte.codice}`,
+      alimento: p,
+      alternative: [],
+      grammi: null,
+      ml: null,
+      stimato: false,
+      avvisi: [p.densita ? 'Indica i ml (o i grammi)' : 'Indica i grammi'],
+      stato: 'manca-quantita',
+      quantita: null,
+      chiave: contatore++,
+      cerca: '',
+      manuale: false,
+      unita: p.densita ? 'ml' : 'g',
+      codice: p.fonte.codice,
+    });
+    mostraCodice = false;
+  }
 
   /** Cambio di alimento: le quantità scritte a mano restano, quelle da pezzo/cucchiaio/ml si ricalcolano. */
   function scegli(r: Riga, a: Alimento) {
@@ -142,7 +174,13 @@
     try {
       await onSalva(
         pasto,
-        righe.map((r) => ({ alimento: r.alimento!, grammi: r.grammi!, ml: r.ml, stimato: r.stimato, testo })),
+        righe.map((r) => ({
+          alimento: r.alimento!,
+          grammi: r.grammi!,
+          ml: r.ml,
+          stimato: r.stimato,
+          testo: r.codice ? r.testo : testo,
+        })),
       );
     } catch (e) {
       errore = e instanceof Error ? e.message : String(e);
@@ -161,7 +199,16 @@
   <span>Cosa hai mangiato</span>
   <textarea bind:value={testo} rows="2"></textarea>
 </label>
-<button type="button" class="secondario" onclick={rianalizza}>Rianalizza la frase</button>
+<div class="azioni">
+  <button type="button" class="secondario" onclick={rianalizza}>Rianalizza la frase</button>
+  {#if !mostraCodice}
+    <button type="button" class="secondario" onclick={() => (mostraCodice = true)}>Codice a barre</button>
+  {/if}
+</div>
+
+{#if mostraCodice}
+  <CodiceBarre onAggiungi={aggiungiProdotto} onChiudi={() => (mostraCodice = false)} />
+{/if}
 
 <fieldset class="pasti">
   <legend>Pasto</legend>
@@ -173,7 +220,7 @@
   {/each}
 </fieldset>
 
-{#if righe.length === 0}
+{#if righe.length === 0 && testo.trim()}
   <p class="muted">Nessun alimento riconosciuto. Scrivi per esempio “100g pollo, 1 banana”.</p>
 {/if}
 
@@ -185,7 +232,7 @@
       {#if r.alimento}
         <div class="scelta">
           <select aria-label="Alimento" value={r.alimento.id}
-            onchange={(e) => scegli(r, ALIMENTI.find((a) => a.id === (e.currentTarget as HTMLSelectElement).value)!)}>
+            onchange={(e) => scegli(r, tuttiAlimenti().find((a) => a.id === (e.currentTarget as HTMLSelectElement).value)!)}>
             <option value={r.alimento.id}>{r.alimento.nome}</option>
             {#each r.alternative as a (a.id)}
               <option value={a.id}>{a.nome}</option>
@@ -206,7 +253,7 @@
           </span>
         </div>
         {#if r.ml !== null && r.grammi}
-          <p class="muted conversione">{arrotonda(r.ml)} ml = {arrotonda(r.grammi)} g ({r.alimento.densita?.descrizioneFonte}, fonte USDA)</p>
+          <p class="muted conversione">{arrotonda(r.ml)} ml = {arrotonda(r.grammi)} g ({r.alimento.densita?.descrizioneFonte}{r.alimento.fonte.nome === 'Open Food Facts' ? '' : ', fonte USDA'})</p>
         {/if}
       {/if}
 
@@ -214,7 +261,7 @@
         placeholder={r.alimento ? 'Non è questo? Cerca un altro alimento' : 'Alimento non trovato: cercalo qui'} />
       {#if r.cerca.trim()}
         <ul class="risultati">
-          {#each searchFoods(ALIMENTI, r.cerca, 6) as s (s.alimento.id)}
+          {#each searchFoods(tuttiAlimenti(), r.cerca, 6) as s (s.alimento.id)}
             <li><button type="button" onclick={() => scegli(r, s.alimento)}>{s.alimento.nome}</button></li>
           {:else}
             <li class="muted">Nessun risultato</li>
@@ -293,6 +340,11 @@
     width: 100%;
     padding: 0.6rem;
     resize: vertical;
+  }
+  .azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
   .secondario {
     margin-top: 0.4rem;

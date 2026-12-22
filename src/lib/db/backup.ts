@@ -1,10 +1,13 @@
 import { ALIMENTI } from '../foods';
-import { IMPOSTAZIONI_INIZIALI, type Impostazioni, type NutriDB, type Voce } from './db';
+import { IMPOSTAZIONI_INIZIALI, type Impostazioni, type NutriDB, type Prodotto, type Voce } from './db';
 import { convertiVoceVersione1 } from './migrazione';
 
-/** 2 = grammi e millilitri separati. I file del formato 1 si importano ancora (vengono convertiti). */
-export const FORMATO = 2;
-const FORMATI_LEGGIBILI = [1, 2];
+/**
+ * 2 = grammi e millilitri separati; 3 = anche "I miei prodotti" (codice a barre).
+ * I file dei formati 1 e 2 si importano ancora: i prodotti già salvati sul telefono restano.
+ */
+export const FORMATO = 3;
+const FORMATI_LEGGIBILI = [1, 2, 3];
 
 export interface Backup {
   app: 'NutriTrack';
@@ -12,6 +15,8 @@ export interface Backup {
   esportatoIl: string;
   voci: Voce[];
   impostazioni: Impostazioni | null;
+  /** dal formato 3 */
+  prodotti?: Prodotto[];
 }
 
 export async function creaBackup(db: NutriDB): Promise<Backup> {
@@ -21,6 +26,7 @@ export async function creaBackup(db: NutriDB): Promise<Backup> {
     esportatoIl: new Date().toISOString(),
     voci: await db.voci.orderBy('id').toArray(),
     impostazioni: (await db.impostazioni.get('utente')) ?? null,
+    prodotti: await db.prodotti.toArray(),
   };
 }
 
@@ -54,6 +60,21 @@ export function validaBackup(dati: unknown): string[] {
       errori.push(`${r}: valori nutrizionali non validi`);
     }
   });
+
+  if (b.prodotti !== undefined) {
+    if (!Array.isArray(b.prodotti)) errori.push('Elenco dei prodotti non valido');
+    else
+      b.prodotti.forEach((p, i) => {
+        const r = `Prodotto ${i + 1}`;
+        if (typeof p !== 'object' || p === null || typeof p.id !== 'string' || !p.id.startsWith('off-') || typeof p.nome !== 'string') {
+          return errori.push(`${r}: non valido`);
+        }
+        if (p.fonte?.nome !== 'Open Food Facts') errori.push(`${r}: fonte non valida`);
+        if (typeof p.per100g !== 'object' || p.per100g === null || !NUTRIENTI.every((k) => numOrNull((p.per100g as never)[k]))) {
+          errori.push(`${r}: valori nutrizionali non validi`);
+        }
+      });
+  }
   return errori;
 }
 
@@ -62,10 +83,15 @@ export async function ripristinaBackup(db: NutriDB, backup: Backup): Promise<voi
   const errori = validaBackup(backup);
   if (errori.length > 0) throw new Error(errori.join('\n'));
   const voci = backup.formato === 1 ? backup.voci.map((v) => convertiVoceVersione1(v, ALIMENTI)) : backup.voci;
-  await db.transaction('rw', db.voci, db.impostazioni, async () => {
+  await db.transaction('rw', db.voci, db.impostazioni, db.prodotti, async () => {
     await db.voci.clear();
     await db.voci.bulkAdd(voci);
     await db.impostazioni.clear();
     await db.impostazioni.put(backup.impostazioni ?? structuredClone(IMPOSTAZIONI_INIZIALI));
+    // i backup vecchi non hanno i prodotti: quelli sul telefono restano
+    if (backup.prodotti) {
+      await db.prodotti.clear();
+      await db.prodotti.bulkPut(backup.prodotti);
+    }
   });
 }

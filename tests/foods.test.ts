@@ -109,6 +109,8 @@ describe('archivio alimenti', () => {
       } else if (a.fonte.nome === 'CREA') {
         expect(a.fonte.url).toBe(`https://www.alimentinutrizione.it/tabelle-nutrizionali/${a.fonte.codice}`);
         expect(a.fonte.descrizione.length).toBeGreaterThan(0);
+      } else if (a.fonte.nome === 'Open Food Facts') {
+        throw new Error(`${a.id}: i prodotti Open Food Facts stanno sul telefono, non nell'archivio`);
       } else {
         expect(a.fonte.fdcId).toBeGreaterThan(0);
         expect(a.fonte.url).toBe(`https://fdc.nal.usda.gov/food-details/${a.fonte.fdcId}/nutrients`);
