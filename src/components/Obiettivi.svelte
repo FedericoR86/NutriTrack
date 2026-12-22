@@ -5,6 +5,7 @@
   import { eliminaProdotto, mieiProdotti } from '../lib/foods/catalogo.svelte';
   import { CITAZIONE_OFF, URL_OFF } from '../lib/foods/fonti';
   import { NUTRIENTI_HOME, descriviObiettivo, type ChiaveHome } from '../lib/nutrients';
+  import { consiglioOms, haConsiglioOms, kcalObiettivo } from '../lib/oms';
 
   const quanti = (nome: string) => ALIMENTI.filter((a) => a.fonte.nome === nome).length;
 
@@ -47,7 +48,14 @@
     aggiorna((imp) => {
       imp.obiettivi[k].tipo = tipo;
       if (tipo === 'nessuno') imp.obiettivi[k].valore = null;
+      // max su sale, zuccheri, grassi e min su fibre: si parte dal valore consigliato dall'OMS
+      const oms = consiglioOms(k, tipo, kcalObiettivo(imp));
+      if (oms) imp.obiettivi[k].valore = oms.valore;
     });
+  }
+
+  function usaOms(k: ChiaveHome, valore: number) {
+    aggiorna((imp) => (imp.obiettivi[k].valore = valore));
   }
 
   function cambiaValore(k: ChiaveHome, e: Event) {
@@ -132,6 +140,28 @@
             </label>
           {/if}
         </div>
+        {#if haConsiglioOms(n.key, ob.tipo)}
+          {@const oms = consiglioOms(n.key, ob.tipo, kcalObiettivo(impostazioni))}
+          <div class="oms">
+            {#if oms}
+              <p>
+                Valore consigliato dall'OMS per un adulto sano: <strong>{oms.valore} {n.unita}</strong>
+                <small>({oms.spiegazione})</small>
+              </p>
+              {#if ob.valore !== oms.valore}
+                <button type="button" onclick={() => usaOms(n.key, oms.valore)}>Usa {oms.valore} {n.unita}</button>
+              {/if}
+            {:else}
+              <p>Il valore OMS dipende dalle calorie: metti prima un obiettivo per le Calorie.</p>
+            {/if}
+            {#if n.key === 'zuccheri'}
+              <p><small>
+                L'OMS parla di zuccheri "liberi" (aggiunti, miele, succhi). L'app conta tutti gli zuccheri, anche quelli
+                di frutta e latte: con questo numero il limite è più severo di quello OMS.
+              </small></p>
+            {/if}
+          </div>
+        {/if}
       {/if}
     </li>
   {/each}
@@ -241,6 +271,9 @@
   basati su ZXing-C++ (licenza Apache 2.0).
   Le “idee per arrivarci” in home sono cibi comuni ricchi di quel nutriente, con la porzione standard CREA: non sono
   consigli di dieta.
+  Valori consigliati negli obiettivi: Organizzazione Mondiale della Sanità (OMS), scheda "Healthy diet" (sale meno di
+  5 g, zuccheri liberi sotto il 10% delle calorie) e linee guida 2023 su grassi (al massimo 30% delle calorie) e
+  carboidrati (almeno 25 g di fibra), per adulti sani.
   NutriTrack non è uno strumento medico: per una dieta rivolgiti a un professionista.
 </p>
 
@@ -360,6 +393,29 @@
     gap: 0.5rem;
     align-items: center;
     padding-bottom: 0.8rem;
+  }
+  .oms {
+    margin: -0.3rem 0 0.8rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 0.9rem;
+  }
+  .oms p {
+    margin: 0 0 0.3rem;
+  }
+  .oms small {
+    color: var(--muted);
+  }
+  .oms button {
+    margin-top: 0.2rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
   }
   .valore {
     display: flex;
