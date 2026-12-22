@@ -56,6 +56,16 @@
     });
   }
 
+  function cambiaObiettivoAcqua(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const litri = Number(input.value.replace(',', '.'));
+    if (!(litri >= 0.1 && litri <= 6)) {
+      input.value = String(impostazioni.acqua.obiettivoMl / 1000);
+      return;
+    }
+    aggiorna((imp) => (imp.acqua.obiettivoMl = Math.round(litri * 1000)));
+  }
+
   function scegliFile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -120,6 +130,40 @@
 </ul>
 
 <button type="button" class="riquadro" onclick={onTuttiNutrienti}>Vedi tutti i nutrienti <span>›</span></button>
+
+<h2>Acqua</h2>
+<ul class="lista">
+  <li>
+    <div class="riga">
+      <span class="nome-fisso"><strong>💧 Acqua in home</strong><small>Un tocco su “Bevuto” ogni volta che bevi</small></span>
+      <label class="interruttore">
+        <input type="checkbox" role="switch" checked={impostazioni.acqua.inHome} aria-label="Mostra l'acqua in home"
+          onchange={(e) => aggiorna((imp) => (imp.acqua.inHome = (e.currentTarget as HTMLInputElement).checked))} />
+        <span></span>
+      </label>
+    </div>
+    <div class="modifica acqua-campi">
+      <label class="valore">
+        Obiettivo
+        <input type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value={impostazioni.acqua.obiettivoMl / 1000}
+          aria-label="Obiettivo acqua in litri" onchange={cambiaObiettivoAcqua} />
+        litri al giorno
+      </label>
+      <label class="valore">
+        Bicchiere
+        <select aria-label="Misura del bicchiere" value={impostazioni.acqua.bicchiereMl}
+          onchange={(e) => aggiorna((imp) => (imp.acqua.bicchiereMl = Number((e.currentTarget as HTMLSelectElement).value)))}>
+          {#each [150, 200, 250, 300] as ml (ml)}<option value={ml}>{ml} ml</option>{/each}
+        </select>
+      </label>
+    </div>
+  </li>
+</ul>
+<p class="muted piccolo">
+  2 litri è solo un valore di partenza. Come riferimento, l'EFSA (Autorità europea per la sicurezza alimentare, parere del
+  2010) indica circa 2 litri al giorno di acqua totale per le donne e 2,5 per gli uomini adulti, contando anche l'acqua
+  contenuta nel cibo: da bere ne servono circa 1,6 e 2 litri. Con caldo o sport ne serve di più.
+</p>
 
 <h2>I tuoi dati</h2>
 <p class="muted">
@@ -317,6 +361,22 @@
   }
   .valore input {
     width: 6rem;
+  }
+  .nome-fisso {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0.8rem 0;
+  }
+  .nome-fisso small {
+    color: var(--muted);
+  }
+  .acqua-campi {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .acqua-campi input {
+    width: 4.5rem;
   }
   .riquadro {
     width: 100%;

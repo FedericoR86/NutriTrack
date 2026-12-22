@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { creaBackup, ripristinaBackup, validaBackup } from '../src/lib/db/backup';
+import { FORMATO, creaBackup, ripristinaBackup, validaBackup } from '../src/lib/db/backup';
 import { NutriDB } from '../src/lib/db/db';
 import { aggiungiVoce } from '../src/lib/db/diario';
 import { cercaCodice, creaProdotto, leggiRisposta, pulisciCodice } from '../src/lib/foods/openfoodfacts';
@@ -97,7 +97,7 @@ describe('Open Food Facts', () => {
     expect(voce.per100g.kcal).toBe(539);
 
     const backup = await creaBackup(db);
-    expect(backup.formato).toBe(3);
+    expect(backup.formato).toBe(FORMATO);
     expect(backup.prodotti).toHaveLength(1);
     expect(validaBackup(JSON.parse(JSON.stringify(backup)))).toEqual([]);
 

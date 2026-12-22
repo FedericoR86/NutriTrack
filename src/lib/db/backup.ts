@@ -1,13 +1,13 @@
 import { ALIMENTI } from '../foods';
-import { IMPOSTAZIONI_INIZIALI, type Impostazioni, type NutriDB, type Prodotto, type Voce } from './db';
+import { IMPOSTAZIONI_INIZIALI, type Bevuta, type Impostazioni, type NutriDB, type Prodotto, type Voce } from './db';
 import { convertiVoceVersione1 } from './migrazione';
 
 /**
- * 2 = grammi e millilitri separati; 3 = anche "I miei prodotti" (codice a barre).
- * I file dei formati 1 e 2 si importano ancora: i prodotti già salvati sul telefono restano.
+ * 2 = grammi e millilitri separati; 3 = anche "I miei prodotti" (codice a barre); 4 = anche l'acqua bevuta.
+ * I file dei formati precedenti si importano ancora: prodotti e acqua già sul telefono restano.
  */
-export const FORMATO = 3;
-const FORMATI_LEGGIBILI = [1, 2, 3];
+export const FORMATO = 4;
+const FORMATI_LEGGIBILI = [1, 2, 3, 4];
 
 export interface Backup {
   app: 'NutriTrack';
@@ -17,6 +17,8 @@ export interface Backup {
   impostazioni: Impostazioni | null;
   /** dal formato 3 */
   prodotti?: Prodotto[];
+  /** dal formato 4 */
+  acqua?: Bevuta[];
 }
 
 export async function creaBackup(db: NutriDB): Promise<Backup> {
@@ -27,6 +29,7 @@ export async function creaBackup(db: NutriDB): Promise<Backup> {
     voci: await db.voci.orderBy('id').toArray(),
     impostazioni: (await db.impostazioni.get('utente')) ?? null,
     prodotti: await db.prodotti.toArray(),
+    acqua: await db.acqua.orderBy('id').toArray(),
   };
 }
 
@@ -75,6 +78,20 @@ export function validaBackup(dati: unknown): string[] {
         }
       });
   }
+
+  if (b.acqua !== undefined) {
+    if (!Array.isArray(b.acqua)) errori.push("Elenco dell'acqua non valido");
+    else
+      b.acqua.forEach((a, i) => {
+        if (
+          typeof a !== 'object' || a === null ||
+          typeof a.giorno !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.giorno) ||
+          typeof a.ml !== 'number' || !(a.ml > 0)
+        ) {
+          errori.push(`Acqua ${i + 1}: non valida`);
+        }
+      });
+  }
   return errori;
 }
 
@@ -83,7 +100,7 @@ export async function ripristinaBackup(db: NutriDB, backup: Backup): Promise<voi
   const errori = validaBackup(backup);
   if (errori.length > 0) throw new Error(errori.join('\n'));
   const voci = backup.formato === 1 ? backup.voci.map((v) => convertiVoceVersione1(v, ALIMENTI)) : backup.voci;
-  await db.transaction('rw', db.voci, db.impostazioni, db.prodotti, async () => {
+  await db.transaction('rw', [db.voci, db.impostazioni, db.prodotti, db.acqua], async () => {
     await db.voci.clear();
     await db.voci.bulkAdd(voci);
     await db.impostazioni.clear();
@@ -92,6 +109,10 @@ export async function ripristinaBackup(db: NutriDB, backup: Backup): Promise<voi
     if (backup.prodotti) {
       await db.prodotti.clear();
       await db.prodotti.bulkPut(backup.prodotti);
+    }
+    if (backup.acqua) {
+      await db.acqua.clear();
+      await db.acqua.bulkAdd(backup.acqua);
     }
   });
 }

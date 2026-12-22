@@ -75,7 +75,12 @@ export async function leggiImpostazioni(db: NutriDB): Promise<Impostazioni> {
   const salvate = await db.impostazioni.get('utente');
   if (!salvate) return structuredClone(IMPOSTAZIONI_INIZIALI);
   // nuovi nutrienti aggiunti in futuro prendono il valore iniziale
-  return { ...structuredClone(IMPOSTAZIONI_INIZIALI), ...salvate, obiettivi: { ...IMPOSTAZIONI_INIZIALI.obiettivi, ...salvate.obiettivi } };
+  return {
+    ...structuredClone(IMPOSTAZIONI_INIZIALI),
+    ...salvate,
+    obiettivi: { ...IMPOSTAZIONI_INIZIALI.obiettivi, ...salvate.obiettivi },
+    acqua: { ...IMPOSTAZIONI_INIZIALI.acqua, ...salvate.acqua },
+  };
 }
 
 export async function salvaImpostazioni(db: NutriDB, imp: Impostazioni): Promise<void> {

@@ -12,6 +12,7 @@
   } from '../lib/nutrients';
   import { ideeCheChiudono, scegliIdee, testoIdea } from '../lib/suggerimenti';
   import { fade } from 'svelte/transition';
+  import Acqua from './Acqua.svelte';
   import Barra from './Barra.svelte';
 
   let {
@@ -238,7 +239,16 @@
   {/each}
 </section>
 
+{#if impostazioni.acqua.inHome}
+  <div class="spazio-acqua">
+    <Acqua {giorno} acqua={impostazioni.acqua} />
+  </div>
+{/if}
+
 <style>
+  .spazio-acqua {
+    margin-top: 1rem;
+  }
   .giorno {
     display: flex;
     align-items: center;

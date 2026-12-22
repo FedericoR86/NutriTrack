@@ -49,11 +49,29 @@ export interface Obiettivo {
   inHome: boolean;
 }
 
+/** Un tocco su "Bevuto": acqua bevuta, separata dal diario (non ha nutrienti). */
+export interface Bevuta {
+  id?: number;
+  /** giorno locale AAAA-MM-GG */
+  giorno: string;
+  ml: number;
+  creatoIl: string;
+}
+
+export interface ImpostazioniAcqua {
+  inHome: boolean;
+  /** millilitri al giorno */
+  obiettivoMl: number;
+  /** misura del tocco principale e dei bicchieri disegnati */
+  bicchiereMl: number;
+}
+
 export interface Impostazioni {
   id: 'utente';
   /** il nutriente mostrato in grande in cima alla home */
   principale: ChiaveHome;
   obiettivi: Record<ChiaveHome, Obiettivo>;
+  acqua: ImpostazioniAcqua;
 }
 
 /**
@@ -72,12 +90,16 @@ export const IMPOSTAZIONI_INIZIALI: Impostazioni = {
     zuccheri: { tipo: 'max', valore: 50, inHome: false },
     sale: { tipo: 'nessuno', valore: null, inHome: false },
   },
+  // 2 litri: valore di partenza. Riferimento EFSA 2010: acqua totale 2,0 L (donne) e 2,5 L (uomini) al giorno,
+  // circa l'80% dalle bevande. L'utente lo cambia negli Obiettivi.
+  acqua: { inHome: true, obiettivoMl: 2000, bicchiereMl: 200 },
 };
 
 export class NutriDB extends Dexie {
   voci!: Table<Voce, number>;
   impostazioni!: Table<Impostazioni, string>;
   prodotti!: Table<Prodotto, string>;
+  acqua!: Table<Bevuta, number>;
 
   constructor(nome = 'nutritrack') {
     super(nome);
@@ -98,6 +120,8 @@ export class NutriDB extends Dexie {
       );
     // Versione 3: "I miei prodotti" (codice a barre). Le voci del diario non cambiano.
     this.version(3).stores({ voci: '++id, giorno, [giorno+pasto]', impostazioni: 'id', prodotti: 'id' });
+    // Versione 4: acqua bevuta. Niente da convertire.
+    this.version(4).stores({ voci: '++id, giorno, [giorno+pasto]', impostazioni: 'id', prodotti: 'id', acqua: '++id, giorno' });
   }
 }
 
