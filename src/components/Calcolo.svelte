@@ -57,7 +57,7 @@
       <button type="button" class="link" onclick={() => (alimento = null)}>cambia</button>
     </span>
   {:else}
-    <input type="search" bind:value={cerca} placeholder="Cerca, es. fiocchi di latte" aria-label="Cerca alimento" />
+    <input type="search" bind:value={cerca} aria-label="Cerca alimento" />
   {/if}
 </div>
 {#if !alimento && cerca.trim()}
@@ -71,7 +71,7 @@
 {/if}
 
 <div class="campo">
-  <span>Quanto ne vuoi</span>
+  <span>Quantità</span>
   <div class="riga">
     <input type="number" inputmode="decimal" min="1" bind:value={valore} aria-label="Valore da raggiungere" />
     <select aria-label="Nutriente" value={nutriente}
@@ -124,7 +124,7 @@
     {/if}
   </section>
 {:else if alimento}
-  <p class="muted">Scrivi quanto ne vuoi per vedere i grammi.</p>
+  <p class="muted">Scrivi la quantità per vedere i grammi.</p>
 {/if}
 
 <style>
