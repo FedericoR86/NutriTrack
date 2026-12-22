@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALIMENTI } from '../src/lib/foods';
 import type { Nutrienti } from '../src/lib/foods/types';
 import { calcolaTotali, descriviObiettivo, statoObiettivo, valore100g } from '../src/lib/nutrients';
-import { LISTE_IDEE, ideePossibili, scegliIdee, testoIdea } from '../src/lib/suggerimenti';
+import { LISTE_IDEE, ideeCheChiudono, ideePossibili, scegliIdee, testoIdea } from '../src/lib/suggerimenti';
 
 const n = (p: Partial<Nutrienti>): Nutrienti => ({
   kcal: 100,
@@ -107,6 +107,19 @@ describe('idee per arrivare all\'obiettivo', () => {
     expect(testo('proteine', 'mozzarella')).toBe('100 g di mozzarella vaccina (fior di latte), 1 porzione');
     for (const key of ['proteine', 'fibra', 'carboidrati', 'kcal'] as const) {
       for (const i of ideePossibili(key, 1000, ALIMENTI)) expect(testoIdea(i)).not.toMatch(/crud/);
+    }
+  });
+
+  it('in home solo idee concrete: compaiono quando una porzione basta a chiudere l\'obiettivo', () => {
+    // a inizio giornata (mancano 90 g) nessun cibo della lista ci arriva con una porzione
+    expect(ideeCheChiudono('proteine', 90, ALIMENTI)).toEqual([]);
+    // mancano 13 g: il tonno (50 g = 12,6 g) non basta, il petto di pollo sì
+    const verso = ideeCheChiudono('proteine', 13, ALIMENTI);
+    expect(verso.map((i) => i.alimento.id)).not.toContain('tonno-naturale');
+    expect(verso.find((i) => i.alimento.id === 'petto-pollo-crudo')).toMatchObject({ grammi: 60 });
+    for (const i of verso) {
+      expect(i.apporto).toBeGreaterThanOrEqual(13);
+      expect(i.porzioneIntera).toBe(false);
     }
   });
 

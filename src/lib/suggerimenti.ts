@@ -81,7 +81,7 @@ export function ideePossibili(key: ChiaveHome, mancante: number, alimenti: Alime
     const p = porzione(a);
     if (!per100 || !p) continue;
     const daPorzione = (per100 * p) / 100;
-    if (daPorzione <= mancante) {
+    if (daPorzione < mancante) {
       out.push({ alimento: a, grammi: p, apporto: daPorzione, porzioneIntera: true });
     } else {
       // ne manca meno di una porzione: i grammi che bastano, arrotondati per eccesso a 5 g
@@ -90,6 +90,15 @@ export function ideePossibili(key: ChiaveHome, mancante: number, alimenti: Alime
     }
   }
   return out;
+}
+
+/**
+ * Idee "concrete": solo i cibi che con al massimo una porzione chiudono quello che manca.
+ * A inizio giornata (mancano 90 g di proteine) non compare niente: 13 g di tonno non servono a molto.
+ * Verso la fine (mancano 13 g) l'app dice cosa basta per arrivarci.
+ */
+export function ideeCheChiudono(key: ChiaveHome, mancante: number, alimenti: Alimento[]): Idea[] {
+  return ideePossibili(key, mancante, alimenti).filter((i) => !i.porzioneIntera);
 }
 
 /**

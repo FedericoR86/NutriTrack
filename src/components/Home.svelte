@@ -10,7 +10,7 @@
     statoObiettivo,
     valore100g,
   } from '../lib/nutrients';
-  import { ideePossibili, scegliIdee, testoIdea } from '../lib/suggerimenti';
+  import { ideeCheChiudono, scegliIdee, testoIdea } from '../lib/suggerimenti';
   import { fade } from 'svelte/transition';
   import Barra from './Barra.svelte';
 
@@ -50,7 +50,7 @@
   // ---- Idee per arrivare a un obiettivo minimo (solo oggi) ----
   const possibili = $derived(
     obPrincipale.tipo === 'min' && obPrincipale.valore !== null && relativeDayLabel(giorno) === 'Oggi'
-      ? ideePossibili(impostazioni.principale, obPrincipale.valore - totPrincipale.valore, ALIMENTI)
+      ? ideeCheChiudono(impostazioni.principale, obPrincipale.valore - totPrincipale.valore, ALIMENTI)
       : [],
   );
   /**
@@ -146,11 +146,11 @@
   {#if idea}
     <div class="idea">
       <p class="testo-idea">
-        <span class="etichetta-idea">Idea:</span>
+        <span class="etichetta-idea">Per arrivarci:</span>
         {#key idea.alimento.id}
           <span class="contenuto" in:fade={{ duration: 400 }}>
             {testoIdea(idea)}
-            <span class="apporto">→ dà {arrotonda(idea.apporto)} {nomeNutriente}</span>
+            <span class="apporto">→ dà {arrotonda(idea.apporto)} {nomeNutriente} e raggiungi l'obiettivo</span>
           </span>
         {/key}
       </p>
