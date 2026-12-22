@@ -187,6 +187,8 @@
   Carboidrati senza fibra, come sulle etichette italiane. Un valore che la fonte non riporta resta "sconosciuto", mai zero.
   Lettura dei codici a barre con la fotocamera: barcode-detector e zxing-wasm (licenza MIT, © Ze-Zheng Wu),
   basati su ZXing-C++ (licenza Apache 2.0).
+  Le “idee per arrivarci” in home sono cibi comuni ricchi di quel nutriente, con la porzione standard CREA: non sono
+  consigli di dieta.
   NutriTrack non è uno strumento medico: per una dieta rivolgiti a un professionista.
 </p>
 

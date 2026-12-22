@@ -1,4 +1,4 @@
-import type { Alimento, Nutrienti } from './foods/types';
+import type { Nutrienti } from './foods/types';
 
 /** Nutrienti che si possono mostrare in home. "sale" è derivato dal sodio. */
 export type ChiaveHome = 'proteine' | 'kcal' | 'carboidrati' | 'grassi' | 'fibra' | 'zuccheri' | 'sale';
@@ -88,28 +88,4 @@ export function statoObiettivo(
   return diff >= 0
     ? { percentuale, messaggio: `Ne restano ${arrotonda(diff)} ${unita}`, superato: false, raggiunto: false }
     : { percentuale, messaggio: `Superato di ${arrotonda(-diff)} ${unita}`, superato: true, raggiunto: false };
-}
-
-/** Alimenti proposti per colmare un minimo. Solo nutrienti dove "mangiane di più" ha senso. */
-const SUGGERIMENTI: Partial<Record<ChiaveHome, string[]>> = {
-  proteine: ['petto-pollo-crudo', 'yogurt-greco-0'],
-  fibra: ['lenticchie-cotte', 'mela'],
-};
-
-/**
- * "Circa 80 g di petto di pollo crudo, oppure 180 g di yogurt greco": grammi calcolati dai valori
- * dell'archivio, arrotondati per eccesso a 5 g. Nessun suggerimento se non manca niente.
- */
-export function suggerimento(key: ChiaveHome, mancante: number, alimenti: Alimento[]): string | null {
-  if (mancante <= 0) return null;
-  const parti: string[] = [];
-  for (const id of SUGGERIMENTI[key] ?? []) {
-    const a = alimenti.find((x) => x.id === id);
-    const per100 = a ? valore100g(a.per100g, key) : null;
-    if (!a || !per100) continue;
-    const grammi = Math.ceil(((mancante / per100) * 100) / 5) * 5;
-    parti.push(`${grammi} g di ${a.nome.charAt(0).toLowerCase()}${a.nome.slice(1)}`);
-  }
-  if (parti.length === 0) return null;
-  return `Circa ${parti.join(', oppure ')}`;
 }

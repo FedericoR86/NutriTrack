@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ALIMENTI } from '../src/lib/foods';
 import type { Nutrienti } from '../src/lib/foods/types';
-import { calcolaTotali, descriviObiettivo, statoObiettivo, suggerimento, valore100g } from '../src/lib/nutrients';
+import { calcolaTotali, descriviObiettivo, statoObiettivo, valore100g } from '../src/lib/nutrients';
+import { LISTE_IDEE, ideePossibili, scegliIdee } from '../src/lib/suggerimenti';
 
 const n = (p: Partial<Nutrienti>): Nutrienti => ({
   kcal: 100,
@@ -69,14 +70,45 @@ describe('obiettivi', () => {
   });
 });
 
-describe('suggerimento', () => {
-  it('calcola i grammi dai valori reali, arrotondati per eccesso a 5 g', () => {
-    // petto di pollo crudo: 22,5 g/100 g → 18 g mancanti = 80 g
-    expect(suggerimento('proteine', 18, ALIMENTI)).toMatch(/^Circa 80 g di petto di pollo, crudo, oppure \d+ g di yogurt greco/);
+describe('idee per arrivare all\'obiettivo', () => {
+  const pollo = () => ideePossibili('proteine', 90, ALIMENTI).find((i) => i.alimento.id === 'petto-pollo-crudo')!;
+
+  it('ogni lista ha circa 10 cibi, tutti presenti nell\'archivio con valore e porzione', () => {
+    for (const key of ['proteine', 'fibra', 'carboidrati', 'kcal'] as const) {
+      const ids = LISTE_IDEE[key]!;
+      expect(ids.length).toBeGreaterThanOrEqual(10);
+      expect(ideePossibili(key, 10_000, ALIMENTI).map((i) => i.alimento.id)).toEqual(ids);
+    }
   });
 
-  it('niente suggerimento se non manca niente o per nutrienti da limitare', () => {
-    expect(suggerimento('proteine', 0, ALIMENTI)).toBeNull();
-    expect(suggerimento('zuccheri', 10, ALIMENTI)).toBeNull();
+  it('se manca tanto: una porzione standard CREA, non 1000 g', () => {
+    // petto di pollo: porzione CREA 100 g, 23,3 g di proteine per 100 g
+    expect(pollo()).toMatchObject({ grammi: 100, porzioneIntera: true });
+    expect(pollo().apporto).toBeCloseTo(23.3, 5);
+    for (const i of ideePossibili('proteine', 90, ALIMENTI)) expect(i.grammi).toBeLessThanOrEqual(150);
+  });
+
+  it('se manca poco: i grammi che bastano, arrotondati per eccesso a 5 g', () => {
+    const [p] = ideePossibili('proteine', 8, ALIMENTI).filter((i) => i.alimento.id === 'petto-pollo-crudo');
+    // 8 / 23,3 × 100 = 34,3 g → 35 g
+    expect(p).toMatchObject({ grammi: 35, porzioneIntera: false });
+  });
+
+  it('niente idee se non manca niente, né per sale, grassi e zuccheri', () => {
+    expect(ideePossibili('proteine', 0, ALIMENTI)).toEqual([]);
+    expect(ideePossibili('sale', 5, ALIMENTI)).toEqual([]);
+    expect(ideePossibili('grassi', 20, ALIMENTI)).toEqual([]);
+    expect(ideePossibili('zuccheri', 20, ALIMENTI)).toEqual([]);
+  });
+
+  it('3 idee a caso; evita quelle già mostrate e i cibi mangiati oggi', () => {
+    const tutte = ideePossibili('proteine', 90, ALIMENTI);
+    const prime = scegliIdee(tutte);
+    expect(prime).toHaveLength(3);
+    const ids = new Set(prime.map((i) => i.alimento.id));
+    const seconde = scegliIdee(tutte, { evita: ids, gia: new Set(['bresaola']) });
+    expect(seconde.some((i) => ids.has(i.alimento.id) || i.alimento.id === 'bresaola')).toBe(false);
+    // se restano pochi cibi, si ripetono quelli già visti invece di mostrarne meno
+    expect(scegliIdee(tutte.slice(0, 4), { evita: new Set(tutte.slice(0, 3).map((i) => i.alimento.id)) })).toHaveLength(3);
   });
 });

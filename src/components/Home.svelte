@@ -8,9 +8,9 @@
     calcolaTotali,
     infoNutriente,
     statoObiettivo,
-    suggerimento,
     valore100g,
   } from '../lib/nutrients';
+  import { ideePossibili, scegliIdee } from '../lib/suggerimenti';
   import Barra from './Barra.svelte';
 
   let {
@@ -46,11 +46,29 @@
   const obPrincipale = $derived(impostazioni.obiettivi[impostazioni.principale]);
   const totPrincipale = $derived(totali[impostazioni.principale]);
   const statoP = $derived(statoObiettivo(totPrincipale.valore, obPrincipale, principale.unita));
-  const consiglio = $derived(
-    obPrincipale.tipo === 'min' && obPrincipale.valore !== null
-      ? suggerimento(impostazioni.principale, obPrincipale.valore - totPrincipale.valore, ALIMENTI)
-      : null,
+  // ---- Idee per arrivare a un obiettivo minimo (solo oggi) ----
+  const possibili = $derived(
+    obPrincipale.tipo === 'min' && obPrincipale.valore !== null && relativeDayLabel(giorno) === 'Oggi'
+      ? ideePossibili(impostazioni.principale, obPrincipale.valore - totPrincipale.valore, ALIMENTI)
+      : [],
   );
+  /** id degli alimenti mostrati: i grammi si ricalcolano da soli quando cambia quanto manca */
+  let mostrate = $state<string[]>([]);
+  const idee = $derived(mostrate.map((id) => possibili.find((i) => i.alimento.id === id)).filter((i) => !!i));
+
+  function altreIdee() {
+    mostrate = scegliIdee(possibili, {
+      gia: new Set(voci.map((v) => v.alimentoId)),
+      evita: new Set(mostrate),
+    }).map((i) => i.alimento.id);
+  }
+  $effect(() => {
+    // nuove idee quando cambia il nutriente principale o le idee mostrate non valgono più
+    if (possibili.length > 0 && (mostrate.length === 0 || mostrate.some((id) => !possibili.some((i) => i.alimento.id === id)))) {
+      altreIdee();
+    }
+  });
+  const nomeIdea = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
   const barre = $derived(NUTRIENTI_HOME.filter((n) => n.key !== impostazioni.principale && impostazioni.obiettivi[n.key].inHome));
   const sigla = $derived(principale.key === 'kcal' ? 'kcal' : `${principale.unita} ${principale.label.charAt(0)}`);
 
@@ -109,8 +127,21 @@
   {#if statoP.messaggio}
     <p class="messaggio" class:rosso={statoP.superato}>{statoP.messaggio}</p>
   {/if}
-  {#if consiglio}
-    <p class="consiglio">{consiglio}</p>
+  {#if idee.length > 0}
+    <div class="idee">
+      <p class="consiglio">Idee per arrivarci:</p>
+      <ul>
+        {#each idee as i (i.alimento.id)}
+          <li>
+            <span>{arrotonda(i.grammi)} g di {nomeIdea(i.alimento.nome)}{i.porzioneIntera ? ' (1 porzione)' : ''}</span>
+            <span class="apporto">+{arrotonda(i.apporto)} {principale.unita}</span>
+          </li>
+        {/each}
+      </ul>
+      {#if possibili.length > idee.length}
+        <button type="button" class="altre" onclick={altreIdee}>↻ Altre idee</button>
+      {/if}
+    </div>
   {/if}
   {#if totPrincipale.parziale}
     <p class="consiglio">Dato parziale: alcuni alimenti non hanno questo valore</p>
@@ -250,6 +281,41 @@
     margin: 0.15rem 0 0;
     color: var(--muted);
     font-size: 0.95rem;
+  }
+  .idee {
+    margin-top: 0.5rem;
+    text-align: left;
+  }
+  .idee ul {
+    list-style: none;
+    margin: 0.3rem 0 0;
+    padding: 0;
+  }
+  .idee li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+  .idee li:last-child {
+    border-bottom: none;
+  }
+  .apporto {
+    flex: none;
+    color: var(--muted);
+  }
+  .altre {
+    margin-top: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
   }
   .rosso {
     color: var(--rosso);
