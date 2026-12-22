@@ -4,6 +4,7 @@
   import Inserimento from './components/Inserimento.svelte';
   import Nutrienti from './components/Nutrienti.svelte';
   import Obiettivi from './components/Obiettivi.svelte';
+  import Statistiche from './components/Statistiche.svelte';
   import { addDays, localDayKey } from './lib/date';
   import { creaBackup, ripristinaBackup, validaBackup } from './lib/db/backup';
   import { IMPOSTAZIONI_INIZIALI, db, type Impostazioni, type Pasto, type Voce } from './lib/db/db';
@@ -19,7 +20,7 @@
   import type { Alimento } from './lib/foods';
   import { caricaProdotti } from './lib/foods/catalogo.svelte';
 
-  type Vista = 'diario' | 'inserimento' | 'nutrienti' | 'obiettivi' | 'calcolo';
+  type Vista = 'diario' | 'inserimento' | 'nutrienti' | 'statistiche' | 'obiettivi' | 'calcolo';
 
   let vista = $state<Vista>('diario');
   let giorno = $state(localDayKey());
@@ -103,7 +104,13 @@
       } else {
         history.pushState({ nt: 'diario' }, '');
       }
-    } else if (stato === 'inserimento' || stato === 'nutrienti' || stato === 'obiettivi' || stato === 'calcolo') {
+    } else if (
+      stato === 'inserimento' ||
+      stato === 'nutrienti' ||
+      stato === 'statistiche' ||
+      stato === 'obiettivi' ||
+      stato === 'calcolo'
+    ) {
       vista = stato;
       livello = 1;
     } else {
@@ -242,6 +249,8 @@
     />
   {:else if vista === 'nutrienti'}
     <Nutrienti {giorno} {voci} {impostazioni} onIndietro={tornaAlDiario} />
+  {:else if vista === 'statistiche'}
+    <Statistiche {impostazioni} />
   {:else if vista === 'obiettivi'}
     <Obiettivi
       {impostazioni}
@@ -262,7 +271,9 @@
     <button type="button" class:attiva={vista === 'diario' || vista === 'nutrienti'} onclick={tornaAlDiario}>
       <span aria-hidden="true">📖</span>Diario
     </button>
-    <button type="button" disabled aria-label="Statistiche, in arrivo"><span aria-hidden="true">📊</span>Statistiche<small>presto</small></button>
+    <button type="button" class:attiva={vista === 'statistiche'} onclick={() => vai('statistiche')}>
+      <span aria-hidden="true">📊</span>Statistiche
+    </button>
     <button type="button" class:attiva={vista === 'obiettivi'} onclick={() => vai('obiettivi')}>
       <span aria-hidden="true">🎯</span>Obiettivi
     </button>
@@ -342,8 +353,5 @@
   .schede button:disabled {
     opacity: 0.45;
     cursor: default;
-  }
-  .schede small {
-    font-size: 0.65rem;
   }
 </style>
