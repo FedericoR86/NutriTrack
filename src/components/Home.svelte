@@ -12,6 +12,7 @@
     valore100g,
   } from '../lib/nutrients';
   import { ideeCheChiudono, scegliIdee, testoIdea } from '../lib/suggerimenti';
+  import { LIVELLI_SUSHI, dettaglioStima, eSushiAStima, type LivelloSushi } from '../lib/stime';
   import { fade } from 'svelte/transition';
   import Acqua from './Acqua.svelte';
   import Barra from './Barra.svelte';
@@ -22,6 +23,7 @@
     impostazioni,
     onGiorno,
     onScrivi,
+    onSushi,
     onCodice,
     onModificaQuantita,
     onElimina,
@@ -33,6 +35,8 @@
     onGiorno: (delta: number) => void;
     /** testo scritto dentro un pasto aperto, con il pasto a cui aggiungerlo */
     onScrivi: (testo: string, pasto: Pasto) => void;
+    /** sushi a stima: com'è andata e se c'era la salsa di soia */
+    onSushi: (pasto: Pasto, livello: LivelloSushi, soia: boolean, testo: string) => void;
     /** aggiunta con il codice a barre al pasto */
     onCodice: (pasto: Pasto) => void;
     /** valore nell'unità della voce: ml per le voci in millilitri, altrimenti grammi */
@@ -101,9 +105,32 @@
     e.preventDefault();
     const t = testoPasto.trim();
     if (!t) return;
+    // "sushi" da solo: invece di contare i pezzi si sceglie com'è andata
+    if (eSushiAStima(t)) {
+      sushi = { pasto, testo: t };
+      return;
+    }
     onScrivi(t, pasto);
     testoPasto = '';
   }
+
+  // ---- Sushi a stima ----
+  let sushi = $state<{ pasto: Pasto; testo: string } | null>(null);
+  let soia = $state(true);
+  function scegliSushi(livello: LivelloSushi) {
+    if (!sushi) return;
+    onSushi(sushi.pasto, livello, soia, sushi.testo);
+    sushi = null;
+    testoPasto = '';
+  }
+  function sushiPreciso() {
+    if (!sushi) return;
+    onScrivi(sushi.testo, sushi.pasto);
+    sushi = null;
+    testoPasto = '';
+  }
+  const intervallo = (v: Voce, k: typeof impostazioni.principale) =>
+    `${arrotonda(v.stima!.min[k])}–${arrotonda(v.stima!.max[k])}`;
 
   /** Le voci in millilitri si leggono e si modificano in ml; le altre in grammi. */
   const inMl = (v: Voce) => v.ml != null;
@@ -204,6 +231,15 @@
           {#each lista as v (v.id)}
             {@const pv = valoreVoce(v, principale.key)}
             <li>
+              {#if v.stima}
+                <div class="nome-voce">
+                  <span>{v.nome} <span class="stimato">stima</span></span>
+                  <small>{dettaglioStima(v.stima)}</small>
+                  <small>
+                    circa {arrotonda(valoreVoce(v, 'kcal') ?? 0)} kcal ({intervallo(v, 'kcal')}){#if principale.key !== 'kcal'}{` · ${principale.label.toLowerCase()} ${intervallo(v, principale.key)} ${principale.unita}`}{/if}
+                  </small>
+                </div>
+              {:else}
               <div class="nome-voce">
                 <span>{v.nome}</span>
                 <small>
@@ -217,6 +253,7 @@
                   aria-label="{inMl(v) ? 'Millilitri' : 'Grammi'} di {v.nome}" onchange={(e) => cambiaQuantita(v, e)} />
                 {inMl(v) ? 'ml' : 'g'}
               </label>
+              {/if}
               <button type="button" class="elimina" aria-label="Elimina {v.nome}" onclick={() => elimina(v)}>✕</button>
             </li>
           {:else}
@@ -235,6 +272,20 @@
             </svg>
           </button>
         </form>
+        {#if sushi?.pasto === p.key}
+          <div class="sushi" use:inVista>
+            <p class="domanda">🍣 Sushi: com'è andata?</p>
+            {#each LIVELLI_SUSHI as l (l.key)}
+              <button type="button" class="livello" onclick={() => scegliSushi(l.key)}>
+                <span class="faccia" aria-hidden="true">{l.faccia}</span>
+                <span><strong>{l.nome}</strong><small>circa {l.pezzi[0]}–{l.pezzi[1]} pezzi</small></span>
+              </button>
+            {/each}
+            <label class="soia"><input type="checkbox" bind:checked={soia} /> Salsa di soia</label>
+            <button type="button" class="preciso" onclick={sushiPreciso}>Voglio essere preciso: segno i pezzi</button>
+            <button type="button" class="preciso" onclick={() => (sushi = null)}>Annulla</button>
+          </div>
+        {/if}
       {/if}
     </div>
   {/each}
@@ -491,6 +542,58 @@
     display: flex;
     align-items: center;
     padding: 0 0.6rem;
+  }
+  .sushi {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 0.9rem;
+  }
+  .domanda {
+    margin: 0;
+    font-weight: 600;
+  }
+  .livello {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .livello small {
+    display: block;
+    color: var(--muted);
+  }
+  .faccia {
+    font-size: 1.6rem;
+  }
+  .soia {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .soia input {
+    width: 1.3rem;
+    height: 1.3rem;
+    accent-color: var(--accent);
+  }
+  .preciso {
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
   }
   .aggiungi-pasto button:disabled {
     opacity: 0.4;

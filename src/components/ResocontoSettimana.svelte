@@ -8,6 +8,7 @@
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
   import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../lib/resoconto';
+  import { esitoConStime } from '../lib/stime';
 
   let { impostazioni }: { impostazioni: Impostazioni } = $props();
 
@@ -67,16 +68,24 @@
     if (r.vuoto || r.futuro) return null;
     if (k === 'acqua') return esitoObiettivo(r.acquaMl, { tipo: 'min', valore: impostazioni.acqua.obiettivoMl }, 'ml', true);
     const n = infoNutriente(k);
-    return esitoObiettivo(r.totali[k].valore, impostazioni.obiettivi[k], n.unita, true);
+    return esitoConStime(r.voci, r.totali[k].valore, k, impostazioni.obiettivi[k], n.unita, true);
   }
+  /** "~" quando l'esito dipende dalla stima del sushi */
+  const incerto = (e: ReturnType<typeof segno>) => !!e && 'incerto' in e && e.incerto;
+  const classeSegno = (e: ReturnType<typeof segno>) => (e ? (incerto(e) ? 'forse' : e.ok ? 'ok' : 'no') : 'neutro');
+  const simbolo = (e: ReturnType<typeof segno>, futuro: boolean) => (e ? (incerto(e) ? '~' : e.ok ? '✓' : '✗') : futuro ? '' : '–');
   function conto(k: ChiaveHome | 'acqua') {
     const esiti = righe.map((r) => segno(r, k)).filter((e) => e !== null);
-    return `${esiti.filter((e) => e!.ok).length}/${esiti.length}`;
+    return `${esiti.filter((e) => e!.ok && !incerto(e)).length}/${esiti.length}`;
   }
+  const conStime = $derived(righe.some((r) => r.voci.some((v) => v.stima)));
 
   const litri = (ml: number) => (ml / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 });
   const valore = (x: number | null) => (x === null ? '—' : `${arrotonda(x)} ${infoColonna.unita}`);
   function testoVoce(v: Voce): string {
+    if (v.stima) {
+      return `${v.nome} · ${v.stima.pezzi[0]}–${v.stima.pezzi[1]} pezzi (${arrotonda(v.stima.min[colonna])}–${arrotonda(v.stima.max[colonna])} ${infoColonna.unita})`;
+    }
     const alimenti = tuttiAlimenti();
     const { nome, primaDellaCottura } = nomeEPeso(v.nome, alimenti.find((a) => a.id === v.alimentoId), alimenti);
     const peso = v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g${primaDellaCottura ? ' prima della cottura' : ''}`;
@@ -143,7 +152,7 @@
                   {#if p.voci.length}
                     <ul>
                       {#each p.voci as v (v.id)}
-                        <li class="riga"><span>{testoVoce(v)}</span><span class="col" style:color={colore}>{valore(valoreVoce(v, colonna))}</span></li>
+                        <li class="riga"><span>{testoVoce(v)}</span><span class="col" style:color={colore}>{v.stima ? '~' : ''}{valore(valoreVoce(v, colonna))}</span></li>
                       {/each}
                     </ul>
                   {:else}
@@ -177,7 +186,7 @@
             <td>{n.label}<small>{ob.tipo === 'min' ? 'almeno' : 'max'} {arrotonda(ob.valore ?? 0)} {n.unita}</small></td>
             {#each righe as r (r.giorno)}
               {@const e = segno(r, n.key)}
-              <td class="segno {e ? (e.ok ? 'ok' : 'no') : 'neutro'}">{e ? (e.ok ? '✓' : '✗') : r.futuro ? '' : '–'}</td>
+              <td class="segno {classeSegno(e)}">{simbolo(e, r.futuro)}</td>
             {/each}
             <td class="conto">{conto(n.key)}</td>
           </tr>
@@ -187,7 +196,7 @@
             <td>Acqua<small>almeno {litri(impostazioni.acqua.obiettivoMl)} L</small></td>
             {#each righe as r (r.giorno)}
               {@const e = segno(r, 'acqua')}
-              <td class="segno {e ? (e.ok ? 'ok' : 'no') : 'neutro'}">{e ? (e.ok ? '✓' : '✗') : r.futuro ? '' : '–'}</td>
+              <td class="segno {classeSegno(e)}">{simbolo(e, r.futuro)}</td>
             {/each}
             <td class="conto">{conto('acqua')}</td>
           </tr>
@@ -195,7 +204,7 @@
       </tbody>
     </table>
     <p class="piccolo">
-      ✓ obiettivo raggiunto · ✗ mancato o superato · – niente segnato. A destra: in quanti giorni segnati l'hai raggiunto.
+      ✓ obiettivo raggiunto · ✗ mancato o superato · – niente segnato{#if conStime}{' '}· ~ dipende dalla stima del sushi{/if}. A destra: in quanti giorni segnati l'hai raggiunto.
       {#if giorni.includes(oggi)}Oggi conta come gli altri giorni anche se non è ancora finito.{/if}
     </p>
   </section>
@@ -263,6 +272,9 @@
   }
   .no {
     color: #d4547f;
+  }
+  .forse {
+    color: #e8892b;
   }
   .neutro {
     color: var(--muted);

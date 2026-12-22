@@ -5,6 +5,7 @@ import type { Alimento, FonteOff, Nutrienti } from '../foods/types';
 /** Prodotto confezionato salvato dall'utente con il codice a barre ("I miei prodotti"). */
 export type Prodotto = Alimento & { fonte: FonteOff };
 import type { ChiaveHome } from '../nutrients';
+import type { StimaVoce } from '../stime';
 import { convertiVoceVersione1 } from './migrazione';
 
 export type Pasto = 'colazione' | 'pranzo' | 'cena' | 'spuntini';
@@ -39,6 +40,11 @@ export interface Voce {
   /** il testo scritto dall'utente, utile per capire gli errori del parser */
   testoOriginale: string;
   creatoIl: string;
+  /**
+   * Solo per i pasti a stima (sushi): la voce vale il punto di mezzo, qui ci sono minimo e massimo.
+   * Assente nelle voci normali: non serve cambiare la versione dell'archivio.
+   */
+  stima?: StimaVoce | null;
 }
 
 export type TipoObiettivo = 'min' | 'max' | 'nessuno';

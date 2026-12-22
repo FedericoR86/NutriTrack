@@ -7,6 +7,7 @@
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../lib/resoconto';
+  import { esitoConStime } from '../lib/stime';
 
   let { impostazioni }: { impostazioni: Impostazioni } = $props();
 
@@ -33,7 +34,7 @@
   const passato = $derived(giorno !== oggi);
   const totali = $derived(calcolaTotali(voci));
   const conObiettivo = $derived(
-    NUTRIENTI_HOME.map((n) => ({ n, esito: esitoObiettivo(totali[n.key].valore, impostazioni.obiettivi[n.key], n.unita, passato) })).filter(
+    NUTRIENTI_HOME.map((n) => ({ n, esito: esitoConStime(voci, totali[n.key].valore, n.key, impostazioni.obiettivi[n.key], n.unita, passato) })).filter(
       (x) => x.esito !== null,
     ),
   );
@@ -50,6 +51,10 @@
   const litri = (ml: number) => (ml / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 });
   /** nome corto e peso, senza "crudo" ambiguo (vedi nomeEPeso) */
   function testoVoce(v: Voce): string {
+    if (v.stima) {
+      const u = infoColonna.unita;
+      return `${v.nome} · ${v.stima.pezzi[0]}–${v.stima.pezzi[1]} pezzi (${arrotonda(v.stima.min[colonna])}–${arrotonda(v.stima.max[colonna])} ${u})`;
+    }
     const alimenti = tuttiAlimenti();
     const { nome, primaDellaCottura } = nomeEPeso(v.nome, alimenti.find((a) => a.id === v.alimentoId), alimenti);
     const peso = v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g${primaDellaCottura ? ' prima della cottura' : ''}`;
@@ -108,7 +113,7 @@
             {#each p.voci as v (v.id)}
               <li class="riga">
                 <span>{testoVoce(v)}</span>
-                <span class="col" style:color={scelto ? infoColonna.colore : undefined}>{valore(valoreVoce(v, colonna))}</span>
+                <span class="col" style:color={scelto ? infoColonna.colore : undefined}>{v.stima ? '~' : ''}{valore(valoreVoce(v, colonna))}</span>
               </li>
             {/each}
           </ul>
@@ -127,12 +132,13 @@
     <h2>Obiettivi</h2>
     {#each conObiettivo as { n, esito } (n.key)}
       {@const ob = impostazioni.obiettivi[n.key]}
+      {@const classe = esito!.incerto ? 'forse' : esito!.ok ? 'ok' : 'no'}
       <div class="esito">
-        <span class="nome"><span class={esito!.ok ? 'ok' : 'no'}>{esito!.ok ? '✓' : '✗'}</span> {n.label}</span>
-        <span class="num">{arrotonda(totali[n.key].valore)} / {arrotonda(ob.valore ?? 0)} {n.unita}</span>
+        <span class="nome"><span class={classe}>{esito!.incerto ? '~' : esito!.ok ? '✓' : '✗'}</span> {n.label}</span>
+        <span class="num">{esito!.incerto ? '~' : ''}{arrotonda(totali[n.key].valore)} / {arrotonda(ob.valore ?? 0)} {n.unita}</span>
         <small>
           {ob.tipo === 'min' ? 'Almeno' : 'Al massimo'} {arrotonda(ob.valore ?? 0)} {n.unita} ·
-          <span class={esito!.ok ? 'ok' : 'no'}>{esito!.testo}</span>
+          <span class={classe}>{esito!.testo}</span>
           {#if totali[n.key].parziale}· manca il dato per qualche alimento{/if}
         </small>
       </div>
@@ -232,6 +238,9 @@
   }
   .no {
     color: #d4547f;
+  }
+  .forse {
+    color: #e8892b;
   }
   .piccolo {
     margin: 0.6rem 0 0;

@@ -62,6 +62,13 @@ export function validaBackup(dati: unknown): string[] {
     if (typeof v.per100g !== 'object' || v.per100g === null || !NUTRIENTI.every((k) => numOrNull((v.per100g as never)[k]))) {
       errori.push(`${r}: valori nutrizionali non validi`);
     }
+    if (v.stima != null) {
+      const s = v.stima as Partial<NonNullable<Voce['stima']>>;
+      const valori = (o: unknown) => typeof o === 'object' && o !== null && Object.values(o).every((x) => typeof x === 'number' && x >= 0);
+      if (s.tipo !== 'sushi' || !Array.isArray(s.pezzi) || typeof s.soia !== 'boolean' || !valori(s.min) || !valori(s.max)) {
+        errori.push(`${r}: stima non valida`);
+      }
+    }
   });
 
   if (b.prodotti !== undefined) {

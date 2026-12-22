@@ -1,5 +1,6 @@
 import { fonteVoce } from '../foods/fonti';
 import type { Alimento } from '../foods/types';
+import { FONTE_SUSHI, nomeStima, stimaSushi, type LivelloSushi } from '../stime';
 import { IMPOSTAZIONI_INIZIALI, type Impostazioni, type NutriDB, type Pasto, type Voce } from './db';
 
 /** Voci di un giorno, nell'ordine di inserimento. */
@@ -52,6 +53,29 @@ export async function aggiungiVoce(
   });
 }
 
+/** Sushi a stima: la voce vale il punto di mezzo e conserva minimo e massimo. */
+export function aggiungiSushi(
+  db: NutriDB,
+  dati: { giorno: string; pasto: Pasto; livello: LivelloSushi; soia: boolean; testoOriginale: string },
+): Promise<number> {
+  const s = stimaSushi(dati.livello, dati.soia);
+  return db.voci.add({
+    giorno: dati.giorno,
+    pasto: dati.pasto,
+    alimentoId: 'stima-sushi',
+    nome: nomeStima(s.stima),
+    grammi: s.grammi,
+    ml: null,
+    gPerMl: null,
+    stimato: true,
+    per100g: s.per100g,
+    fonte: FONTE_SUSHI,
+    testoOriginale: dati.testoOriginale,
+    creatoIl: new Date().toISOString(),
+    stima: s.stima,
+  });
+}
+
 /**
  * Cambia la quantità nell'unità della voce: millilitri per le voci in ml, altrimenti grammi.
  * Una quantità scritta dall'utente non è più una stima.
@@ -60,6 +84,7 @@ export async function modificaQuantita(db: NutriDB, id: number, valore: number):
   if (!(valore > 0)) throw new Error('La quantità deve essere maggiore di zero');
   const voce = await db.voci.get(id);
   if (!voce) throw new Error(`Voce ${id} non trovata`);
+  if (voce.stima) throw new Error('Questa voce è una stima: per cambiarla eliminala e scegli di nuovo');
   if (voce.ml != null && voce.gPerMl) {
     await db.voci.update(id, { ml: valore, grammi: arrotonda1(valore * voce.gPerMl), stimato: false });
   } else {

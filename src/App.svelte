@@ -9,6 +9,7 @@
   import { creaBackup, ripristinaBackup, validaBackup } from './lib/db/backup';
   import { IMPOSTAZIONI_INIZIALI, db, type Impostazioni, type Pasto, type Voce } from './lib/db/db';
   import {
+    aggiungiSushi,
     aggiungiVoce,
     eliminaVoce,
     leggiImpostazioni,
@@ -228,6 +229,8 @@
         apriCodice = false;
         vai('inserimento');
       }}
+      onSushi={(p, livello, soia, testo) =>
+        azione(() => aggiungiSushi(db, { giorno, pasto: p, livello, soia, testoOriginale: testo }))}
       onCodice={(p) => {
         testoDaAnalizzare = '';
         pastoScelto = p;

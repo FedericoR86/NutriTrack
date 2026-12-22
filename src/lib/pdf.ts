@@ -5,6 +5,7 @@ import type { Impostazioni, Voce } from './db/db';
 import type { Alimento } from './foods/types';
 import { NUTRIENTI_HOME, arrotonda, calcolaTotali, type ChiaveHome } from './nutrients';
 import { esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from './resoconto';
+import { LIVELLI_SUSHI, esitoConStime } from './stime';
 
 export interface GiornoPdf {
   giorno: string;
@@ -25,6 +26,7 @@ const SIGLE = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
 const VERDE: [number, number, number] = [31, 158, 116];
 const ROSSO: [number, number, number] = [212, 84, 127];
 const GRIGIO: [number, number, number] = [120, 120, 120];
+const ARANCIONE: [number, number, number] = [232, 137, 43];
 
 const dataLunga = (k: string) =>
   new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }).format(dayKeyToDate(k));
@@ -93,11 +95,16 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
   const totali = d.giorni.map((g) => calcolaTotali(g.voci));
   const vuoto = d.giorni.map((g) => g.voci.length === 0 && g.acquaMl === 0);
   const conOb = NUTRIENTI_HOME.filter((n) => esitoObiettivo(0, imp.obiettivi[n.key], n.unita, true) !== null);
-  type Segno = 'si' | 'no' | 'vuoto';
+  type Segno = 'si' | 'no' | 'forse' | 'vuoto';
   const segni: Segno[][] = [];
+  const conStime = d.giorni.some((g) => g.voci.some((v) => v.stima));
   const righeOb = conOb.map((n) => {
     const ob = imp.obiettivi[n.key];
-    const s = d.giorni.map((_, i): Segno => (vuoto[i] ? 'vuoto' : esitoObiettivo(totali[i]![n.key].valore, ob, n.unita, true)!.ok ? 'si' : 'no'));
+    const s = d.giorni.map((g, i): Segno => {
+      if (vuoto[i]) return 'vuoto';
+      const e = esitoConStime(g.voci, totali[i]![n.key].valore, n.key, ob, n.unita, true)!;
+      return e.incerto ? 'forse' : e.ok ? 'si' : 'no';
+    });
     segni.push(s);
     const pieni = s.filter((x) => x !== 'vuoto');
     return [`${n.label} (${ob.tipo === 'min' ? 'almeno' : 'max'} ${arrotonda(ob.valore ?? 0)} ${n.unita})`, ...s.map(() => ''), `${pieni.filter((x) => x === 'si').length}/${pieni.length}`];
@@ -129,6 +136,9 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
           doc.setDrawColor(...VERDE).line(cx - 1.6, cy, cx - 0.4, cy + 1.3).line(cx - 0.4, cy + 1.3, cx + 1.8, cy - 1.4);
         } else if (s === 'no') {
           doc.setDrawColor(...ROSSO).line(cx - 1.3, cy - 1.3, cx + 1.3, cy + 1.3).line(cx - 1.3, cy + 1.3, cx + 1.3, cy - 1.3);
+        } else if (s === 'forse') {
+          doc.setTextColor(...ARANCIONE).setFontSize(11).text('~', cx, cy + 1.3, { align: 'center' });
+          doc.setTextColor(0);
         } else {
           doc.setDrawColor(...GRIGIO).line(cx - 1, cy, cx + 1, cy);
         }
@@ -137,7 +147,11 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
     });
     dopo();
     doc.setFontSize(7.5).setTextColor(...GRIGIO);
-    doc.text('Segno verde: obiettivo raggiunto. Croce rossa: mancato o superato. Trattino: niente segnato quel giorno.', margine, y - 4);
+    doc.text(
+      'Segno verde: obiettivo raggiunto. Croce rossa: mancato o superato. Trattino: niente segnato quel giorno.' +
+        (conStime ? ' ~ arancione: dipende dalla stima del sushi.' : ''),
+      margine, y - 4,
+    );
     doc.setTextColor(0);
     y += 2;
   }
@@ -156,7 +170,11 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
     body: d.giorni.map((g, i) =>
       vuoto[i]
         ? [pulisci(giornoEData(g.giorno)), { content: 'niente segnato', colSpan: colonne.length + 1, styles: { halign: 'center', textColor: GRIGIO } }]
-        : [pulisci(giornoEData(g.giorno)), ...colonne.map((k) => (totali[i]![k].parziale ? '>= ' : '') + num(totali[i]![k].valore)), litri(g.acquaMl)],
+        : [
+            pulisci(giornoEData(g.giorno)),
+            ...colonne.map((k) => (g.voci.some((v) => v.stima) ? '~' : '') + (totali[i]![k].parziale ? '>= ' : '') + num(totali[i]![k].valore)),
+            litri(g.acquaMl),
+          ],
     ),
     theme: 'grid',
     styles: { fontSize: 8.5, cellPadding: 1.6, halign: 'right' },
@@ -180,6 +198,16 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
         ...dettaglio.map((k) => ({ content: num(tp[k].valore), styles: { fontStyle: 'bold' } })),
       ]);
       for (const v of p.voci) {
+        if (v.stima) {
+          const l = LIVELLI_SUSHI.find((x) => x.key === v.stima!.livello)!;
+          const r = (k: ChiaveHome) => `~${num(valoreVoce(v, k))}\n(${arrotonda(v.stima!.min[k])}-${arrotonda(v.stima!.max[k])})`;
+          corpo.push([
+            `   Sushi (${l.nome}), stima\n   ${v.stima.soia ? 'con' : 'senza'} salsa di soia`,
+            `${v.stima.pezzi[0]}-${v.stima.pezzi[1]} pezzi`,
+            ...dettaglio.map(r),
+          ]);
+          continue;
+        }
         const a = d.alimenti.find((x) => x.id === v.alimentoId);
         const { nome, primaDellaCottura } = nomeEPeso(v.nome, a, d.alimenti);
         const peso = v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g${primaDellaCottura ? '\nprima della cottura' : ''}`;
@@ -207,6 +235,14 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
     "Valori calcolati dall'app NutriTrack sulle quantità scritte dall'utente; non sostituiscono la valutazione di un professionista.",
     '"prima della cottura": il peso e i valori sono quelli dell\'alimento crudo, come nelle tabelle di composizione. "n.d.": dato non disponibile nella fonte. ">=": almeno, perché per qualche alimento manca il dato.',
     'Fonti: CREA - Centro di ricerca Alimenti e Nutrizione, Tabelle di composizione degli alimenti (CC-BY 3.0); USDA FoodData Central; Open Food Facts (ODbL) per i prodotti con codice a barre.',
+    ...(conStime
+      ? [
+          `Sushi a stima: chi scrive sceglie "${LIVELLI_SUSHI.map((l) => `${l.nome}" (${l.pezzi[0]}-${l.pezzi[1]} pezzi)`).join(', "')}; il numero di pezzi è una regola dell'app, non una misura. ` +
+            'Minimo = pochi pezzi del tipo più leggero (hosomaki di verdure, 22 g); massimo = tanti pezzi del tipo più pesante (nigiri di anguilla, 35 g); ' +
+            'salsa di soia 2 g a pezzo se indicata. Nei totali conta il valore di mezzo (~); tra parentesi minimo e massimo. ' +
+            'USDA non ha uramaki con formaggio o fritti: con quelli il massimo reale può essere più alto.',
+        ]
+      : []),
     `Alimenti di questo periodo: ${fonti.join('; ')}.`,
   ].map(pulisci);
   for (const r of note) {
