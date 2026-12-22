@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MieiProdotti from './MieiProdotti.svelte';
   import { relativeDayLabel } from '../lib/date';
   import type { Impostazioni, Voce } from '../lib/db/db';
   import { fonteBreve, searchFoods, type Alimento } from '../lib/foods';
@@ -131,6 +132,8 @@
 {:else if alimento}
   <p class="muted">Scrivi la quantità per vedere i grammi.</p>
 {/if}
+
+<MieiProdotti />
 
 <style>
   h1 {

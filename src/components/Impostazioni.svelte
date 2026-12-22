@@ -1,0 +1,148 @@
+<script lang="ts">
+  import { ALIMENTI, CITAZIONE_CREA, CITAZIONE_USDA, URL_CREA, URL_USDA } from '../lib/foods';
+  import { mieiProdotti } from '../lib/foods/catalogo.svelte';
+  import { CITAZIONE_OFF, URL_OFF } from '../lib/foods/fonti';
+
+  let {
+    persistente,
+    onEsporta,
+    onImporta,
+    messaggioDati,
+  }: {
+    persistente: boolean | null;
+    onEsporta: () => void;
+    onImporta: (file: File) => void;
+    messaggioDati: string;
+  } = $props();
+
+  const quanti = (nome: string) => ALIMENTI.filter((a) => a.fonte.nome === nome).length;
+
+  function scegliFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) onImporta(file);
+    input.value = '';
+  }
+</script>
+
+<h1>Altro</h1>
+
+<h2>I tuoi dati</h2>
+<p class="muted">
+  Il diario resta solo su questo telefono. Esporta un file per non perderlo, per passarlo su un altro telefono o per
+  mandarlo a chi ti aiuta a provare l'app. Importare un file <strong>sostituisce</strong> tutto il diario attuale.
+</p>
+<div class="dati">
+  <button type="button" class="azione" onclick={onEsporta}>Esporta diario (.json)</button>
+  <label class="azione">
+    Importa da file
+    <input type="file" accept="application/json,.json" onchange={scegliFile} />
+  </label>
+</div>
+{#if messaggioDati}<p class="messaggio" role="status">{messaggioDati}</p>{/if}
+{#if persistente !== null}
+  <p class="muted piccolo">
+    {persistente
+      ? 'Archiviazione protetta: il browser non cancellerà il diario da solo.'
+      : 'Il browser potrebbe cancellare i dati se lo spazio scarseggia: esporta ogni tanto.'}
+  </p>
+{/if}
+
+<h2>Fonti dei dati</h2>
+<p class="muted">
+  Ogni alimento indica da dove vengono i suoi valori. In ordine di precedenza:
+</p>
+<ol class="fonti">
+  <li>
+    <strong>CREA</strong> ({quanti('CREA')} alimenti). Fonte: {CITAZIONE_CREA}
+    <a href={URL_CREA} target="_blank" rel="noopener">{URL_CREA}</a>.
+    <small>Dati riutilizzabili citando la fonte (licenza CC-BY 3.0, note legali CREA).</small>
+  </li>
+  <li>
+    <strong>USDA FoodData Central</strong> ({quanti('USDA FoodData Central')} alimenti non presenti nel CREA, più i pesi
+    a pezzo e i grammi per millilitro). Fonte: {CITAZIONE_USDA}
+    <a href={URL_USDA} target="_blank" rel="noopener">{URL_USDA}</a>.
+  </li>
+  <li>
+    <strong>Open Food Facts</strong> ({mieiProdotti().length} prodotti salvati da te con il codice a barre): valori
+    dell'etichetta inseriti dagli utenti di Open Food Facts e controllati da te prima del salvataggio. Fonte: {CITAZIONE_OFF}
+    <a href={URL_OFF} target="_blank" rel="noopener">{URL_OFF}</a>.
+  </li>
+  <li>
+    <strong>Stime da ricetta</strong> ({quanti('Stima da ricetta')} pizze): somma degli ingredienti con i valori qui
+    sopra. Ricette dal disciplinare Pizza Napoletana STG (Reg. UE 97/2010) e dalle grammature delle mense della
+    Regione Friuli Venezia Giulia (2016); le pizze "adattate" sono stimate da noi.
+  </li>
+</ol>
+<p class="muted piccolo">
+  Carboidrati senza fibra, come sulle etichette italiane. Un valore che la fonte non riporta resta "sconosciuto", mai zero.
+  Lettura dei codici a barre con la fotocamera: barcode-detector e zxing-wasm (licenza MIT, © Ze-Zheng Wu),
+  basati su ZXing-C++ (licenza Apache 2.0).
+  Le “idee per arrivarci” in home sono cibi comuni ricchi di quel nutriente, con la porzione standard CREA: non sono
+  consigli di dieta.
+  Valori consigliati negli obiettivi: Organizzazione Mondiale della Sanità (OMS), scheda "Healthy diet" (sale meno di
+  5 g, zuccheri liberi sotto il 10% delle calorie) e linee guida 2023 su grassi (al massimo 30% delle calorie) e
+  carboidrati (almeno 25 g di fibra), per adulti sani.
+  NutriTrack non è uno strumento medico: per una dieta rivolgiti a un professionista.
+</p>
+
+<style>
+  h1 {
+    margin: 0 0 1rem;
+    font-size: 1.4rem;
+    text-align: center;
+  }
+  h2 {
+    margin: 1.5rem 0 0.3rem;
+    font-size: 1.1rem;
+  }
+  .muted {
+    color: var(--muted);
+    margin: 0.2rem 0;
+  }
+  .piccolo {
+    font-size: 0.85rem;
+  }
+  .dati {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .azione {
+    position: relative;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .azione input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .messaggio {
+    margin-top: 0.6rem;
+    white-space: pre-line;
+  }
+  .fonti {
+    margin: 0.4rem 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+  }
+  .fonti li {
+    margin-bottom: 0.6rem;
+  }
+  .fonti small {
+    display: block;
+    color: var(--muted);
+  }
+  .fonti a {
+    color: var(--accent);
+    word-break: break-all;
+  }
+</style>

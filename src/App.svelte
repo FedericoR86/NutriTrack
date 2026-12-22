@@ -2,13 +2,14 @@
   import Aggiornamento from './components/Aggiornamento.svelte';
   import Calcolo from './components/Calcolo.svelte';
   import Home from './components/Home.svelte';
+  import Impostazioni from './components/Impostazioni.svelte';
   import Inserimento from './components/Inserimento.svelte';
   import Nutrienti from './components/Nutrienti.svelte';
   import Obiettivi from './components/Obiettivi.svelte';
   import Statistiche from './components/Statistiche.svelte';
   import { addDays, localDayKey } from './lib/date';
   import { creaBackup, ripristinaBackup, validaBackup } from './lib/db/backup';
-  import { IMPOSTAZIONI_INIZIALI, db, type Impostazioni, type Pasto, type Voce } from './lib/db/db';
+  import { IMPOSTAZIONI_INIZIALI, db, type Impostazioni as DatiImpostazioni, type Pasto, type Voce } from './lib/db/db';
   import {
     aggiungiSushi,
     aggiungiVoce,
@@ -22,12 +23,12 @@
   import type { Alimento } from './lib/foods';
   import { caricaProdotti } from './lib/foods/catalogo.svelte';
 
-  type Vista = 'diario' | 'inserimento' | 'nutrienti' | 'statistiche' | 'obiettivi' | 'calcolo';
+  type Vista = 'diario' | 'inserimento' | 'nutrienti' | 'statistiche' | 'obiettivi' | 'calcolo' | 'impostazioni';
 
   let vista = $state<Vista>('diario');
   let giorno = $state(localDayKey());
   let voci = $state<Voce[]>([]);
-  let impostazioni = $state<Impostazioni>(structuredClone(IMPOSTAZIONI_INIZIALI));
+  let impostazioni = $state<DatiImpostazioni>(structuredClone(IMPOSTAZIONI_INIZIALI));
   let testoDaAnalizzare = $state('');
   let pastoScelto = $state<Pasto | null>(null);
   let apriCodice = $state(false);
@@ -111,7 +112,8 @@
       stato === 'nutrienti' ||
       stato === 'statistiche' ||
       stato === 'obiettivi' ||
-      stato === 'calcolo'
+      stato === 'calcolo' ||
+      stato === 'impostazioni'
     ) {
       vista = stato;
       livello = 1;
@@ -154,7 +156,7 @@
     }
   }
 
-  async function cambiaImpostazioni(nuove: Impostazioni) {
+  async function cambiaImpostazioni(nuove: DatiImpostazioni) {
     impostazioni = nuove;
     try {
       await salvaImpostazioni(db, nuove);
@@ -256,17 +258,11 @@
   {:else if vista === 'statistiche'}
     <Statistiche {impostazioni} />
   {:else if vista === 'obiettivi'}
-    <Obiettivi
-      {impostazioni}
-      {persistente}
-      {messaggioDati}
-      onCambia={cambiaImpostazioni}
-      onTuttiNutrienti={() => vai('nutrienti')}
-      onEsporta={esporta}
-      onImporta={importa}
-    />
+    <Obiettivi {impostazioni} onCambia={cambiaImpostazioni} onTuttiNutrienti={() => vai('nutrienti')} />
   {:else if vista === 'calcolo'}
     <Calcolo {giorno} {voci} {impostazioni} />
+  {:else if vista === 'impostazioni'}
+    <Impostazioni {persistente} {messaggioDati} onEsporta={esporta} onImporta={importa} />
   {/if}
 </main>
 
@@ -285,6 +281,12 @@
     </button>
     <button type="button" class:attiva={vista === 'calcolo'} onclick={() => vai('calcolo')}>
       <span aria-hidden="true">🧮</span>Calcola
+    </button>
+    <button type="button" class:attiva={vista === 'impostazioni'} onclick={() => vai('impostazioni')}>
+      <!-- icona "circle-ellipsis" di Lucide (lucide.dev, licenza ISC) -->
+      <span aria-hidden="true" class="icona-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M17 12h.01" /><path
+            d="M12 12h.01" /><path d="M7 12h.01" /></svg></span>Altro
     </button>
   </nav>
 {/if}
@@ -343,10 +345,28 @@
     border: none;
     color: var(--muted);
     font: inherit;
-    font-size: 0.8rem;
+    /* 5 pulsanti: scritta più piccola, così "Impostazioni" entra anche nei telefoni stretti */
+    font-size: 0.72rem;
+    min-width: 0;
+    white-space: nowrap;
     cursor: pointer;
   }
+  @media (max-width: 340px) {
+    .schede button {
+      font-size: 0.66rem;
+    }
+  }
+  /* icona disegnata (SVG): stesso spazio delle emoji, così la scritta sotto resta alla stessa altezza */
+  .schede button .icona-svg svg {
+    width: 1.05em;
+    height: 1.05em;
+  }
   .schede button span {
+    /* tutte le icone (emoji o disegnate) nello stesso spazio: le scritte restano allineate */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.75rem;
     font-size: 1.2rem;
     filter: grayscale(1);
   }
