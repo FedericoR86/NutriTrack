@@ -74,24 +74,17 @@
     }
   });
 
-  let timer: ReturnType<typeof setInterval> | undefined;
-  function avviaGiro() {
-    clearInterval(timer);
-    timer = setInterval(() => {
+  /** in pausa l'idea resta ferma finché non si tocca di nuovo play */
+  let inPausa = $state(false);
+  $effect(() => {
+    if (idee.length < 2 || inPausa) return;
+    const timer = setInterval(() => {
       // a pagina nascosta non gira: si riprende da dove era
       if (document.visibilityState === 'visible') indice++;
     }, OGNI_MS);
-  }
-  $effect(() => {
-    if (idee.length < 2) return;
-    avviaGiro();
     return () => clearInterval(timer);
   });
-  /** tocco su "›": idea successiva e il conto dei 7 secondi riparte */
-  function prossimaIdea() {
-    indice++;
-    avviaGiro();
-  }
+  const nomeNutriente = $derived(principale.key === 'kcal' ? 'kcal' : `g di ${principale.label.toLowerCase()}`);
   const barre = $derived(NUTRIENTI_HOME.filter((n) => n.key !== impostazioni.principale && impostazioni.obiettivi[n.key].inHome));
   const sigla = $derived(principale.key === 'kcal' ? 'kcal' : `${principale.unita} ${principale.label.charAt(0)}`);
 
@@ -156,12 +149,21 @@
         <span class="etichetta-idea">Idea:</span>
         {#key idea.alimento.id}
           <span class="contenuto" in:fade={{ duration: 400 }}>
-            {testoIdea(idea)} <span class="apporto">+{arrotonda(idea.apporto)} {principale.unita}</span>
+            {testoIdea(idea)}
+            <span class="apporto">→ dà {arrotonda(idea.apporto)} {nomeNutriente}</span>
           </span>
         {/key}
       </p>
       {#if idee.length > 1}
-        <button type="button" class="prossima" aria-label="Idea successiva" onclick={prossimaIdea}>›</button>
+        <button type="button" class="pausa" aria-pressed={inPausa}
+          aria-label={inPausa ? 'Riprendi a scorrere le idee' : 'Ferma su questa idea'}
+          title={inPausa ? 'Riprendi' : 'Pausa'} onclick={() => (inPausa = !inPausa)}>
+          {#if inPausa}
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          {:else}
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+          {/if}
+        </button>
       {/if}
     </div>
   {/if}
@@ -314,8 +316,8 @@
   .testo-idea {
     flex: 1;
     margin: 0;
-    /* altezza fissa di due righe: la pagina non salta quando cambia l'idea */
-    min-height: 2.6em;
+    /* altezza fissa di tre righe: la pagina non salta quando cambia l'idea */
+    min-height: 3.9em;
     font-size: 0.92rem;
     line-height: 1.3;
   }
@@ -326,17 +328,22 @@
     color: var(--muted);
     white-space: nowrap;
   }
-  .prossima {
+  .pausa {
     flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 36px;
     height: 36px;
     background: none;
     border: 1px solid var(--border);
     border-radius: 999px;
     color: var(--text);
-    font-size: 1.2rem;
-    line-height: 1;
     cursor: pointer;
+  }
+  .pausa[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .rosso {
     color: var(--rosso);
