@@ -37,6 +37,33 @@ export interface Idea {
   porzioneIntera: boolean;
 }
 
+/**
+ * Testo dell'idea senza ambiguità tra crudo e cotto:
+ *  - "Petto di pollo, crudo" → "100 g di petto di pollo (peso prima della cottura)": i valori sono del crudo,
+ *    ma nessuno deve leggerlo come "mangialo crudo";
+ *  - "Lenticchie, lessate" → "150 g di lenticchie lessate";
+ *  - porzione uguale a un pezzo → "1 uovo intero (50 g)".
+ */
+export function testoIdea(i: Idea): string {
+  const a = i.alimento;
+  let nome = a.nome.charAt(0).toLowerCase() + a.nome.slice(1);
+  let peso = '';
+  if (/, crud[oaie]\b/.test(nome)) {
+    nome = nome.replace(/, crud[oaie]\b/, '');
+    peso = 'peso prima della cottura';
+  } else if (/ crud[oaie]\b/.test(nome)) {
+    nome = nome.replace(/ crud[oaie]\b/, '');
+    peso = 'peso prima della cottura';
+  }
+  nome = nome.replace(/, (lessat|cott)/, ' $1');
+  const pezzo = a.porzioni.find((p) => p.unita === 'pezzo' && p.grammi === i.grammi);
+  if (pezzo && i.porzioneIntera) return `1 ${nome} (${i.grammi} g${peso ? `, ${peso}` : ''})`;
+  const note = [peso, i.porzioneIntera ? '1 porzione' : ''].filter(Boolean).join(', ');
+  if (!note) return `${i.grammi} g di ${nome}`;
+  // "pane bianco (tipo italiano)" → "pane bianco (tipo italiano), 1 porzione": niente doppie parentesi
+  return nome.endsWith(')') ? `${i.grammi} g di ${nome}, ${note}` : `${i.grammi} g di ${nome} (${note})`;
+}
+
 /** Porzione di riferimento: porzione standard CREA, altrimenti il peso di un pezzo. */
 export function porzione(a: Alimento): number | null {
   if (a.fonte.nome === 'CREA' && a.fonte.porzioneCrea) return a.fonte.porzioneCrea;

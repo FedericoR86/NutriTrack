@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALIMENTI } from '../src/lib/foods';
 import type { Nutrienti } from '../src/lib/foods/types';
 import { calcolaTotali, descriviObiettivo, statoObiettivo, valore100g } from '../src/lib/nutrients';
-import { LISTE_IDEE, ideePossibili, scegliIdee } from '../src/lib/suggerimenti';
+import { LISTE_IDEE, ideePossibili, scegliIdee, testoIdea } from '../src/lib/suggerimenti';
 
 const n = (p: Partial<Nutrienti>): Nutrienti => ({
   kcal: 100,
@@ -92,6 +92,22 @@ describe('idee per arrivare all\'obiettivo', () => {
     const [p] = ideePossibili('proteine', 8, ALIMENTI).filter((i) => i.alimento.id === 'petto-pollo-crudo');
     // 8 / 23,3 × 100 = 34,3 g → 35 g
     expect(p).toMatchObject({ grammi: 35, porzioneIntera: false });
+  });
+
+  it('testo chiaro: "peso prima della cottura", mai "pollo, crudo"', () => {
+    const testo = (key: 'proteine' | 'fibra' | 'carboidrati' | 'kcal', id: string, mancante = 1000) =>
+      testoIdea(ideePossibili(key, mancante, ALIMENTI).find((i) => i.alimento.id === id)!);
+    expect(testo('proteine', 'petto-pollo-crudo')).toBe('100 g di petto di pollo (peso prima della cottura, 1 porzione)');
+    expect(testo('proteine', 'petto-pollo-crudo', 8)).toBe('35 g di petto di pollo (peso prima della cottura)');
+    expect(testo('carboidrati', 'pasta-cruda')).toBe('80 g di pasta di semola (peso prima della cottura, 1 porzione)');
+    expect(testo('fibra', 'piselli')).toBe('150 g di piselli surgelati (peso prima della cottura, 1 porzione)');
+    expect(testo('proteine', 'lenticchie-cotte')).toBe('150 g di lenticchie lessate (1 porzione)');
+    expect(testo('proteine', 'uovo')).toBe('1 uovo intero (50 g)');
+    expect(testo('proteine', 'bresaola')).toBe('50 g di bresaola (1 porzione)');
+    expect(testo('proteine', 'mozzarella')).toBe('100 g di mozzarella vaccina (fior di latte), 1 porzione');
+    for (const key of ['proteine', 'fibra', 'carboidrati', 'kcal'] as const) {
+      for (const i of ideePossibili(key, 1000, ALIMENTI)) expect(testoIdea(i)).not.toMatch(/crud/);
+    }
   });
 
   it('niente idee se non manca niente, né per sale, grassi e zuccheri', () => {

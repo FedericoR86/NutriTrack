@@ -10,7 +10,7 @@
     statoObiettivo,
     valore100g,
   } from '../lib/nutrients';
-  import { ideePossibili, scegliIdee } from '../lib/suggerimenti';
+  import { ideePossibili, scegliIdee, testoIdea } from '../lib/suggerimenti';
   import Barra from './Barra.svelte';
 
   let {
@@ -68,7 +68,6 @@
       altreIdee();
     }
   });
-  const nomeIdea = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
   const barre = $derived(NUTRIENTI_HOME.filter((n) => n.key !== impostazioni.principale && impostazioni.obiettivi[n.key].inHome));
   const sigla = $derived(principale.key === 'kcal' ? 'kcal' : `${principale.unita} ${principale.label.charAt(0)}`);
 
@@ -133,7 +132,7 @@
       <ul>
         {#each idee as i (i.alimento.id)}
           <li>
-            <span>{arrotonda(i.grammi)} g di {nomeIdea(i.alimento.nome)}{i.porzioneIntera ? ' (1 porzione)' : ''}</span>
+            <span>{testoIdea(i)}</span>
             <span class="apporto">+{arrotonda(i.apporto)} {principale.unita}</span>
           </li>
         {/each}
