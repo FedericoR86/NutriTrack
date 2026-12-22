@@ -22,6 +22,27 @@ export function addDays(key: string, n: number): string {
   return localDayKey(d);
 }
 
+/** I 7 giorni della settimana (da lunedì a domenica) che contiene `key`. */
+export function giorniDellaSettimana(key: string): string[] {
+  const lunedi = addDays(key, -((dayKeyToDate(key).getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => addDays(lunedi, i));
+}
+
+/** "14 – 20 dicembre", "29 dicembre – 4 gennaio" */
+export function intervalloSettimana(giorni: string[]): string {
+  const primo = dayKeyToDate(giorni[0]!), ultimo = dayKeyToDate(giorni[giorni.length - 1]!);
+  const mese = (d: Date) => new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(d);
+  return mese(primo) === mese(ultimo)
+    ? `${primo.getDate()} – ${ultimo.getDate()} ${mese(ultimo)}`
+    : `${primo.getDate()} ${mese(primo)} – ${ultimo.getDate()} ${mese(ultimo)}`;
+}
+
+/** "Lunedì 14" */
+export function giornoEData(key: string): string {
+  const s = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric' }).format(dayKeyToDate(key));
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 /** "Oggi", "Ieri", "Domani" oppure il giorno della settimana. */
 export function relativeDayLabel(key: string, today: string = localDayKey()): string {
   if (key === today) return 'Oggi';

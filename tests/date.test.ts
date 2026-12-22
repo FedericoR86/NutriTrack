@@ -1,5 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, formatItalianDate, localDayKey, relativeDayLabel, shortItalianDate } from '../src/lib/date';
+import {
+  addDays,
+  formatItalianDate,
+  giornoEData,
+  giorniDellaSettimana,
+  intervalloSettimana,
+  localDayKey,
+  relativeDayLabel,
+  shortItalianDate,
+} from '../src/lib/date';
+
+describe('settimana', () => {
+  it('da lunedì a domenica, qualunque sia il giorno di partenza', () => {
+    const attesa = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
+    expect(giorniDellaSettimana('2026-12-21')).toEqual(attesa); // lunedì
+    expect(giorniDellaSettimana('2026-12-23')).toEqual(attesa);
+    expect(giorniDellaSettimana('2026-12-27')).toEqual(attesa); // domenica
+  });
+
+  it('settimana a cavallo di mese e anno', () => {
+    const g = giorniDellaSettimana('2027-01-01');
+    expect(g[0]).toBe('2026-12-28');
+    expect(g[6]).toBe('2027-01-03');
+    expect(intervalloSettimana(g)).toBe('28 dicembre – 3 gennaio');
+    expect(intervalloSettimana(giorniDellaSettimana('2026-12-15'))).toBe('14 – 20 dicembre');
+    expect(giornoEData('2026-12-14')).toBe('Lunedì 14');
+  });
+});
 
 describe('navigazione tra i giorni', () => {
   it('addDays attraversa mesi e anni', () => {

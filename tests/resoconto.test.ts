@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Voce } from '../src/lib/db/db';
 import type { Nutrienti } from '../src/lib/foods/types';
-import { DEL_NUTRIENTE, esitoObiettivo, riepilogoPasti, valoreVoce } from '../src/lib/resoconto';
+import { ALIMENTI } from '../src/lib/foods';
+import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../src/lib/resoconto';
 
 const n = (p: Partial<Nutrienti>): Nutrienti => ({
   kcal: 100, proteine: 10, carboidrati: 10, zuccheri: 5, grassi: 5, fibra: 2, sodio: 100, ...p,
@@ -38,6 +39,20 @@ describe('resoconto del giorno', () => {
 
   it('giorno vuoto: quote a zero, niente divisioni per zero', () => {
     expect(riepilogoPasti([], 'kcal').every((p) => p.quota === 0 && p.voci.length === 0)).toBe(true);
+  });
+
+  it('crudo: "prima della cottura" solo per i cibi che si cuociono', () => {
+    const cerca = (id: string) => ALIMENTI.find((a) => a.id === id)!;
+    const prova = (id: string) => nomeEPeso(cerca(id).nome, cerca(id), ALIMENTI);
+    expect(prova('petto-pollo-crudo')).toEqual({ nome: 'Petto di pollo', primaDellaCottura: true });
+    expect(prova('pasta-cruda').primaDellaCottura).toBe(true);
+    expect(prova('manzo-magro-crudo').primaDellaCottura).toBe(true);
+    expect(prova('patate-crude').primaDellaCottura).toBe(true); // c'è anche la versione lessata
+    expect(prova('pomodori')).toEqual({ nome: 'Pomodori', primaDellaCottura: false });
+    expect(prova('carote').primaDellaCottura).toBe(false);
+    expect(prova('pane')).toEqual({ nome: cerca('pane').nome, primaDellaCottura: false });
+    // prodotto non più in archivio: si toglie la parola e si resta prudenti
+    expect(nomeEPeso('Salmone, crudo', undefined, ALIMENTI)).toEqual({ nome: 'Salmone', primaDellaCottura: true });
   });
 
   it('frasi grammaticalmente giuste per ogni nutriente', () => {

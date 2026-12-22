@@ -4,7 +4,8 @@
   import { db, type Impostazioni, type Voce } from '../lib/db/db';
   import { vociDelGiorno } from '../lib/db/diario';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
-  import { DEL_NUTRIENTE, esitoObiettivo, riepilogoPasti, valoreVoce } from '../lib/resoconto';
+  import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
+  import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../lib/resoconto';
 
   let { impostazioni }: { impostazioni: Impostazioni } = $props();
 
@@ -46,11 +47,13 @@
   const fonti = $derived([...new Set(voci.map((v) => v.fonte))]);
 
   const litri = (ml: number) => (ml / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 });
-  /** "crudo" nel nome sembra "da mangiare crudo": si dice invece che il peso è prima della cottura */
-  const crudo = (n: string) => /, crud[oaie]\b/.test(n);
-  const peso = (v: Voce) =>
-    v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g${crudo(v.nome) ? ' prima della cottura' : ''}`;
-  const nomeCorto = (n: string) => n.replace(/, crud[oaie]\b/, '').split(' (')[0];
+  /** nome corto e peso, senza "crudo" ambiguo (vedi nomeEPeso) */
+  function testoVoce(v: Voce): string {
+    const alimenti = tuttiAlimenti();
+    const { nome, primaDellaCottura } = nomeEPeso(v.nome, alimenti.find((a) => a.id === v.alimentoId), alimenti);
+    const peso = v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g${primaDellaCottura ? ' prima della cottura' : ''}`;
+    return `${nome.split(' (')[0]} · ${peso}`;
+  }
   const valore = (x: number | null) => (x === null ? '—' : `${arrotonda(x)} ${infoColonna.unita}`);
   const titoloGiorno = $derived(
     ['Oggi', 'Ieri'].includes(relativeDayLabel(giorno)) ? relativeDayLabel(giorno) : shortItalianDate(giorno),
@@ -131,7 +134,7 @@
           <ul>
             {#each p.voci as v (v.id)}
               <li class="riga">
-                <span>{nomeCorto(v.nome)} · {peso(v)}</span>
+                <span>{testoVoce(v)}</span>
                 <span class="col" style:color={scelto ? infoColonna.colore : undefined}>{valore(valoreVoce(v, colonna))}</span>
               </li>
             {/each}

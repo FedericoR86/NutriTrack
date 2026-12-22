@@ -1,4 +1,5 @@
 import { PASTI, type Pasto, type Voce } from './db/db';
+import type { Alimento } from './foods/types';
 import { arrotonda, calcolaTotali, valore100g, type ChiaveHome, type ObiettivoNutriente } from './nutrients';
 
 /** Esito di un obiettivo a fine giornata: ✓ / ✗ e una frase chiara. */
@@ -54,6 +55,26 @@ export function riepilogoPasti(voci: Voce[], k: ChiaveHome): RiepilogoPasto[] {
       quota: giorno > 0 ? Math.round((t.valore / giorno) * 100) : 0,
     };
   });
+}
+
+const CRUDO = /, crud[oaie]\b/;
+
+/**
+ * Nome e peso senza ambiguità tra crudo e cotto.
+ * "Petto di pollo, crudo" → "Petto di pollo" + "prima della cottura": i valori sono del crudo, ma nessuno
+ * deve leggerlo come "mangialo crudo". Le verdure invece spesso si mangiano crude: per loro si toglie solo
+ * la parola, a meno che l'archivio abbia anche la versione cotta (patate, broccoli, spinaci…).
+ */
+export function nomeEPeso(
+  nome: string,
+  alimento: Pick<Alimento, 'base' | 'fonte'> | undefined,
+  alimenti: Pick<Alimento, 'base' | 'stato'>[],
+): { nome: string; primaDellaCottura: boolean } {
+  if (!CRUDO.test(nome)) return { nome, primaDellaCottura: false };
+  const pulito = nome.replace(CRUDO, '');
+  const verdura = alimento?.fonte.nome === 'CREA' && alimento.fonte.categoria === 'Verdure e ortaggi';
+  const haCotto = !!alimento?.base && alimenti.some((a) => a.base === alimento.base && a.stato === 'cotto');
+  return { nome: pulito, primaDellaCottura: !verdura || haCotto };
 }
 
 /** "delle kcal", "delle proteine", "dei carboidrati"… per la frase sotto la barra. */
