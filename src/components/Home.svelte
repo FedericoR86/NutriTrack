@@ -27,15 +27,14 @@
     voci: Voce[];
     impostazioni: Impostazioni;
     onGiorno: (delta: number) => void;
-    /** pasto indicato solo quando si aggiunge dall'interno di un pasto */
-    onScrivi: (testo: string, pasto?: Pasto) => void;
+    /** testo scritto dentro un pasto aperto, con il pasto a cui aggiungerlo */
+    onScrivi: (testo: string, pasto: Pasto) => void;
     /** valore nell'unità della voce: ml per le voci in millilitri, altrimenti grammi */
     onModificaQuantita: (id: number, valore: number) => void;
     onElimina: (id: number) => void;
     onTuttiNutrienti: () => void;
   } = $props();
 
-  let testo = $state('');
   let testoPasto = $state('');
   let aperto = $state<Pasto | null>(null);
 
@@ -58,14 +57,13 @@
     return x === null ? null : (x * v.grammi) / 100;
   };
 
-  /** Senza pasto: campo in basso (pasto proposto dall'ora). Con pasto: campo dentro il pasto aperto. */
-  function invia(e: SubmitEvent, pasto?: Pasto) {
+  /** Si aggiunge solo dall'interno di un pasto aperto: il pasto è già scelto. */
+  function invia(e: SubmitEvent, pasto: Pasto) {
     e.preventDefault();
-    const t = (pasto ? testoPasto : testo).trim();
+    const t = testoPasto.trim();
     if (!t) return;
     onScrivi(t, pasto);
-    if (pasto) testoPasto = '';
-    else testo = '';
+    testoPasto = '';
   }
 
   /** Le voci in millilitri si leggono e si modificano in ml; le altre in grammi. */
@@ -166,7 +164,7 @@
           {/each}
         </ul>
         <form class="aggiungi-pasto" onsubmit={(e) => invia(e, p.key)}>
-          <input type="text" bind:value={testoPasto} enterkeyhint="send" placeholder="es. 10 ml olio"
+          <input type="text" bind:value={testoPasto} enterkeyhint="send"
             aria-label="Aggiungi alimenti a {p.label}" />
           <button type="submit" disabled={!testoPasto.trim()}>+ Aggiungi</button>
         </form>
@@ -174,13 +172,6 @@
     </div>
   {/each}
 </section>
-
-<form class="scrivi" onsubmit={invia}>
-  <textarea bind:value={testo} rows="2" placeholder="✎ Scrivi cosa hai mangiato… es. 100g pollo, 1 banana" aria-label="Scrivi cosa hai mangiato"
-    onkeydown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); (e.currentTarget as HTMLTextAreaElement).form?.requestSubmit(); } }}
-  ></textarea>
-  <button type="submit" disabled={!testo.trim()}>Aggiungi</button>
-</form>
 
 <style>
   .giorno {
@@ -382,41 +373,6 @@
     cursor: pointer;
   }
   .aggiungi-pasto button:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  /* Il campo resta sempre visibile sopra la barra in basso, anche con la pagina lunga. */
-  .scrivi {
-    position: sticky;
-    bottom: calc(4.2rem + env(safe-area-inset-bottom));
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    padding: 0.5rem 0;
-    align-items: stretch;
-    background: var(--bg);
-  }
-  .scrivi textarea {
-    flex: 1;
-    padding: 0.75rem;
-    font: inherit;
-    font-size: 16px;
-    color: var(--text);
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    resize: none;
-  }
-  .scrivi button {
-    padding: 0 1rem;
-    border: none;
-    border-radius: 12px;
-    background: var(--accent);
-    color: #fff;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .scrivi button:disabled {
     opacity: 0.4;
     cursor: default;
   }
