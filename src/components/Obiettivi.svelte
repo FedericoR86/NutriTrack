@@ -67,6 +67,13 @@
     aggiorna((imp) => (imp.acqua.obiettivoMl = Math.round(litri * 1000)));
   }
 
+  /** Invio sulla tastiera del telefono: salva e chiude la tastiera, senza saltare al campo dell'acqua. */
+  function invioChiude(e: KeyboardEvent) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    (e.currentTarget as HTMLInputElement).blur();
+  }
+
   function scegliFile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -120,7 +127,7 @@
           </select>
           {#if ob.tipo !== 'nessuno'}
             <label class="valore">
-              <input type="number" inputmode="decimal" min="1" value={ob.valore ?? ''} aria-label="Valore obiettivo {n.label}" onchange={(e) => cambiaValore(n.key, e)} />
+              <input type="number" inputmode="decimal" min="1" value={ob.valore ?? ''} aria-label="Valore obiettivo {n.label}" enterkeyhint="done" onkeydown={invioChiude} onchange={(e) => cambiaValore(n.key, e)} />
               {n.unita}
             </label>
           {/if}
@@ -147,7 +154,7 @@
       <label class="valore">
         Obiettivo
         <input type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value={impostazioni.acqua.obiettivoMl / 1000}
-          aria-label="Obiettivo acqua in litri" onchange={cambiaObiettivoAcqua} />
+          aria-label="Obiettivo acqua in litri" enterkeyhint="done" onkeydown={invioChiude} onchange={cambiaObiettivoAcqua} />
         litri al giorno
       </label>
       <label class="valore">
