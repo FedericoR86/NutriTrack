@@ -11,6 +11,7 @@
     valore100g,
   } from '../lib/nutrients';
   import { ideePossibili, scegliIdee, testoIdea } from '../lib/suggerimenti';
+  import { fade } from 'svelte/transition';
   import Barra from './Barra.svelte';
 
   let {
@@ -52,22 +53,45 @@
       ? ideePossibili(impostazioni.principale, obPrincipale.valore - totPrincipale.valore, ALIMENTI)
       : [],
   );
-  /** id degli alimenti mostrati: i grammi si ricalcolano da soli quando cambia quanto manca */
-  let mostrate = $state<string[]>([]);
-  const idee = $derived(mostrate.map((id) => possibili.find((i) => i.alimento.id === id)).filter((i) => !!i));
+  /**
+   * Ordine casuale di tutte le idee (prima i cibi non ancora mangiati oggi), mostrate una alla volta.
+   * Si tengono gli id: i grammi si ricalcolano da soli quando cambia quanto manca.
+   */
+  const OGNI_MS = 7000;
+  let ordine = $state<string[]>([]);
+  let indice = $state(0);
+  const idee = $derived(ordine.map((id) => possibili.find((i) => i.alimento.id === id)).filter((i) => !!i));
+  const idea = $derived(idee.length > 0 ? idee[indice % idee.length] : null);
 
-  function altreIdee() {
-    mostrate = scegliIdee(possibili, {
-      gia: new Set(voci.map((v) => v.alimentoId)),
-      evita: new Set(mostrate),
-    }).map((i) => i.alimento.id);
+  function mescolaIdee() {
+    ordine = scegliIdee(possibili, { n: possibili.length, gia: new Set(voci.map((v) => v.alimentoId)) }).map((i) => i.alimento.id);
+    indice = 0;
   }
   $effect(() => {
-    // nuove idee quando cambia il nutriente principale o le idee mostrate non valgono più
-    if (possibili.length > 0 && (mostrate.length === 0 || mostrate.some((id) => !possibili.some((i) => i.alimento.id === id)))) {
-      altreIdee();
+    // nuovo ordine quando cambia il nutriente principale o le idee non valgono più
+    if (possibili.length > 0 && (ordine.length === 0 || ordine.some((id) => !possibili.some((i) => i.alimento.id === id)))) {
+      mescolaIdee();
     }
   });
+
+  let timer: ReturnType<typeof setInterval> | undefined;
+  function avviaGiro() {
+    clearInterval(timer);
+    timer = setInterval(() => {
+      // a pagina nascosta non gira: si riprende da dove era
+      if (document.visibilityState === 'visible') indice++;
+    }, OGNI_MS);
+  }
+  $effect(() => {
+    if (idee.length < 2) return;
+    avviaGiro();
+    return () => clearInterval(timer);
+  });
+  /** tocco su "›": idea successiva e il conto dei 7 secondi riparte */
+  function prossimaIdea() {
+    indice++;
+    avviaGiro();
+  }
   const barre = $derived(NUTRIENTI_HOME.filter((n) => n.key !== impostazioni.principale && impostazioni.obiettivi[n.key].inHome));
   const sigla = $derived(principale.key === 'kcal' ? 'kcal' : `${principale.unita} ${principale.label.charAt(0)}`);
 
@@ -126,19 +150,18 @@
   {#if statoP.messaggio}
     <p class="messaggio" class:rosso={statoP.superato}>{statoP.messaggio}</p>
   {/if}
-  {#if idee.length > 0}
-    <div class="idee">
-      <p class="consiglio">Idee per arrivarci:</p>
-      <ul>
-        {#each idee as i (i.alimento.id)}
-          <li>
-            <span>{testoIdea(i)}</span>
-            <span class="apporto">+{arrotonda(i.apporto)} {principale.unita}</span>
-          </li>
-        {/each}
-      </ul>
-      {#if possibili.length > idee.length}
-        <button type="button" class="altre" onclick={altreIdee}>↻ Altre idee</button>
+  {#if idea}
+    <div class="idea">
+      <p class="testo-idea">
+        <span class="etichetta-idea">Idea:</span>
+        {#key idea.alimento.id}
+          <span class="contenuto" in:fade={{ duration: 400 }}>
+            {testoIdea(idea)} <span class="apporto">+{arrotonda(idea.apporto)} {principale.unita}</span>
+          </span>
+        {/key}
+      </p>
+      {#if idee.length > 1}
+        <button type="button" class="prossima" aria-label="Idea successiva" onclick={prossimaIdea}>›</button>
       {/if}
     </div>
   {/if}
@@ -281,39 +304,38 @@
     color: var(--muted);
     font-size: 0.95rem;
   }
-  .idee {
+  .idea {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     margin-top: 0.5rem;
     text-align: left;
   }
-  .idee ul {
-    list-style: none;
-    margin: 0.3rem 0 0;
-    padding: 0;
-  }
-  .idee li {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding: 0.35rem 0;
-    border-bottom: 1px solid var(--border);
+  .testo-idea {
+    flex: 1;
+    margin: 0;
+    /* altezza fissa di due righe: la pagina non salta quando cambia l'idea */
+    min-height: 2.6em;
     font-size: 0.92rem;
+    line-height: 1.3;
   }
-  .idee li:last-child {
-    border-bottom: none;
-  }
-  .apporto {
-    flex: none;
+  .etichetta-idea {
     color: var(--muted);
   }
-  .altre {
-    margin-top: 0.4rem;
-    padding: 0.4rem 0.8rem;
+  .apporto {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .prossima {
+    flex: none;
+    width: 36px;
+    height: 36px;
     background: none;
     border: 1px solid var(--border);
     border-radius: 999px;
     color: var(--text);
-    font: inherit;
-    font-size: 0.9rem;
+    font-size: 1.2rem;
+    line-height: 1;
     cursor: pointer;
   }
   .rosso {
