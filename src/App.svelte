@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Aggiornamento from './components/Aggiornamento.svelte';
   import Calcolo from './components/Calcolo.svelte';
   import Home from './components/Home.svelte';
   import Inserimento from './components/Inserimento.svelte';
@@ -268,6 +269,8 @@
     <Calcolo {giorno} {voci} {impostazioni} />
   {/if}
 </main>
+
+<Aggiornamento />
 
 {#if vista !== 'inserimento'}
   <nav class="schede" aria-label="Sezioni">
