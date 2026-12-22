@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ALIMENTI, ARCHIVIO, normalize, searchFoods } from '../src/lib/foods';
+import abbinamentiJson from '../data/abbinamenti-crea.json';
+import creaJson from '../data/crea.json';
+import { ALIMENTI, ARCHIVIO, normalize, searchFoods, type Nutrienti } from '../src/lib/foods';
+
+const abbinamenti: Record<string, string> = abbinamentiJson.abbinamenti;
+const crea = creaJson as unknown as { schede: { codice: string; per100g: Nutrienti }[] };
 
 const byId = (id: string) => {
   const a = ALIMENTI.find((x) => x.id === id);
@@ -9,19 +14,53 @@ const byId = (id: string) => {
 const primi = (testo: string) => searchFoods(ALIMENTI, testo).map((r) => r.alimento.id);
 
 describe('archivio alimenti', () => {
-  it('contiene 305 alimenti USDA (due tabelle) e 17 pizze stimate da ricetta, con id unici', () => {
-    expect(ALIMENTI).toHaveLength(322);
-    expect(new Set(ALIMENTI.map((a) => a.id)).size).toBe(322);
+  it('CREA + USDA + 17 pizze da ricetta, con id unici; ogni scheda CREA usata una volta sola', () => {
+    expect(new Set(ALIMENTI.map((a) => a.id)).size).toBe(ALIMENTI.length);
     const usda = ALIMENTI.filter((a) => a.fonte.nome === 'USDA FoodData Central');
-    expect(usda).toHaveLength(305);
-    const dataset = new Set(usda.map((a) => (a.fonte.nome === 'USDA FoodData Central' ? a.fonte.dataset : '')));
-    expect([...dataset].sort()).toEqual(['FNDDS, Survey Foods (ottobre 2024)', 'SR Legacy (aprile 2018)']);
+    const conCrea = ALIMENTI.filter((a) => a.fonte.nome === 'CREA');
+    // ogni alimento curato è CREA (se abbinato) oppure USDA: 305 in tutto
+    const curati = new Set(Object.keys(abbinamenti));
+    expect(usda.length + conCrea.filter((a) => curati.has(a.id)).length).toBe(305);
+    // tutte le schede CREA con kcal e proteine sono nell'archivio
+    const codiciUsati = new Set(conCrea.map((a) => (a.fonte.nome === 'CREA' ? a.fonte.codice : '')));
+    const conValori = crea.schede.filter((s) => s.per100g.kcal !== null && s.per100g.proteine !== null);
+    expect(codiciUsati.size).toBe(conValori.length);
+    expect(conValori.length).toBeGreaterThan(850);
     expect(ALIMENTI.filter((a) => a.fonte.nome === 'Stima da ricetta')).toHaveLength(17);
   });
 
-  it('piatti pronti da FNDDS: valori come sulla scheda USDA', () => {
-    // fdc 2708753 Lasagna with meat, home recipe
-    expect(byId('lasagne').per100g).toMatchObject({ kcal: 206, proteine: 13.63 });
+  it('i valori CREA coincidono con la scheda del sito (controlli a campione, letti sulle pagine)', () => {
+    // alimentinutrizione.it/tabelle-nutrizionali/120020 Acciuga o alice, sott'olio
+    expect(byId('acciughe-olio').per100g).toEqual({
+      kcal: 206, proteine: 25.9, carboidrati: 0.2, zuccheri: 0.2, grassi: 11.3, fibra: 0, sodio: 480,
+    });
+    // 005000 Aglio: kcal 53, proteine 8,4, lipidi 0,8, carboidrati disponibili 1,0, fibra 4,3
+    expect(byId('aglio').per100g).toMatchObject({ kcal: 53, proteine: 8.4, grassi: 0.8, carboidrati: 1, fibra: 4.3 });
+    expect(byId('aglio').fonte).toMatchObject({
+      nome: 'CREA', codice: '005000', url: 'https://www.alimentinutrizione.it/tabelle-nutrizionali/005000',
+    });
+    // ogni alimento CREA ha esattamente i valori della sua scheda in data/crea.json
+    const perCodice = new Map(crea.schede.map((s) => [s.codice, s]));
+    for (const a of ALIMENTI) {
+      if (a.fonte.nome !== 'CREA') continue;
+      expect(a.per100g).toEqual(perCodice.get(a.fonte.codice)!.per100g);
+    }
+  });
+
+  it('un alimento abbinato al CREA tiene pesi a pezzo e densità USDA, dichiarandolo', () => {
+    const banana = byId('banana');
+    expect(banana.fonte).toMatchObject({ nome: 'CREA', codice: '007510' });
+    expect(banana.fonte.nome === 'CREA' && banana.fonte.misureUsda?.fdcId).toBe(173944);
+    expect(byId('latte-parz-scremato').fonte.nome).toBe('CREA');
+    expect(byId('latte-parz-scremato').densita?.gPerMl).toBe(1.031);
+  });
+
+  it('gli alimenti CREA nuovi hanno il nome CREA e lo stato dedotto dal nome', () => {
+    const cotto = ALIMENTI.find((a) => a.fonte.nome === 'CREA' && a.fonte.codice === '000025')!; // Farro perlato, cotto, bollito
+    expect(cotto.id).toBe('farro-cotto'); // abbinato: tiene l'id dell'app
+    const nuovo = byId('crea-005665'); // Rape, cotte, bollite
+    expect(nuovo).toMatchObject({ nome: 'Rape, cotte, bollite', stato: 'cotto', porzioni: [], densita: null });
+    expect(byId('crea-005660').stato).toBe('crudo'); // Rape, crude
   });
 
   it('pizze italiane: somma degli ingredienti della ricetta, con i valori dell\'archivio', () => {
@@ -44,8 +83,6 @@ describe('archivio alimenti', () => {
       expect(p.fonte.nome).toBe('Stima da ricetta');
       expect(p.porzioni[0]!.grammi).toBeGreaterThan(250);
     }
-    // un ingrediente con valore sconosciuto rende sconosciuto il totale (wurstel: zuccheri assenti in USDA)
-    expect(byId('pizza-wurstel').per100g.zuccheri).toBeNull();
   });
 
   it('densità dei liquidi ricavate dalle misure in volume USDA', () => {
@@ -69,31 +106,34 @@ describe('archivio alimenti', () => {
         expect(a.fonte.url).toMatch(/^https:\/\//);
         expect(a.fonte.riferimenti.length).toBeGreaterThan(0);
         expect(a.fonte.ingredienti.length).toBeGreaterThan(2);
-        continue;
+      } else if (a.fonte.nome === 'CREA') {
+        expect(a.fonte.url).toBe(`https://www.alimentinutrizione.it/tabelle-nutrizionali/${a.fonte.codice}`);
+        expect(a.fonte.descrizione.length).toBeGreaterThan(0);
+      } else {
+        expect(a.fonte.fdcId).toBeGreaterThan(0);
+        expect(a.fonte.url).toBe(`https://fdc.nal.usda.gov/food-details/${a.fonte.fdcId}/nutrients`);
+        expect(a.fonte.descrizione.length).toBeGreaterThan(0);
       }
-      expect(a.fonte.fdcId).toBeGreaterThan(0);
-      expect(a.fonte.url).toBe(`https://fdc.nal.usda.gov/food-details/${a.fonte.fdcId}/nutrients`);
-      expect(a.fonte.descrizione.length).toBeGreaterThan(0);
-      expect(a.per100g.kcal).not.toBeNull();
-      expect(a.per100g.proteine).not.toBeNull();
     }
     expect(ARCHIVIO.fonte).toContain('FoodData Central');
+    expect(ARCHIVIO.fonte).toContain('Marletta');
   });
 
-  it('un valore assente in USDA resta sconosciuto (null), non zero', () => {
-    expect(byId('gamberi').per100g.fibra).toBeNull();
-    expect(byId('gamberi').per100g.zuccheri).toBeNull();
-    // uno zero misurato da USDA resta zero
-    expect(byId('petto-pollo-crudo').per100g.carboidrati).toBe(0);
+  it('un valore assente nella fonte resta sconosciuto (null), non zero', () => {
+    // USDA non riporta gli zuccheri della pasta fresca
+    expect(byId('pasta-fresca-cruda').fonte.nome).toBe('USDA FoodData Central');
+    expect(byId('pasta-fresca-cruda').per100g.zuccheri).toBeNull();
+    // "tr" (tracce) nel CREA vale 0, uno zero misurato resta zero
+    expect(byId('olio-oliva').per100g.proteine).toBe(0);
   });
 
-  it('i valori coincidono con la scheda USDA (controlli a campione)', () => {
-    // fdc 173944 Bananas, raw
-    expect(byId('banana').per100g).toMatchObject({ kcal: 89, proteine: 1.09, carboidrati: 22.84, grassi: 0.33 });
-    // fdc 171077 Chicken breast, raw
-    expect(byId('petto-pollo-crudo').per100g).toMatchObject({ kcal: 120, proteine: 22.5 });
-    // fdc 169736 Pasta, dry, enriched
-    expect(byId('pasta-cruda').per100g).toMatchObject({ kcal: 371, proteine: 13.04 });
+  it('USDA: carboidrati senza fibra, come le etichette italiane e il CREA', () => {
+    // il pesce spada non è nel CREA: resta USDA
+    expect(byId('pesce-spada').fonte.nome).toBe('USDA FoodData Central');
+    // la lasagna ora è il piatto CREA PC0048
+    expect(byId('lasagne').fonte).toMatchObject({ nome: 'CREA', codice: 'PC0048' });
+    // semi di chia (USDA 170554, verificato sul CSV): by difference 42,12 − fibra 34,4 = 7,72
+    expect(byId('semi-chia').per100g).toMatchObject({ carboidrati: 7.72, fibra: 34.4 });
   });
 
   it('pesi a pezzo presi da USDA e segnati come stimati', () => {
@@ -159,6 +199,15 @@ describe('ricerca', () => {
     expect(primi('latte macchiato')[0]).toBe('latte-macchiato');
     expect(primi('prosciutto crudo')[0]).toBe('prosciutto-crudo');
     expect(primi('fette biscottate')[0]).toBe('fette-biscottate');
+  });
+
+  it('trova anche gli alimenti CREA nuovi, senza scavalcare quelli curati', () => {
+    // "rape" trova anche la barbabietola (sinonimo "rape rosse"); fra le rape CREA le crude vengono prima delle cotte
+    const rape = primi('rape').filter((id) => id.startsWith('crea-'));
+    expect(rape.slice(0, 2)).toEqual(['crea-005660', 'crea-005665']);
+    expect(primi('speck')[0]).toBe('crea-110800');
+    expect(primi('pane')[0]).toBe('pane');
+    expect(primi('mozzarella')[0]).toBe('mozzarella');
   });
 
   it('trova con parole non consecutive e ignora gli accenti', () => {

@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { Impostazioni, TipoObiettivo } from '../lib/db/db';
+  import { ALIMENTI, CITAZIONE_CREA, CITAZIONE_USDA, URL_CREA, URL_USDA } from '../lib/foods';
   import { NUTRIENTI_HOME, descriviObiettivo, type ChiaveHome } from '../lib/nutrients';
+
+  const quanti = (nome: string) => ALIMENTI.filter((a) => a.fonte.nome === nome).length;
 
   let {
     impostazioni,
@@ -127,6 +130,32 @@
       : 'Il browser potrebbe cancellare i dati se lo spazio scarseggia: esporta ogni tanto.'}
   </p>
 {/if}
+
+<h2>Fonti dei dati</h2>
+<p class="muted">
+  Ogni alimento indica da dove vengono i suoi valori. In ordine di precedenza:
+</p>
+<ol class="fonti">
+  <li>
+    <strong>CREA</strong> ({quanti('CREA')} alimenti). Fonte: {CITAZIONE_CREA}
+    <a href={URL_CREA} target="_blank" rel="noopener">{URL_CREA}</a>.
+    <small>Dati riutilizzabili citando la fonte (licenza CC-BY 3.0, note legali CREA).</small>
+  </li>
+  <li>
+    <strong>USDA FoodData Central</strong> ({quanti('USDA FoodData Central')} alimenti non presenti nel CREA, più i pesi
+    a pezzo e i grammi per millilitro). Fonte: {CITAZIONE_USDA}
+    <a href={URL_USDA} target="_blank" rel="noopener">{URL_USDA}</a>.
+  </li>
+  <li>
+    <strong>Stime da ricetta</strong> ({quanti('Stima da ricetta')} pizze): somma degli ingredienti con i valori qui
+    sopra. Ricette dal disciplinare Pizza Napoletana STG (Reg. UE 97/2010) e dalle grammature delle mense della
+    Regione Friuli Venezia Giulia (2016); le pizze "adattate" sono stimate da noi.
+  </li>
+</ol>
+<p class="muted piccolo">
+  Carboidrati senza fibra, come sulle etichette italiane. Un valore che la fonte non riporta resta "sconosciuto", mai zero.
+  NutriTrack non è uno strumento medico: per una dieta rivolgiti a un professionista.
+</p>
 
 <style>
   h1 {
@@ -291,5 +320,21 @@
   .messaggio {
     margin-top: 0.6rem;
     white-space: pre-line;
+  }
+  .fonti {
+    margin: 0.4rem 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+  }
+  .fonti li {
+    margin-bottom: 0.6rem;
+  }
+  .fonti small {
+    display: block;
+    color: var(--muted);
+  }
+  .fonti a {
+    color: var(--accent);
+    word-break: break-all;
   }
 </style>

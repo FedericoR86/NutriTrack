@@ -42,7 +42,8 @@ describe('diario in IndexedDB', () => {
     await aggiungiVoce(db, { ...base, alimento: copia, grammi: 100 });
     copia.per100g.proteine = 999;
     const [v] = await vociDelGiorno(db, '2026-12-19');
-    expect(v!.per100g.proteine).toBe(22.5);
+    expect(v!.per100g.proteine).toBe(pollo.per100g.proteine);
+    expect(v!.per100g.proteine).not.toBe(999);
   });
 
   it('modifica i grammi (non più stimati) ed elimina', async () => {

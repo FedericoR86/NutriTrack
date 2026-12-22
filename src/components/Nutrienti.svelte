@@ -24,7 +24,7 @@
 {/each}
 
 <p class="nota">
-  Carboidrati: valori USDA con la fibra inclusa (le etichette italiane la escludono). Sale calcolato dal sodio × 2,5.
+  Carboidrati senza fibra, come sulle etichette italiane. Sale calcolato dal sodio × 2,5.
   {voci.length} {voci.length === 1 ? 'alimento' : 'alimenti'} nel giorno.
 </p>
 

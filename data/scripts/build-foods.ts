@@ -1,5 +1,9 @@
 /**
- * Genera src/lib/foods/foods.json da due tabelle ufficiali USDA FoodData Central:
+ * Genera src/lib/foods/foods.json. Fonti, in ordine di precedenza:
+ *  - CREA, Tabelle di composizione degli alimenti 2019 (data/crea.json, citata in app);
+ *  - USDA FoodData Central per ciò che il CREA non ha, e per pesi a pezzo e densità;
+ *  - stime da ricetta per le pizze.
+ * Due tabelle ufficiali USDA FoodData Central:
  *  - SR Legacy (aprile 2018): alimenti singoli (verdure, carne, formaggi...)
  *  - FNDDS (Survey Foods, ottobre 2024): piatti e bevande come vengono consumati (pizza, lasagne, cappuccino...)
  *
@@ -159,6 +163,10 @@ const alimenti: Alimento[] = selezione.map((s) => {
   const per100g = Object.fromEntries(
     Object.entries(NUTRIENTI).map(([k, n]) => [k, values.has(n[chiave]) ? values.get(n[chiave])! : null]),
   ) as unknown as Nutrienti;
+  // Carboidrati come sulle etichette italiane e nel CREA: senza fibra. USDA "by difference" la include.
+  if (per100g.carboidrati !== null && per100g.fibra !== null) {
+    per100g.carboidrati = Math.max(0, Math.round((per100g.carboidrati - per100g.fibra) * 100) / 100);
+  }
   if (per100g.kcal === null || per100g.proteine === null) errors.push(`${s.id}: mancano kcal o proteine in USDA`);
 
   const porzioni: Porzione[] = (s.porzioni ?? []).map((p) => {
@@ -185,6 +193,79 @@ const alimenti: Alimento[] = selezione.map((s) => {
     },
   };
 });
+
+// ---- CREA: Tabelle di composizione degli alimenti (data/crea.json, da estrai-crea.ts) ----
+// 1) Gli alimenti abbinati a mano (data/abbinamenti-crea.json) prendono i valori CREA;
+//    pesi a pezzo, cucchiai e densità restano quelli USDA.
+// 2) Tutti gli altri alimenti CREA vengono aggiunti in fondo all'archivio, col nome CREA.
+interface SchedaCrea {
+  codice: string;
+  nome: string;
+  categoria: string;
+  porzione: number | null;
+  per100g: Nutrienti;
+  url: string;
+}
+const crea: { fonte: string; schede: SchedaCrea[] } = JSON.parse(readFileSync(join(root, 'data', 'crea.json'), 'utf8'));
+const schedaCrea = new Map(crea.schede.map((s) => [s.codice, s]));
+const abbinamenti: Record<string, string> = JSON.parse(
+  readFileSync(join(root, 'data', 'abbinamenti-crea.json'), 'utf8'),
+).abbinamenti;
+
+const fonteCrea = (s: SchedaCrea, misureUsda: { fdcId: number; url: string } | null) => ({
+  nome: 'CREA' as const,
+  codice: s.codice,
+  descrizione: s.nome,
+  categoria: s.categoria,
+  porzioneCrea: s.porzione,
+  url: s.url,
+  misureUsda,
+});
+const usati = new Set<string>();
+for (const [id, codice] of Object.entries(abbinamenti)) {
+  const a = alimenti.find((x) => x.id === id);
+  const s = schedaCrea.get(codice);
+  if (!a) errors.push(`abbinamenti CREA: alimento "${id}" non esiste`);
+  if (!s) errors.push(`abbinamenti CREA: codice ${codice} (per ${id}) non è in data/crea.json`);
+  if (!a || !s || a.fonte.nome !== 'USDA FoodData Central') continue;
+  if (s.per100g.kcal === null || s.per100g.proteine === null) errors.push(`CREA ${codice}: mancano kcal o proteine`);
+  usati.add(codice);
+  const misure = a.porzioni.length > 0 || a.densita ? { fdcId: a.fonte.fdcId, url: a.fonte.url } : null;
+  a.per100g = { ...s.per100g };
+  a.fonte = fonteCrea(s, misure);
+}
+
+/** Stato dal nome CREA: "cotto, bollito", "fritte", "al forno"… = cotto; "crudo"/"fresco" = crudo. */
+function statoCrea(nome: string, categoria: string): Stato {
+  const n = nome.toLowerCase();
+  if (/\b(cott[oaie]|bollit[oaie]|arrost[oaie]|arrostit[oaie]|fritt[oaie]|al forno|in padella|al microonde|al vapore|grigliat[oaie]|in camicia|alla coque|sodo)\b/.test(n)) return 'cotto';
+  if (/\b(crud[oaie]|fresc[oaie]|fresch[ei])\b/.test(n)) return 'crudo';
+  if (/frutta|verdure|ortaggi|carni fresche/i.test(categoria)) return 'crudo';
+  return 'pronto';
+}
+const nuoviCrea: Alimento[] = crea.schede
+  .filter((s) => !usati.has(s.codice))
+  .filter((s) => {
+    const ok = s.per100g.kcal !== null && s.per100g.proteine !== null;
+    if (!ok) console.warn(`  CREA ${s.codice} ${s.nome}: senza kcal o proteine, non aggiunto`);
+    return ok;
+  })
+  .map((s) => ({
+    id: `crea-${s.codice.toLowerCase()}`,
+    nome: s.nome.replace(/^"\|(.*)\|"$/, '$1').replace(/""/g, '"'),
+    sinonimi: [],
+    stato: statoCrea(s.nome, s.categoria),
+    base: null,
+    per100g: { ...s.per100g },
+    porzioni: [],
+    cucchiai: null,
+    densita: null,
+    fonte: fonteCrea(s, null),
+  }));
+for (const a of nuoviCrea) {
+  if (ids.has(a.id)) errors.push(`id duplicato: ${a.id}`);
+  ids.add(a.id);
+}
 
 // ---- Pizze italiane: stima da ricetta (data/ricette-pizze.json) ----
 // Non esistono valori ufficiali per i gusti italiani: ogni pizza è la somma dei suoi ingredienti crudi,
@@ -265,6 +346,8 @@ const pizze: Alimento[] = ricette.pizze.map((p) => {
 // Le pizze vanno subito prima del calzone, così "pizza" trova per prima la margherita.
 const posCalzone = alimenti.findIndex((a) => a.id === 'calzone');
 alimenti.splice(posCalzone < 0 ? alimenti.length : posCalzone, 0, ...pizze);
+// Gli alimenti CREA non abbinati vanno in fondo: a parità di ricerca vince l'elenco curato.
+alimenti.push(...nuoviCrea);
 
 if (errors.length > 0) {
   console.error(`ERRORE: ${errors.length} problemi, foods.json NON aggiornato:\n- ${errors.join('\n- ')}`);
@@ -273,7 +356,7 @@ if (errors.length > 0) {
 
 const archivio: ArchivioAlimenti = {
   generatoIl: new Date().toISOString().slice(0, 10),
-  fonte: `U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: ${TABELLE.sr.dataset}; ${TABELLE.fndds.dataset}. fdc.nal.usda.gov`,
+  fonte: `${crea.fonte} — U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: ${TABELLE.sr.dataset}; ${TABELLE.fndds.dataset}. fdc.nal.usda.gov`,
   alimenti,
 };
 writeFileSync(join(root, 'src', 'lib', 'foods', 'foods.json'), JSON.stringify(archivio, null, 2) + '\n', 'utf8');
@@ -285,7 +368,8 @@ const unknown = alimenti.flatMap((a) =>
 );
 const conMl = alimenti.filter((a) => a.densita);
 console.log(`OK: ${alimenti.length} alimenti scritti in src/lib/foods/foods.json`);
-console.log(`  da SR Legacy: ${selezione.filter((s) => (s.tabella ?? 'sr') === 'sr').length}, da FNDDS: ${selezione.filter((s) => s.tabella === 'fndds').length}`);
+const quanti = (n: string) => alimenti.filter((a) => a.fonte.nome === n).length;
+console.log(`  valori CREA: ${quanti('CREA')} (${usati.size} abbinati + ${nuoviCrea.length} nuovi), USDA: ${quanti('USDA FoodData Central')}, ricette: ${quanti('Stima da ricetta')}`);
 console.log(`  pizze da ricetta: ${pizze.map((p) => `${p.id} ${p.porzioni[0]!.grammi} g ${Math.round((p.per100g.kcal ?? 0) * p.porzioni[0]!.grammi / 100)} kcal`).join(', ')}`);
 console.log(`  misurabili in ml: ${conMl.map((a) => `${a.id} ${a.densita!.gPerMl}`).join(', ')}`);
-console.log(`Valori sconosciuti (assenti in USDA, lasciati vuoti): ${unknown.length ? unknown.join(', ') : 'nessuno'}`);
+console.log(`Valori sconosciuti (assenti nella fonte, lasciati vuoti): ${unknown.length}`);

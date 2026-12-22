@@ -5,7 +5,10 @@ export type Stato = 'crudo' | 'cotto' | 'pronto';
 export interface Nutrienti {
   kcal: number | null;
   proteine: number | null;
-  /** USDA "Carbohydrate, by difference": include la fibra (in Italia le etichette la escludono). */
+  /**
+   * Carboidrati disponibili, SENZA fibra, come sulle etichette italiane.
+   * CREA: "Carboidrati disponibili". USDA: "by difference" meno la fibra (se la fibra è sconosciuta resta "by difference").
+   */
   carboidrati: number | null;
   zuccheri: number | null;
   grassi: number | null;
@@ -48,7 +51,21 @@ export interface Alimento {
   cucchiai: Cucchiai | null;
   /** null = la fonte non dà una misura in volume: l'alimento non si può indicare in ml */
   densita: Densita | null;
-  fonte: FonteUsda | FonteRicetta;
+  fonte: FonteCrea | FonteUsda | FonteRicetta;
+}
+
+/** Tabelle di composizione degli alimenti CREA (aggiornamento 2019). Si usano citando la fonte. */
+export interface FonteCrea {
+  nome: 'CREA';
+  codice: string;
+  /** nome dell'alimento nella tabella CREA */
+  descrizione: string;
+  categoria: string;
+  /** porzione standard CREA in grammi (informativa, non è il peso di un pezzo) */
+  porzioneCrea: number | null;
+  url: string;
+  /** se pesi a pezzo o densità vengono da USDA: da quale scheda */
+  misureUsda: { fdcId: number; url: string } | null;
 }
 
 export interface FonteUsda {
@@ -69,7 +86,7 @@ export interface FonteRicetta {
   /** citazione completa delle fonti della ricetta */
   riferimenti: string[];
   url: string;
-  /** ingredienti crudi in grammi; i valori di ciascuno vengono dall'archivio (USDA) */
+  /** ingredienti crudi in grammi; i valori di ciascuno vengono dall'archivio (CREA o USDA) */
   ingredienti: { id: string; nome: string; grammi: number }[];
 }
 

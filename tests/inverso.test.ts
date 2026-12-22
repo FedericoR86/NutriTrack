@@ -16,8 +16,9 @@ describe('calcolo inverso (quanto ne posso mangiare)', () => {
     expect(r.ml).toBeNull();
   });
 
-  it('banana: 89 kcal per 100 g, un pezzo 118 g → 178 kcal = 200 g ≈ 1,7 banane', () => {
-    const r = quantitaPer(byId('banana'), 'kcal', 178);
+  it('banana: le kcal di 200 g danno 200 g, cioè 200/118 banane (1 banana = 118 g, peso USDA)', () => {
+    const banana = byId('banana');
+    const r = quantitaPer(banana, 'kcal', banana.per100g.kcal! * 2);
     if (r.tipo !== 'ok') throw new Error(r.tipo);
     expect(r.grammi).toBeCloseTo(200, 6);
     expect(r.pezzi).toMatchObject({ unita: 'pezzo', grammiPezzo: 118 });
@@ -34,6 +35,7 @@ describe('calcolo inverso (quanto ne posso mangiare)', () => {
 
   it('nutriente assente (zero) o sconosciuto: nessuna quantità inventata', () => {
     expect(quantitaPer(byId('petto-pollo-crudo'), 'carboidrati', 20)).toEqual({ tipo: 'zero' });
-    expect(quantitaPer(byId('gamberi'), 'fibra', 5)).toEqual({ tipo: 'sconosciuto' });
+    // USDA non riporta gli zuccheri della pasta fresca
+    expect(quantitaPer(byId('pasta-fresca-cruda'), 'zuccheri', 5)).toEqual({ tipo: 'sconosciuto' });
   });
 });

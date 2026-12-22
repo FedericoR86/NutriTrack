@@ -6,4 +6,5 @@ export const ARCHIVIO = archivio as ArchivioAlimenti;
 export const ALIMENTI: Alimento[] = ARCHIVIO.alimenti;
 
 export { searchFoods, normalize } from './search';
+export { CITAZIONE_CREA, CITAZIONE_USDA, URL_CREA, URL_USDA, fonteBreve, fonteVoce } from './fonti';
 export type { Alimento, Nutrienti, Porzione, Stato } from './types';

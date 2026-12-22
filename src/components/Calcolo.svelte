@@ -1,7 +1,7 @@
 <script lang="ts">
   import { relativeDayLabel } from '../lib/date';
   import type { Impostazioni, Voce } from '../lib/db/db';
-  import { ALIMENTI, searchFoods, type Alimento } from '../lib/foods';
+  import { ALIMENTI, fonteBreve, searchFoods, type Alimento } from '../lib/foods';
   import { quantitaPer } from '../lib/inverso';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
 
@@ -118,7 +118,7 @@
         {/each}
       </ul>
       <p class="muted nota">
-        Valori per 100 g: {alimento.fonte.nome === 'Stima da ricetta' ? 'stima da ricetta (ingredienti USDA)' : 'USDA FoodData Central'}.
+        Valori per 100 g: {fonteBreve(alimento)}.
         È un calcolo indicativo, non viene salvato nel diario.
       </p>
     {:else if risultato.tipo === 'zero'}

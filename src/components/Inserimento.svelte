@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PASTI, type Pasto } from '../lib/db/db';
-  import { ALIMENTI, searchFoods, type Alimento } from '../lib/foods';
+  import { ALIMENTI, fonteBreve, searchFoods, type Alimento } from '../lib/foods';
   import { arrotonda, valore100g, type ChiaveHome } from '../lib/nutrients';
   import { AVVISO_NO_ML, analizza, calcolaGrammi, grammiDaMl, type VoceRiconosciuta } from '../lib/parser/parse';
 
@@ -227,6 +227,8 @@
           {r.alimento.fonte.tipo === 'adattata' ? 'Stima da ricetta adattata' : 'Stima da ricetta italiana'}:
           {r.alimento.fonte.nota}. 1 pizza = ingredienti crudi; se pesi la pizza cotta il risultato è un po' basso.
         </p>
+      {:else if r.alimento}
+        <p class="muted ricetta">Valori: {fonteBreve(r.alimento)}</p>
       {/if}
       {#if r.stimato}<span class="tag stimato">peso stimato</span>{/if}
       {#each r.avvisi as a (a)}<span class="tag avviso">{a}</span>{/each}
