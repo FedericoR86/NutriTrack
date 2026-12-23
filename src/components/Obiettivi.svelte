@@ -54,13 +54,16 @@
     aggiorna((imp) => (imp.acqua.obiettivoMl = Math.round(litri * 1000)));
   }
 
-  /** Invio sulla tastiera del telefono: salva e chiude la tastiera, senza saltare al campo dell'acqua. */
+  /** finestra con la spiegazione, aperta dalla "i" accanto al titolo */
+  let finestraInfo = $state<HTMLDialogElement>();
+
   /** Invio dentro il modulo di una sola casella: niente invio della pagina, si chiude la tastiera. */
   function chiudi(e: SubmitEvent) {
     e.preventDefault();
     (document.activeElement as HTMLElement | null)?.blur();
   }
 
+  /** Invio sulla tastiera del telefono: salva e chiude la tastiera, senza saltare al campo dell'acqua. */
   function invioChiude(e: KeyboardEvent) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -80,9 +83,18 @@
   </select>
 </label>
 
-<h2>Cosa vuoi vedere nella home</h2>
-<p class="muted">Gli altri nutrienti restano disponibili nella pagina di dettaglio. Tocca un nutriente per cambiare l'obiettivo.</p>
-<p class="muted nota">I valori iniziali sono solo esempi per la prova, non consigli: mettili tu.</p>
+<h2 class="con-info">
+  Cosa vuoi vedere nella home
+  <button type="button" class="info" aria-label="Spiegazione" onclick={() => finestraInfo?.showModal()}>i</button>
+</h2>
+
+<!-- finestra che si apre dalla "i": un tocco fuori o su "Ho capito" la chiude -->
+<dialog bind:this={finestraInfo} class="finestra" onclick={(e) => e.target === finestraInfo && finestraInfo.close()}>
+  <h3>Cosa vuoi vedere nella home</h3>
+  <p>Gli altri nutrienti restano disponibili nella pagina di dettaglio. Tocca un nutriente per cambiare l'obiettivo.</p>
+  <p class="muted nota">I valori iniziali sono solo esempi per la prova, non consigli: mettili tu.</p>
+  <form method="dialog"><button class="chiudi">Ho capito</button></form>
+</dialog>
 
 <ul class="lista">
   {#each NUTRIENTI_HOME as n (n.key)}
@@ -201,6 +213,57 @@
   .muted {
     color: var(--muted);
     margin: 0.2rem 0;
+  }
+  .con-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  /* piccola "i" tonda accanto al titolo */
+  .info {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: none;
+    padding: 0;
+    border: 1.5px solid var(--muted);
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    font: italic 700 0.8rem/1 Georgia, serif;
+    cursor: pointer;
+  }
+  .finestra {
+    width: min(22rem, calc(100% - 2rem));
+    padding: 1.1rem 1.2rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .finestra::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .finestra h3 {
+    margin: 0 0 0.6rem;
+    font-size: 1.05rem;
+  }
+  .finestra p {
+    margin: 0 0 0.6rem;
+    line-height: 1.4;
+  }
+  .finestra form {
+    margin: 0.4rem 0 0;
+  }
+  .chiudi {
+    width: 100%;
+    padding: 0.65rem;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
   }
   .nota,
   .piccolo {
