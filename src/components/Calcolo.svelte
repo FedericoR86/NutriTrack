@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Info from './Info.svelte';
   import MieiProdotti from './MieiProdotti.svelte';
   import { relativeDayLabel } from '../lib/date';
   import type { Impostazioni, Voce } from '../lib/db/db';
@@ -52,8 +53,23 @@
   };
 </script>
 
-<h1>Quanto ne posso mangiare?</h1>
-<p class="muted intro">Scegli un alimento e quante calorie (o grammi di un nutriente) vuoi ancora: ti dico quanti grammi corrispondono.</p>
+<h1 class="con-info">
+  Calcola i grammi
+  <Info titolo="Calcola i grammi">
+    <p>Ti dice <strong>quanti grammi</strong> di un alimento puoi mangiare per avere le calorie (o i grammi di un nutriente) che vuoi.</p>
+    <ol>
+      <li><strong>Alimento:</strong> cercalo per nome. Ci sono anche i prodotti salvati con il codice a barre.</li>
+      <li><strong>Quantità:</strong> scrivi quante kcal vuoi, oppure scegli un nutriente (per esempio "g di proteine").</li>
+      <li>L'app mostra i <strong>grammi</strong> e, quando si può, anche i pezzi o le fette (peso stimato) o i ml per i liquidi. Sotto trovi gli altri nutrienti di quella quantità.</li>
+    </ol>
+    <p>Se hai un obiettivo, sotto la quantità vedi quanto ti manca o ti resta oggi secondo il diario: con <strong>"Usa questo valore"</strong> lo metti nel calcolo.</p>
+    <p class="piccola">
+      Esempio: oggi ti mancano 100 kcal e vuoi mangiare delle noci. Scegli "Noci (sgusciate)", scrivi 100 kcal:
+      puoi mangiarne circa 14 g per arrivarci senza superarle.
+    </p>
+    <p class="piccola">È solo un calcolo: non salva niente nel diario.</p>
+  </Info>
+</h1>
 
 <div class="campo">
   <span>Alimento</span>
@@ -137,12 +153,13 @@
 
 <style>
   h1 {
-    margin: 0.3rem 0 0.2rem;
+    margin: 0.3rem 0 1rem;
     font-size: 1.3rem;
   }
-  .intro {
-    margin: 0 0 1rem;
-    font-size: 0.9rem;
+  .con-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
   .muted {
     color: var(--muted);
