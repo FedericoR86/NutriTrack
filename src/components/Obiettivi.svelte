@@ -3,6 +3,7 @@
   import type { Impostazioni, TipoObiettivo } from '../lib/db/db';
   import { NUTRIENTI_HOME, descriviObiettivo, type ChiaveHome } from '../lib/nutrients';
   import { consiglioOms, haConsiglioOms, kcalObiettivo } from '../lib/oms';
+  import { soloAlTocco } from '../lib/soloAlTocco';
 
   let {
     impostazioni,
@@ -54,6 +55,12 @@
   }
 
   /** Invio sulla tastiera del telefono: salva e chiude la tastiera, senza saltare al campo dell'acqua. */
+  /** Invio dentro il modulo di una sola casella: niente invio della pagina, si chiude la tastiera. */
+  function chiudi(e: SubmitEvent) {
+    e.preventDefault();
+    (document.activeElement as HTMLElement | null)?.blur();
+  }
+
   function invioChiude(e: KeyboardEvent) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -105,10 +112,14 @@
             <option value="nessuno">Nessun obiettivo</option>
           </select>
           {#if ob.tipo !== 'nessuno'}
-            <label class="valore">
-              <input type="number" inputmode="decimal" min="1" value={ob.valore ?? ''} aria-label="Valore obiettivo {n.label}" enterkeyhint="done" onkeydown={invioChiude} onchange={(e) => cambiaValore(n.key, e)} />
-              {n.unita}
-            </label>
+            <!-- ogni casella nel suo modulo: il tasto "Avanti" del telefono non trova altre caselle in cui saltare -->
+            <form class="sola" onsubmit={chiudi}>
+              <label class="valore">
+                <input type="number" inputmode="decimal" min="1" value={ob.valore ?? ''} aria-label="Valore obiettivo {n.label}"
+                  enterkeyhint="done" use:soloAlTocco onkeydown={invioChiude} onchange={(e) => cambiaValore(n.key, e)} />
+                {n.unita}
+              </label>
+            </form>
           {/if}
         </div>
         {#if haConsiglioOms(n.key, ob.tipo)}
@@ -152,15 +163,18 @@
       </label>
     </div>
     <div class="modifica acqua-campi">
-      <label class="valore">
-        Obiettivo
-        <input type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value={impostazioni.acqua.obiettivoMl / 1000}
-          aria-label="Obiettivo acqua in litri" enterkeyhint="done" onkeydown={invioChiude} onchange={cambiaObiettivoAcqua} />
-        litri al giorno
-      </label>
+      <form class="sola" onsubmit={chiudi}>
+        <label class="valore">
+          Obiettivo
+          <input type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value={impostazioni.acqua.obiettivoMl / 1000}
+            aria-label="Obiettivo acqua in litri" enterkeyhint="done" use:soloAlTocco onkeydown={invioChiude}
+            onchange={cambiaObiettivoAcqua} />
+          litri al giorno
+        </label>
+      </form>
       <label class="valore">
         Bicchiere
-        <select aria-label="Misura del bicchiere" value={impostazioni.acqua.bicchiereMl}
+        <select aria-label="Misura del bicchiere" value={impostazioni.acqua.bicchiereMl} use:soloAlTocco
           onchange={(e) => aggiorna((imp) => (imp.acqua.bicchiereMl = Number((e.currentTarget as HTMLSelectElement).value)))}>
           {#each [150, 200, 250, 300] as ml (ml)}<option value={ml}>{ml} ml</option>{/each}
         </select>
@@ -313,6 +327,10 @@
     color: var(--accent);
     font: inherit;
     cursor: pointer;
+  }
+  /* il modulo serve solo a separare le caselle: non cambia l'aspetto */
+  .sola {
+    display: contents;
   }
   .valore {
     display: flex;
