@@ -15,7 +15,7 @@
     onTuttiNutrienti: () => void;
   } = $props();
 
-  let aperto = $state<ChiaveHome | null>(null);
+  let aperto = $state<ChiaveHome | 'acqua' | null>(null);
 
   function aggiorna(fn: (imp: Impostazioni) => void) {
     const copia = $state.snapshot(impostazioni) as Impostazioni;
@@ -159,46 +159,46 @@
       {/if}
     </li>
   {/each}
-</ul>
 
-<button type="button" class="riquadro" onclick={onTuttiNutrienti}>Vedi tutti i nutrienti <span>›</span></button>
-
-<h2>Acqua</h2>
-<ul class="lista">
+  <!-- l'acqua nella stessa lista: tocco sul nome per cambiare l'obiettivo, interruttore per la home.
+       La misura del bicchiere non si sceglie più: in home si sceglie quanto si è bevuto (sorso, bicchiere, lattina, bottiglietta). -->
   <li>
     <div class="riga">
-      <span class="nome-fisso"><strong>💧 Acqua in home</strong><small>Un tocco su “Bevuto” ogni volta che bevi</small></span>
+      <button type="button" class="nome" aria-expanded={aperto === 'acqua'} onclick={() => (aperto = aperto === 'acqua' ? null : 'acqua')}>
+        <strong>Acqua</strong>
+        <small>Obiettivo: almeno {(impostazioni.acqua.obiettivoMl / 1000).toLocaleString('it-IT')} L</small>
+      </button>
       <label class="interruttore">
         <input type="checkbox" role="switch" checked={impostazioni.acqua.inHome} aria-label="Mostra l'acqua in home"
           onchange={(e) => aggiorna((imp) => (imp.acqua.inHome = (e.currentTarget as HTMLInputElement).checked))} />
         <span></span>
       </label>
     </div>
-    <div class="modifica acqua-campi">
-      <form class="sola" onsubmit={chiudi}>
-        <label class="valore">
-          Obiettivo
-          <input type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value={impostazioni.acqua.obiettivoMl / 1000}
-            aria-label="Obiettivo acqua in litri" enterkeyhint="done" use:soloAlTocco onkeydown={invioChiude}
-            onchange={cambiaObiettivoAcqua} />
-          litri al giorno
-        </label>
-      </form>
-      <label class="valore">
-        Bicchiere
-        <select aria-label="Misura del bicchiere" value={impostazioni.acqua.bicchiereMl} use:soloAlTocco
-          onchange={(e) => aggiorna((imp) => (imp.acqua.bicchiereMl = Number((e.currentTarget as HTMLSelectElement).value)))}>
-          {#each [150, 200, 250, 300] as ml (ml)}<option value={ml}>{ml} ml</option>{/each}
-        </select>
-      </label>
-    </div>
+    {#if aperto === 'acqua'}
+      <div class="modifica" use:inVista={'li'}>
+        <form class="sola" onsubmit={chiudi}>
+          <label class="valore">
+            Almeno
+            <input type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value={impostazioni.acqua.obiettivoMl / 1000}
+              aria-label="Obiettivo acqua in litri" enterkeyhint="done" use:soloAlTocco onkeydown={invioChiude}
+              onchange={cambiaObiettivoAcqua} />
+            litri al giorno
+          </label>
+        </form>
+      </div>
+      <div class="oms">
+        <p><small>
+          2 litri è solo un valore di partenza. Come riferimento, l'EFSA (Autorità europea per la sicurezza alimentare,
+          parere del 2010) indica circa 2 litri al giorno di acqua totale per le donne e 2,5 per gli uomini adulti, contando
+          anche l'acqua contenuta nel cibo: da bere ne servono circa 1,6 e 2 litri. Con caldo o sport ne serve di più.
+        </small></p>
+      </div>
+    {/if}
   </li>
 </ul>
-<p class="muted piccolo">
-  2 litri è solo un valore di partenza. Come riferimento, l'EFSA (Autorità europea per la sicurezza alimentare, parere del
-  2010) indica circa 2 litri al giorno di acqua totale per le donne e 2,5 per gli uomini adulti, contando anche l'acqua
-  contenuta nel cibo: da bere ne servono circa 1,6 e 2 litri. Con caldo o sport ne serve di più.
-</p>
+
+<!-- stesso aspetto del collegamento nella home del Diario -->
+<button type="button" class="link" onclick={onTuttiNutrienti}>Vedi tutti i nutrienti ›</button>
 
 <style>
   h1 {
@@ -265,8 +265,7 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .nota,
-  .piccolo {
+  .nota {
     font-size: 0.85rem;
   }
   .principale {
@@ -409,32 +408,13 @@
   .valore input {
     width: 6rem;
   }
-  .nome-fisso {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 0.8rem 0;
-  }
-  .nome-fisso small {
-    color: var(--muted);
-  }
-  .acqua-campi {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .acqua-campi input {
-    width: 4.5rem;
-  }
-  .riquadro {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    padding: 1rem;
+  /* uguale a .link della home (Home.svelte) */
+  .link {
+    margin-top: 0.3rem;
+    padding: 0.4rem 0;
+    background: none;
     border: none;
-    border-radius: 12px;
-    background: var(--surface-2);
-    color: var(--text);
-    font: inherit;
+    color: var(--accent);
     cursor: pointer;
   }
 </style>
