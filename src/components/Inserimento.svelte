@@ -3,6 +3,7 @@
   import { PASTI, type Pasto, type Prodotto } from '../lib/db/db';
   import { fonteBreve, searchFoods, type Alimento } from '../lib/foods';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
+  import { sopraTastiera } from '../lib/sopraTastiera';
   import { arrotonda, valore100g, type ChiaveHome } from '../lib/nutrients';
   import { AVVISO_NO_ML, analizza, calcolaGrammi, ePizza, grammiDaMl, type VoceRiconosciuta } from '../lib/parser/parse';
 
@@ -140,6 +141,12 @@
       (a) => !a.startsWith('Indica') && !a.startsWith('Nessun peso') && !a.startsWith('Numero senza') && a !== AVVISO_NO_ML,
     ));
 
+  /**
+   * La quantità si aggiorna a ogni cifra, così il tasto verde si accende con la tastiera ancora aperta.
+   * Intanto la casella mostra il testo com'è scritto ("0" di "0,5" non deve sparire).
+   */
+  let inScrittura = $state<{ chiave: number; testo: string } | null>(null);
+
   /** Il numero scritto è nell'unità mostrata accanto: ml o g. */
   function cambiaQuantita(r: Riga, e: Event) {
     const n = Number((e.currentTarget as HTMLInputElement).value.replace(',', '.'));
@@ -222,7 +229,14 @@
 <div class="azioni">
   <button type="button" class="secondario" onclick={rianalizza}>Rianalizza la frase</button>
   {#if !mostraCodice}
-    <button type="button" class="secondario" onclick={() => (mostraCodice = true)}>Codice a barre</button>
+    <!-- stesso disegno del pulsante nel Diario (Home.svelte) -->
+    <button type="button" class="secondario codice" aria-label="Aggiungi con il codice a barre" title="Codice a barre"
+      onclick={() => (mostraCodice = true)}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+        <rect x="2" y="5" width="2" height="14" /><rect x="6" y="5" width="1" height="14" /><rect x="9" y="5" width="2" height="14" />
+        <rect x="13" y="5" width="1" height="14" /><rect x="16" y="5" width="3" height="14" /><rect x="21" y="5" width="1" height="14" />
+      </svg>
+    </button>
   {/if}
 </div>
 
@@ -259,8 +273,21 @@
             {/each}
           </select>
           <span class="grammi">
-            <input type="number" inputmode="decimal" min="1" value={(r.unita === 'ml' ? r.ml : r.grammi) ?? ''} placeholder="?"
-              aria-label={r.unita === 'ml' ? 'Millilitri' : 'Grammi'} onchange={(e) => cambiaQuantita(r, e)} />
+            <input type="number" inputmode="decimal" min="1" use:sopraTastiera={'.salva'}
+              value={inScrittura?.chiave === r.chiave ? inScrittura.testo : ((r.unita === 'ml' ? r.ml : r.grammi) ?? '')}
+              aria-label={r.unita === 'ml' ? 'Millilitri' : 'Grammi'}
+              oninput={(e) => {
+                inScrittura = { chiave: r.chiave, testo: e.currentTarget.value };
+                cambiaQuantita(r, e);
+              }}
+              enterkeyhint="done"
+              onkeydown={(e) => {
+                // Invio chiude la tastiera, senza passare alla casella "Cerca un altro alimento"
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                e.currentTarget.blur();
+              }}
+              onblur={() => (inScrittura = null)} />
             {#if r.alimento.densita}
               <select class="unita" aria-label="Unità" value={r.unita}
                 onchange={(e) => cambiaUnita(r, (e.currentTarget as HTMLSelectElement).value)}>
@@ -305,7 +332,8 @@
         <p class="muted ricetta">Valori: {fonteBreve(r.alimento)}</p>
       {/if}
       {#if r.stimato}<span class="tag stimato">peso stimato</span>{/if}
-      {#each r.avvisi as a (a)}<span class="tag avviso">{a}</span>{/each}
+      <!-- "Indica i grammi" non si mostra: bastano la casella vuota, il bordo giallo e il tasto Salva spento -->
+      {#each r.avvisi.filter((a) => !a.startsWith('Indica')) as a (a)}<span class="tag avviso">{a}</span>{/each}
 
       {#if r.stato === 'ok'}
         <p class="muted valori">
@@ -324,7 +352,7 @@
 {#if errore}<p class="errore">{errore}</p>{/if}
 
 <button type="button" class="salva" disabled={!pronte || salvataggio} onclick={salva}>
-  {pronte ? 'Salva nel diario' : 'Completa le voci evidenziate'}
+  Salva
 </button>
 
 <style>
@@ -381,6 +409,10 @@
     border-radius: 8px;
     color: var(--text);
     cursor: pointer;
+  }
+  .codice {
+    display: flex;
+    align-items: center;
   }
   .pasti {
     display: flex;
@@ -518,12 +550,15 @@
     margin: 0.4rem 0 0;
   }
   .rimuovi {
-    margin-top: 0.4rem;
-    padding: 0.25rem 0;
-    background: none;
+    display: block;
+    margin-top: 0.5rem;
+    padding: 0.45rem 1rem;
+    background: color-mix(in srgb, var(--giallo) 25%, transparent);
     border: none;
-    color: var(--muted);
-    text-decoration: underline;
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
     cursor: pointer;
   }
   .totale {
