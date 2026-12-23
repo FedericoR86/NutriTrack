@@ -216,8 +216,7 @@
     </table>
     <p class="piccolo">
       <span class="ok">✓</span> obiettivo raggiunto · <span class="sotto">↓</span> minimo mancato ·
-      <span class="sopra">↑</span> limite superato · – niente segnato{#if conStime}{' '}· ~ dipende dalla stima del sushi{/if}. A destra: in quanti giorni segnati l'hai raggiunto.
-      {#if giorni.includes(oggi)}Oggi conta come gli altri giorni anche se non è ancora finito.{/if}
+      <span class="sopra">↑</span> limite superato · – niente segnato{#if conStime}{' '}· ~ dipende dalla stima del sushi{/if}
     </p>
   </section>
 
