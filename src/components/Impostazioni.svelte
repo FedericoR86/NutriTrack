@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Info from './Info.svelte';
   import { ALIMENTI, CITAZIONE_CREA, CITAZIONE_USDA, URL_CREA, URL_USDA } from '../lib/foods';
   import { mieiProdotti } from '../lib/foods/catalogo.svelte';
   import { CITAZIONE_OFF, URL_OFF } from '../lib/foods/fonti';
@@ -27,26 +28,39 @@
 
 <h1>Altro</h1>
 
-<h2>I tuoi dati</h2>
+<h2 class="con-info">
+  I tuoi dati
+  <Info titolo="Dove resta il diario">
+    <p>
+      Il diario è salvato <strong>dentro il browser</strong> del telefono, in uno spazio riservato all'app. I browser lo
+      considerano "dati del sito", un po' come la cache.
+    </p>
+    <p>
+      Se il telefono resta <strong>senza spazio</strong>, il browser può svuotare i dati dei siti per liberare memoria: con
+      quelli sparirebbe anche il diario. Per questo conviene esportarlo ogni tanto.
+    </p>
+    {#if persistente !== null}
+      <p class="piccola">
+        {persistente
+          ? 'Su questo telefono il browser ha accettato di proteggere il diario: non lo cancellerà da solo.'
+          : 'Su questo telefono il browser non ha garantito di proteggere il diario.'}
+      </p>
+    {/if}
+  </Info>
+</h2>
 <p class="muted">
-  Il diario resta solo su questo telefono. Esporta un file per non perderlo, per passarlo su un altro telefono o per
-  mandarlo a chi ti aiuta a provare l'app. Importare un file <strong>sostituisce</strong> tutto il diario attuale.
+  Il diario resta solo su questo telefono. Esporta un file per non perderlo o per passarlo su un altro telefono. Importare
+  un file <strong>sostituisce</strong> tutto il diario attuale.
 </p>
 <div class="dati">
-  <button type="button" class="azione" onclick={onEsporta}>Esporta diario (.json)</button>
+  <button type="button" class="azione" onclick={onEsporta}>Esporta diario</button>
   <label class="azione">
     Importa da file
     <input type="file" accept="application/json,.json" onchange={scegliFile} />
   </label>
 </div>
 {#if messaggioDati}<p class="messaggio" role="status">{messaggioDati}</p>{/if}
-{#if persistente !== null}
-  <p class="muted piccolo">
-    {persistente
-      ? 'Archiviazione protetta: il browser non cancellerà il diario da solo.'
-      : 'Il browser potrebbe cancellare i dati se lo spazio scarseggia: esporta ogni tanto.'}
-  </p>
-{/if}
+<p class="muted piccolo">I file sono in formato .json.</p>
 
 <h2>Fonti dei dati</h2>
 <p class="muted">
@@ -95,6 +109,11 @@
   h2 {
     margin: 1.5rem 0 0.3rem;
     font-size: 1.1rem;
+  }
+  .con-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
   .muted {
     color: var(--muted);
