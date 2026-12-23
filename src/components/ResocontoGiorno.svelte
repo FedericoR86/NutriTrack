@@ -1,5 +1,6 @@
 <script lang="ts">
   import CondividiPdf from './CondividiPdf.svelte';
+  import SegnoEsito from './SegnoEsito.svelte';
   import { addDays, localDayKey, relativeDayLabel, shortItalianDate } from '../lib/date';
   import { acquaDelGiorno } from '../lib/db/acqua';
   import { db, type Impostazioni, type Voce } from '../lib/db/db';
@@ -141,7 +142,7 @@
       {@const s = segnoEsito(esito!)}
       {@const classe = esito!.incerto ? 'forse' : s.classe}
       <div class="esito">
-        <span class="nome"><span class="segno {classe}">{esito!.incerto ? '~' : s.simbolo}</span> {n.label}</span>
+        <span class="nome"><span class="segno {classe}"><SegnoEsito simbolo={esito!.incerto ? '~' : s.simbolo} /></span> {n.label}</span>
         <span class="num">{esito!.incerto ? '~' : ''}{arrotonda(totali[n.key].valore)} / {arrotonda(ob.valore ?? 0)} {n.unita}</span>
         <small>
           {ob.tipo === 'min' ? 'Almeno' : 'Al massimo'} {arrotonda(ob.valore ?? 0)} {n.unita} ·
@@ -153,7 +154,7 @@
     {#if impostazioni.acqua.inHome && acquaEsito}
       {@const s = segnoEsito(acquaEsito)}
       <div class="esito">
-        <span class="nome"><span class="segno {s.classe}">{s.simbolo}</span> Acqua</span>
+        <span class="nome"><span class="segno {s.classe}"><SegnoEsito simbolo={s.simbolo} /></span> Acqua</span>
         <span class="num">{litri(acquaMl)} / {litri(impostazioni.acqua.obiettivoMl)} L</span>
         <small>Almeno {litri(impostazioni.acqua.obiettivoMl)} litri · <span class={s.classe}>{acquaEsito.testo}</span></small>
       </div>

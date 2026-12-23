@@ -1,6 +1,7 @@
 <script lang="ts">
   import { inVista } from '../lib/inVista';
   import CondividiPdf from './CondividiPdf.svelte';
+  import SegnoEsito from './SegnoEsito.svelte';
   import { addDays, giornoEData, giorniDellaSettimana, intervalloSettimana, localDayKey } from '../lib/date';
   import { acquaDelGiorno } from '../lib/db/acqua';
   import { db, type Impostazioni, type Voce } from '../lib/db/db';
@@ -197,7 +198,7 @@
             <td>{n.label}<small>{ob.tipo === 'min' ? 'almeno' : 'max'} {arrotonda(ob.valore ?? 0)} {n.unita}</small></td>
             {#each righe as r (r.giorno)}
               {@const e = segno(r, n.key)}
-              <td class="segno {classeSegno(e)}">{simbolo(e, r.futuro)}</td>
+              <td class="segno {classeSegno(e)}"><SegnoEsito simbolo={simbolo(e, r.futuro)} /></td>
             {/each}
             <td class="conto">{conto(n.key)}</td>
           </tr>
@@ -207,7 +208,7 @@
             <td>Acqua<small>almeno {litri(impostazioni.acqua.obiettivoMl)} L</small></td>
             {#each righe as r (r.giorno)}
               {@const e = segno(r, 'acqua')}
-              <td class="segno {classeSegno(e)}">{simbolo(e, r.futuro)}</td>
+              <td class="segno {classeSegno(e)}"><SegnoEsito simbolo={simbolo(e, r.futuro)} /></td>
             {/each}
             <td class="conto">{conto('acqua')}</td>
           </tr>
@@ -215,8 +216,8 @@
       </tbody>
     </table>
     <p class="piccolo">
-      <span class="ok">✓</span> obiettivo raggiunto · <span class="sotto">↓</span> minimo mancato ·
-      <span class="sopra">↑</span> limite superato · – niente segnato{#if conStime}{' '}· ~ dipende dalla stima del sushi{/if}
+      <span class="ok"><SegnoEsito simbolo="✓" /></span> obiettivo raggiunto · <span class="sotto"><SegnoEsito simbolo="↓" /></span> minimo mancato ·
+      <span class="sopra"><SegnoEsito simbolo="↑" /></span> limite superato · – niente segnato{#if conStime}{' '}· ~ dipende dalla stima del sushi{/if}
     </p>
   </section>
 
