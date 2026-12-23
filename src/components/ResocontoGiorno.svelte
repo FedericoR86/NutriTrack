@@ -49,16 +49,23 @@
   const fonti = $derived([...new Set(voci.map((v) => v.fonte))]);
 
   const litri = (ml: number) => (ml / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 });
-  /** nome corto e peso, senza "crudo" ambiguo (vedi nomeEPeso) */
-  function testoVoce(v: Voce): string {
+  /** nome corto, peso (colonna accanto al valore) e nota sotto il nome, senza "crudo" ambiguo (vedi nomeEPeso) */
+  function partiVoce(v: Voce): { nome: string; peso: string; nota: string } {
     if (v.stima) {
       const u = infoColonna.unita;
-      return `${v.nome} · ${v.stima.pezzi[0]}–${v.stima.pezzi[1]} pezzi (${arrotonda(v.stima.min[colonna])}–${arrotonda(v.stima.max[colonna])} ${u})`;
+      return {
+        nome: v.nome,
+        peso: `${v.stima.pezzi[0]}–${v.stima.pezzi[1]} pz`,
+        nota: `stima: ${arrotonda(v.stima.min[colonna])}–${arrotonda(v.stima.max[colonna])} ${u}`,
+      };
     }
     const alimenti = tuttiAlimenti();
     const { nome, primaDellaCottura } = nomeEPeso(v.nome, alimenti.find((a) => a.id === v.alimentoId), alimenti);
-    const peso = v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g${primaDellaCottura ? ' prima della cottura' : ''}`;
-    return `${nome.split(' (')[0]} · ${peso}`;
+    return {
+      nome: nome.split(' (')[0]!,
+      peso: v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g`,
+      nota: v.ml == null && primaDellaCottura ? 'peso prima della cottura' : '',
+    };
   }
   const valore = (x: number | null) => (x === null ? '—' : `${arrotonda(x)} ${infoColonna.unita}`);
   const titoloGiorno = $derived(
@@ -96,7 +103,8 @@
     </div>
     <p class="spiega">Tocca un nutriente per vederlo al posto delle kcal. Tocca di nuovo per tornare alle kcal.</p>
     <div class="riga intestazione">
-      <span>Alimento · peso</span>
+      <span>Alimento</span>
+      <span>Peso</span>
       <span style:color={scelto ? infoColonna.colore : undefined}>{infoColonna.label}</span>
     </div>
 
@@ -105,14 +113,17 @@
         <div class="riga pasto-testa">
           <span>{p.label}</span>
           {#if p.voci.length}
+            <span></span>
             <span style:color={scelto ? infoColonna.colore : undefined}>{p.parziale ? 'almeno ' : ''}{valore(p.totale)}</span>
           {/if}
         </div>
         {#if p.voci.length}
           <ul>
             {#each p.voci as v (v.id)}
+              {@const t = partiVoce(v)}
               <li class="riga">
-                <span>{testoVoce(v)}</span>
+                <span>{t.nome}{#if t.nota}<small class="nota">{t.nota}</small>{/if}</span>
+                <span class="peso">{t.peso}</span>
                 <span class="col" style:color={scelto ? infoColonna.colore : undefined}>{v.stima ? '~' : ''}{valore(valoreVoce(v, colonna))}</span>
               </li>
             {/each}
@@ -273,9 +284,10 @@
     font-size: 0.75rem;
     color: var(--muted);
   }
+  /* tre colonne: alimento | peso | valore, così i grammi stanno in colonna vicino alle kcal */
   .riga {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 4.2rem 5.8rem;
     gap: 0.5rem;
     align-items: baseline;
     font-variant-numeric: tabular-nums;
@@ -312,6 +324,14 @@
   li .col {
     color: var(--muted);
     font-weight: 600;
+  }
+  .peso {
+    color: var(--muted);
+  }
+  .nota {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
   }
   .vuoto {
     margin: 0.3rem 0 0;

@@ -82,14 +82,22 @@
 
   const litri = (ml: number) => (ml / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 });
   const valore = (x: number | null) => (x === null ? '—' : `${arrotonda(x)} ${infoColonna.unita}`);
-  function testoVoce(v: Voce): string {
+  /** nome corto, peso (colonna accanto al valore) e nota sotto il nome, come nella vista Giorno */
+  function partiVoce(v: Voce): { nome: string; peso: string; nota: string } {
     if (v.stima) {
-      return `${v.nome} · ${v.stima.pezzi[0]}–${v.stima.pezzi[1]} pezzi (${arrotonda(v.stima.min[colonna])}–${arrotonda(v.stima.max[colonna])} ${infoColonna.unita})`;
+      return {
+        nome: v.nome,
+        peso: `${v.stima.pezzi[0]}–${v.stima.pezzi[1]} pz`,
+        nota: `stima: ${arrotonda(v.stima.min[colonna])}–${arrotonda(v.stima.max[colonna])} ${infoColonna.unita}`,
+      };
     }
     const alimenti = tuttiAlimenti();
     const { nome, primaDellaCottura } = nomeEPeso(v.nome, alimenti.find((a) => a.id === v.alimentoId), alimenti);
-    const peso = v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g${primaDellaCottura ? ' prima della cottura' : ''}`;
-    return `${nome.split(' (')[0]} · ${peso}`;
+    return {
+      nome: nome.split(' (')[0]!,
+      peso: v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g`,
+      nota: v.ml == null && primaDellaCottura ? 'peso prima della cottura' : '',
+    };
   }
   function apri(g: string) {
     aperti = aperti.includes(g) ? aperti.filter((x) => x !== g) : [...aperti, g];
@@ -147,12 +155,15 @@
                 <div class="pasto">
                   <div class="riga pasto-testa">
                     <span>{p.label}</span>
-                    {#if p.voci.length}<span style:color={colore}>{p.parziale ? 'almeno ' : ''}{valore(p.totale)}</span>{/if}
+                    {#if p.voci.length}<span></span><span style:color={colore}>{p.parziale ? 'almeno ' : ''}{valore(p.totale)}</span>{/if}
                   </div>
                   {#if p.voci.length}
                     <ul>
                       {#each p.voci as v (v.id)}
-                        <li class="riga"><span>{testoVoce(v)}</span><span class="col" style:color={colore}>{v.stima ? '~' : ''}{valore(valoreVoce(v, colonna))}</span></li>
+                        {@const t = partiVoce(v)}
+                        <li class="riga">
+                          <span>{t.nome}{#if t.nota}<small class="nota">{t.nota}</small>{/if}</span>
+                          <span class="peso">{t.peso}</span><span class="col" style:color={colore}>{v.stima ? '~' : ''}{valore(valoreVoce(v, colonna))}</span></li>
                       {/each}
                     </ul>
                   {:else}
@@ -428,12 +439,21 @@
     padding: 0.2rem 0 0.2rem 0.8rem;
     border-left: 2px solid var(--border);
   }
+  /* tre colonne: alimento | peso | valore, come nella vista Giorno */
   .riga {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 4rem 5.6rem;
     gap: 0.5rem;
     align-items: baseline;
     font-variant-numeric: tabular-nums;
+  }
+  .peso {
+    color: var(--muted);
+  }
+  .nota {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
   }
   .riga > :not(:first-child) {
     text-align: right;
