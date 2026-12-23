@@ -46,7 +46,6 @@
   const colonna = $derived(scelto ?? 'kcal');
   const infoColonna = $derived(infoNutriente(colonna));
   const pasti = $derived(riepilogoPasti(voci, colonna));
-  const fonti = $derived([...new Set(voci.map((v) => v.fonte))]);
 
   const litri = (ml: number) => (ml / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 });
   /** nome corto, peso (colonna accanto al valore) e nota sotto il nome, senza "crudo" ambiguo (vedi nomeEPeso) */
@@ -166,11 +165,8 @@
     {/if}
   </section>
 
+  <!-- l'elenco delle fonti per alimento è nel PDF; la citazione generale in Altro → Fonti dei dati -->
   <CondividiPdf giorni={[{ giorno, voci, acquaMl }]} {impostazioni} />
-
-  {#if fonti.length}
-    <p class="piccolo">Valori dall'archivio dell'app: {fonti.join(' · ')}.</p>
-  {/if}
 {/if}
 
 <style>

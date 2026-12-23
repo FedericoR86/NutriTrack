@@ -60,7 +60,6 @@
   const conObiettivo = $derived(
     NUTRIENTI_HOME.filter((n) => esitoObiettivo(0, impostazioni.obiettivi[n.key], n.unita, true) !== null),
   );
-  const fonti = $derived([...new Set(righe.flatMap((r) => r.voci.map((v) => v.fonte)))]);
   const settimanaVuota = $derived(righe.length > 0 && righe.every((r) => r.vuoto));
 
   /** ✓ / ↓ / ↑ / – per un nutriente (o l'acqua) in un giorno */
@@ -222,11 +221,8 @@
     </p>
   </section>
 
+  <!-- l'elenco delle fonti per alimento è nel PDF; la citazione generale in Altro → Fonti dei dati -->
   <CondividiPdf giorni={dati} {impostazioni} />
-
-  {#if fonti.length}
-    <p class="piccolo">Valori dall'archivio dell'app: {fonti.join(' · ')}.</p>
-  {/if}
 {/if}
 
 <style>
