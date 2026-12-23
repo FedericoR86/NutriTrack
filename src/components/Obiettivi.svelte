@@ -74,8 +74,8 @@
 <h1>Obiettivi</h1>
 
 <label class="principale">
-  <span>Nutriente in evidenza</span>
-  <small>Il numero grande in cima alla home.</small>
+  <span class="titolo">Nutriente in evidenza</span>
+  <small>Schermata home</small>
   <select value={impostazioni.principale} onchange={(e) => aggiorna((imp) => (imp.principale = (e.currentTarget as HTMLSelectElement).value as ChiaveHome))}>
     {#each NUTRIENTI_HOME as n (n.key)}
       <option value={n.key}>{n.label}</option>
@@ -84,13 +84,13 @@
 </label>
 
 <h2 class="con-info">
-  Cosa vuoi vedere nella home
+  Nutrienti e obiettivi Home
   <button type="button" class="info" aria-label="Spiegazione" onclick={() => finestraInfo?.showModal()}>i</button>
 </h2>
 
 <!-- finestra che si apre dalla "i": un tocco fuori o su "Ho capito" la chiude -->
 <dialog bind:this={finestraInfo} class="finestra" onclick={(e) => e.target === finestraInfo && finestraInfo.close()}>
-  <h3>Cosa vuoi vedere nella home</h3>
+  <h3>Nutrienti e obiettivi Home</h3>
   <p>Gli altri nutrienti restano disponibili nella pagina di dettaglio. Tocca un nutriente per cambiare l'obiettivo.</p>
   <p class="muted nota">I valori iniziali sono solo esempi per la prova, non consigli: mettili tu.</p>
   <form method="dialog"><button class="chiudi">Ho capito</button></form>
@@ -273,6 +273,11 @@
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
+  }
+  /* stesso stile del titolo "Nutrienti e obiettivi Home" (h2) */
+  .principale .titolo {
+    font-size: 1.1rem;
+    font-weight: 700;
   }
   .principale small {
     color: var(--muted);
