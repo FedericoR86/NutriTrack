@@ -124,7 +124,7 @@ export function estremi(voci: ConStima[], k: ChiaveHome): { min: number; max: nu
 
 /**
  * Esito dell'obiettivo tenendo conto delle stime: se al minimo e al massimo l'esito cambia,
- * non si può dire ✓ o ✗ → `incerto`.
+ * non si può dire ✓, ↓ o ↑ → `incerto`.
  */
 export function esitoConStime(
   voci: ConStima[],

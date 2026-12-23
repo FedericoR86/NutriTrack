@@ -6,7 +6,7 @@
   import { vociDelGiorno } from '../lib/db/diario';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
-  import { esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../lib/resoconto';
+  import { esitoObiettivo, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../lib/resoconto';
   import { esitoConStime } from '../lib/stime';
 
   let { impostazioni }: { impostazioni: Impostazioni } = $props();
@@ -139,9 +139,10 @@
     <h2>Obiettivi</h2>
     {#each conObiettivo as { n, esito } (n.key)}
       {@const ob = impostazioni.obiettivi[n.key]}
-      {@const classe = esito!.incerto ? 'forse' : esito!.ok ? 'ok' : 'no'}
+      {@const s = segnoEsito(esito!)}
+      {@const classe = esito!.incerto ? 'forse' : s.classe}
       <div class="esito">
-        <span class="nome"><span class={classe}>{esito!.incerto ? '~' : esito!.ok ? '✓' : '✗'}</span> {n.label}</span>
+        <span class="nome"><span class="segno {classe}">{esito!.incerto ? '~' : s.simbolo}</span> {n.label}</span>
         <span class="num">{esito!.incerto ? '~' : ''}{arrotonda(totali[n.key].valore)} / {arrotonda(ob.valore ?? 0)} {n.unita}</span>
         <small>
           {ob.tipo === 'min' ? 'Almeno' : 'Al massimo'} {arrotonda(ob.valore ?? 0)} {n.unita} ·
@@ -151,10 +152,11 @@
       </div>
     {/each}
     {#if impostazioni.acqua.inHome && acquaEsito}
+      {@const s = segnoEsito(acquaEsito)}
       <div class="esito">
-        <span class="nome"><span class={acquaEsito.ok ? 'ok' : 'no'}>{acquaEsito.ok ? '✓' : '✗'}</span> Acqua</span>
+        <span class="nome"><span class="segno {s.classe}">{s.simbolo}</span> Acqua</span>
         <span class="num">{litri(acquaMl)} / {litri(impostazioni.acqua.obiettivoMl)} L</span>
-        <small>Almeno {litri(impostazioni.acqua.obiettivoMl)} litri · <span class={acquaEsito.ok ? 'ok' : 'no'}>{acquaEsito.testo}</span></small>
+        <small>Almeno {litri(impostazioni.acqua.obiettivoMl)} litri · <span class={s.classe}>{acquaEsito.testo}</span></small>
       </div>
     {/if}
     {#if senzaObiettivo.length}
@@ -243,8 +245,18 @@
   .ok {
     color: #1f9e74;
   }
-  .no {
-    color: #d4547f;
+  /* ↓ minimo mancato: giallo · ↑ limite superato: rosso */
+  .sotto {
+    color: var(--giallo);
+  }
+  .sopra {
+    color: var(--rosso);
+  }
+  .segno {
+    display: inline-block;
+    min-width: 1em;
+    font-weight: 700;
+    text-align: center;
   }
   .forse {
     color: #e8892b;

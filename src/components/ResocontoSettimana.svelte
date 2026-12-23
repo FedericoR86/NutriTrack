@@ -7,7 +7,7 @@
   import { vociDelGiorno } from '../lib/db/diario';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
-  import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../lib/resoconto';
+  import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../lib/resoconto';
   import { esitoConStime } from '../lib/stime';
 
   let { impostazioni }: { impostazioni: Impostazioni } = $props();
@@ -63,7 +63,7 @@
   const fonti = $derived([...new Set(righe.flatMap((r) => r.voci.map((v) => v.fonte)))]);
   const settimanaVuota = $derived(righe.length > 0 && righe.every((r) => r.vuoto));
 
-  /** ✓ / ✗ / – per un nutriente (o l'acqua) in un giorno */
+  /** ✓ / ↓ / ↑ / – per un nutriente (o l'acqua) in un giorno */
   function segno(r: (typeof righe)[number], k: ChiaveHome | 'acqua') {
     if (r.vuoto || r.futuro) return null;
     if (k === 'acqua') return esitoObiettivo(r.acquaMl, { tipo: 'min', valore: impostazioni.acqua.obiettivoMl }, 'ml', true);
@@ -72,8 +72,9 @@
   }
   /** "~" quando l'esito dipende dalla stima del sushi */
   const incerto = (e: ReturnType<typeof segno>) => !!e && 'incerto' in e && e.incerto;
-  const classeSegno = (e: ReturnType<typeof segno>) => (e ? (incerto(e) ? 'forse' : e.ok ? 'ok' : 'no') : 'neutro');
-  const simbolo = (e: ReturnType<typeof segno>, futuro: boolean) => (e ? (incerto(e) ? '~' : e.ok ? '✓' : '✗') : futuro ? '' : '–');
+  const classeSegno = (e: ReturnType<typeof segno>) => (e ? (incerto(e) ? 'forse' : segnoEsito(e).classe) : 'neutro');
+  const simbolo = (e: ReturnType<typeof segno>, futuro: boolean) =>
+    e ? (incerto(e) ? '~' : segnoEsito(e).simbolo) : futuro ? '' : '–';
   function conto(k: ChiaveHome | 'acqua') {
     const esiti = righe.map((r) => segno(r, k)).filter((e) => e !== null);
     return `${esiti.filter((e) => e!.ok && !incerto(e)).length}/${esiti.length}`;
@@ -215,7 +216,8 @@
       </tbody>
     </table>
     <p class="piccolo">
-      ✓ obiettivo raggiunto · ✗ mancato o superato · – niente segnato{#if conStime}{' '}· ~ dipende dalla stima del sushi{/if}. A destra: in quanti giorni segnati l'hai raggiunto.
+      <span class="ok">✓</span> obiettivo raggiunto · <span class="sotto">↓</span> minimo mancato ·
+      <span class="sopra">↑</span> limite superato · – niente segnato{#if conStime}{' '}· ~ dipende dalla stima del sushi{/if}. A destra: in quanti giorni segnati l'hai raggiunto.
       {#if giorni.includes(oggi)}Oggi conta come gli altri giorni anche se non è ancora finito.{/if}
     </p>
   </section>
@@ -281,8 +283,12 @@
   .ok {
     color: #1f9e74;
   }
-  .no {
-    color: #d4547f;
+  /* ↓ minimo mancato: giallo · ↑ limite superato: rosso */
+  .sotto {
+    color: var(--giallo);
+  }
+  .sopra {
+    color: var(--rosso);
   }
   .forse {
     color: #e8892b;

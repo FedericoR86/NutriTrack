@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Voce } from '../src/lib/db/db';
 import type { Nutrienti } from '../src/lib/foods/types';
 import { ALIMENTI } from '../src/lib/foods';
-import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../src/lib/resoconto';
+import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../src/lib/resoconto';
 
 const n = (p: Partial<Nutrienti>): Nutrienti => ({
   kcal: 100, proteine: 10, carboidrati: 10, zuccheri: 5, grassi: 5, fibra: 2, sodio: 100, ...p,
@@ -14,12 +14,18 @@ const voce = (pasto: Voce['pasto'], grammi: number, per100g: Nutrienti): Voce =>
 
 describe('resoconto del giorno', () => {
   it('esito degli obiettivi: minimi, limiti, passato e presente', () => {
-    expect(esitoObiettivo(72, { tipo: 'min', valore: 100 }, 'g', true)).toEqual({ ok: false, testo: 'mancavano 28 g' });
-    expect(esitoObiettivo(72, { tipo: 'min', valore: 100 }, 'g', false)).toEqual({ ok: false, testo: 'mancano 28 g' });
-    expect(esitoObiettivo(100, { tipo: 'min', valore: 100 }, 'g', true)).toEqual({ ok: true, testo: 'raggiunto' });
-    expect(esitoObiettivo(1500, { tipo: 'max', valore: 2200 }, 'kcal', true)).toEqual({ ok: true, testo: 'entro il limite' });
-    expect(esitoObiettivo(56, { tipo: 'max', valore: 50 }, 'g', true)).toEqual({ ok: false, testo: 'superato di 6 g' });
+    expect(esitoObiettivo(72, { tipo: 'min', valore: 100 }, 'g', true)).toEqual({ ok: false, testo: 'mancavano 28 g', verso: 'sotto' });
+    expect(esitoObiettivo(72, { tipo: 'min', valore: 100 }, 'g', false)).toEqual({ ok: false, testo: 'mancano 28 g', verso: 'sotto' });
+    expect(esitoObiettivo(100, { tipo: 'min', valore: 100 }, 'g', true)).toEqual({ ok: true, testo: 'raggiunto', verso: null });
+    expect(esitoObiettivo(1500, { tipo: 'max', valore: 2200 }, 'kcal', true)).toEqual({ ok: true, testo: 'entro il limite', verso: null });
+    expect(esitoObiettivo(56, { tipo: 'max', valore: 50 }, 'g', true)).toEqual({ ok: false, testo: 'superato di 6 g', verso: 'sopra' });
     expect(esitoObiettivo(10, { tipo: 'nessuno', valore: null }, 'g', true)).toBeNull();
+  });
+
+  it('simboli: ✓ raggiunto, ↓ minimo mancato, ↑ limite superato', () => {
+    expect(segnoEsito(esitoObiettivo(100, { tipo: 'min', valore: 100 }, 'g', true)!)).toEqual({ simbolo: '✓', classe: 'ok' });
+    expect(segnoEsito(esitoObiettivo(72, { tipo: 'min', valore: 100 }, 'g', true)!)).toEqual({ simbolo: '↓', classe: 'sotto' });
+    expect(segnoEsito(esitoObiettivo(56, { tipo: 'max', valore: 50 }, 'g', true)!)).toEqual({ simbolo: '↑', classe: 'sopra' });
   });
 
   it('pasti: totale e quota del nutriente scelto', () => {

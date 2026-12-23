@@ -2,10 +2,18 @@ import { PASTI, type Pasto, type Voce } from './db/db';
 import type { Alimento } from './foods/types';
 import { arrotonda, calcolaTotali, valore100g, type ChiaveHome, type ObiettivoNutriente } from './nutrients';
 
-/** Esito di un obiettivo a fine giornata: ✓ / ✗ e una frase chiara. */
+/** Esito di un obiettivo a fine giornata: ✓ / ↓ / ↑ e una frase chiara. */
 export interface Esito {
   ok: boolean;
   testo: string;
+  /** se non è ok: 'sotto' = minimo mancato (↓ giallo), 'sopra' = limite superato (↑ rosso) */
+  verso: 'sotto' | 'sopra' | null;
+}
+
+/** Simbolo e classe di colore di un esito: ✓ raggiunto, ↓ mancato (giallo), ↑ superato (rosso). */
+export function segnoEsito(e: Esito): { simbolo: string; classe: 'ok' | 'sotto' | 'sopra' } {
+  if (e.ok || !e.verso) return { simbolo: '✓', classe: 'ok' };
+  return e.verso === 'sotto' ? { simbolo: '↓', classe: 'sotto' } : { simbolo: '↑', classe: 'sopra' };
 }
 
 /**
@@ -17,10 +25,12 @@ export function esitoObiettivo(valore: number, ob: ObiettivoNutriente,unita: str
   const diff = ob.valore - valore;
   if (ob.tipo === 'min') {
     return diff <= 0
-      ? { ok: true, testo: 'raggiunto' }
-      : { ok: false, testo: `${passato ? 'mancavano' : 'mancano'} ${arrotonda(diff)} ${unita}` };
+      ? { ok: true, testo: 'raggiunto', verso: null }
+      : { ok: false, testo: `${passato ? 'mancavano' : 'mancano'} ${arrotonda(diff)} ${unita}`, verso: 'sotto' };
   }
-  return diff >= 0 ? { ok: true, testo: 'entro il limite' } : { ok: false, testo: `superato di ${arrotonda(-diff)} ${unita}` };
+  return diff >= 0
+    ? { ok: true, testo: 'entro il limite', verso: null }
+    : { ok: false, testo: `superato di ${arrotonda(-diff)} ${unita}`, verso: 'sopra' };
 }
 
 /** Valore di un nutriente in una voce; null se l'archivio non ha il dato. */
