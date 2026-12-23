@@ -6,7 +6,7 @@
   import { vociDelGiorno } from '../lib/db/diario';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
-  import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../lib/resoconto';
+  import { esitoObiettivo, nomeEPeso, riepilogoPasti, valoreVoce } from '../lib/resoconto';
   import { esitoConStime } from '../lib/stime';
 
   let { impostazioni }: { impostazioni: Impostazioni } = $props();
@@ -128,10 +128,6 @@
               </li>
             {/each}
           </ul>
-          <div class="riga-quota">
-            <div class="quota" aria-hidden="true"><div style:width="{p.quota}%"></div></div>
-            <small>{p.quota}% {DEL_NUTRIENTE[colonna]} del giorno</small>
-          </div>
         {:else}
           <p class="vuoto">Niente segnato</p>
         {/if}
@@ -337,28 +333,5 @@
     margin: 0.3rem 0 0;
     font-size: 0.9rem;
     color: var(--muted);
-  }
-  .riga-quota {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 0.45rem;
-  }
-  .quota {
-    flex: 1;
-    height: 5px;
-    border-radius: 99px;
-    background: var(--track);
-    overflow: hidden;
-  }
-  .quota div {
-    height: 100%;
-    background: #e8892b;
-    transition: width 0.3s;
-  }
-  .riga-quota small {
-    font-size: 0.8rem;
-    color: var(--muted);
-    white-space: nowrap;
   }
 </style>
