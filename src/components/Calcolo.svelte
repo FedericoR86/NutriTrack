@@ -2,13 +2,24 @@
   import Info from './Info.svelte';
   import MieiProdotti from './MieiProdotti.svelte';
   import { relativeDayLabel } from '../lib/date';
-  import type { Impostazioni, Voce } from '../lib/db/db';
+  import { PASTI, type Impostazioni, type Pasto, type Voce } from '../lib/db/db';
   import { fonteBreve, searchFoods, type Alimento } from '../lib/foods';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { quantitaPer } from '../lib/inverso';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
 
-  let { giorno, voci, impostazioni }: { giorno: string; voci: Voce[]; impostazioni: Impostazioni } = $props();
+  let {
+    giorno,
+    voci,
+    impostazioni,
+    onAggiungi,
+  }: {
+    giorno: string;
+    voci: Voce[];
+    impostazioni: Impostazioni;
+    /** mette nel diario il risultato del calcolo, nel pasto scelto */
+    onAggiungi: (pasto: Pasto, riga: { alimento: Alimento; grammi: number; ml: number | null; testo: string }) => void;
+  } = $props();
 
   const totali = $derived(calcolaTotali(voci));
   const giornoTesto = $derived(relativeDayLabel(giorno).toLowerCase());
@@ -40,10 +51,25 @@
   function scegli(a: Alimento) {
     alimento = a;
     cerca = '';
+    sceltaPasto = false;
   }
   function cambiaNutriente(k: ChiaveHome) {
     nutriente = k;
     valore = valoreIniziale(k);
+  }
+
+  // ---- "Aggiungi al diario": prima si sceglie il pasto ----
+  let sceltaPasto = $state(false);
+  /** la stessa quantità che si legge a schermo (139 g, 4,5 g), così nel diario c'è quello che hai visto */
+  const comeMostrato = (x: number) => (Math.abs(x) >= 10 ? Math.round(x) : Math.round(x * 10) / 10); // come arrotonda()
+  function aggiungi(pasto: Pasto) {
+    if (!alimento || risultato?.tipo !== 'ok') return;
+    onAggiungi(pasto, {
+      alimento,
+      grammi: comeMostrato(risultato.grammi),
+      ml: risultato.ml === null ? null : comeMostrato(risultato.ml),
+      testo: `Calcola: ${arrotonda(valore!)} ${info.unita === 'kcal' ? 'kcal' : `g di ${info.label.toLowerCase()}`}`,
+    });
   }
   const nomeMinuscolo = (a: Alimento) => a.nome.charAt(0).toLowerCase() + a.nome.slice(1);
   /** singolare/plurale sul numero come viene mostrato (0,95 → "1" → "pezzo") */
@@ -67,7 +93,7 @@
       Esempio: oggi ti mancano 100 kcal e vuoi mangiare delle noci. Scegli "Noci (sgusciate)", scrivi 100 kcal:
       puoi mangiarne circa 14 g per arrivarci senza superarle.
     </p>
-    <p class="piccola">È solo un calcolo: non salva niente nel diario.</p>
+    <p class="piccola">Il calcolo da solo non salva niente. Se vuoi mangiarlo, tocca <strong>"Aggiungi al diario"</strong> e scegli il pasto.</p>
   </Info>
 </h1>
 
@@ -136,9 +162,22 @@
         {/each}
       </ul>
       <p class="muted nota">
-        Valori per 100 g: {fonteBreve(alimento)}.
-        È un calcolo indicativo, non viene salvato nel diario.
+        Valori per 100 g: {fonteBreve(alimento)}. È un calcolo indicativo.
       </p>
+
+      {#if !sceltaPasto}
+        <button type="button" class="aggiungi" onclick={() => (sceltaPasto = true)}>+ Aggiungi al diario</button>
+      {:else}
+        <div class="pasti" role="group" aria-label="In quale pasto?">
+          <p><strong>In quale pasto?</strong> <span class="muted">({giornoTesto})</span></p>
+          <div class="scelte-pasto">
+            {#each PASTI as p (p.key)}
+              <button type="button" onclick={() => aggiungi(p.key)}>{p.label}</button>
+            {/each}
+          </div>
+          <button type="button" class="link" onclick={() => (sceltaPasto = false)}>Annulla</button>
+        </div>
+      {/if}
     {:else if risultato.tipo === 'zero'}
       <p>{alimento.nome} non contiene {info.label.toLowerCase()}: nessuna quantità ti fa arrivare a {arrotonda(valore!)} {info.unita}.</p>
     {:else}
@@ -262,5 +301,36 @@
   }
   .valori li.evidenza {
     font-weight: 700;
+  }
+  .aggiungi {
+    width: 100%;
+    margin-top: 0.8rem;
+    padding: 0.7rem;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pasti {
+    margin-top: 0.8rem;
+  }
+  .scelte-pasto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.2rem 0 0.6rem;
+  }
+  .scelte-pasto button {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
   }
 </style>

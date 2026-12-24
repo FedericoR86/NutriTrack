@@ -260,7 +260,8 @@
   {:else if vista === 'obiettivi'}
     <Obiettivi {impostazioni} onCambia={cambiaImpostazioni} onTuttiNutrienti={() => vai('nutrienti')} />
   {:else if vista === 'calcolo'}
-    <Calcolo {giorno} {voci} {impostazioni} />
+    <Calcolo {giorno} {voci} {impostazioni}
+      onAggiungi={(p, r) => salvaVoci(p, [{ ...r, stimato: false }])} />
   {:else if vista === 'impostazioni'}
     <Impostazioni {persistente} {messaggioDati} onEsporta={esporta} onImporta={importa} />
   {/if}
