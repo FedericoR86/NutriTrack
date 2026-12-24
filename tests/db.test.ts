@@ -10,6 +10,7 @@ import {
   modificaQuantita,
   pastoPerOra,
   salvaImpostazioni,
+  spostaVoce,
   vociDelGiorno,
 } from '../src/lib/db/diario';
 import { creaBackup, ripristinaBackup, validaBackup } from '../src/lib/db/backup';
@@ -137,6 +138,17 @@ describe('dati della versione 1 (ml contati come grammi)', () => {
     expect(validaBackup(file)).toEqual([]);
     await ripristinaBackup(db, file as never);
     controlla(await db.voci.orderBy('id').toArray());
+  });
+});
+
+describe('spostare una voce', () => {
+  it('cambia solo il pasto, i grammi e i valori restano', async () => {
+    const id = await aggiungiVoce(db, { ...base, pasto: 'spuntini', alimento: banana, grammi: 118 });
+    const prima = (await vociDelGiorno(db, base.giorno))[0]!;
+    await spostaVoce(db, id, 'cena');
+    const dopo = (await vociDelGiorno(db, base.giorno))[0]!;
+    expect(dopo).toEqual({ ...prima, pasto: 'cena' });
+    await expect(spostaVoce(db, 9999, 'cena')).rejects.toThrow();
   });
 });
 

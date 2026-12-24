@@ -1,5 +1,6 @@
 <script lang="ts">
   import { inVista } from '../lib/inVista';
+  import { trascina } from '../lib/trascina';
   import { relativeDayLabel, shortItalianDate } from '../lib/date';
   import { PASTI, type Impostazioni, type Pasto, type Voce } from '../lib/db/db';
   import { ALIMENTI } from '../lib/foods';
@@ -27,6 +28,7 @@
     onCodice,
     onModificaQuantita,
     onElimina,
+    onSposta,
     onTuttiNutrienti,
   }: {
     giorno: string;
@@ -42,6 +44,8 @@
     /** valore nell'unità della voce: ml per le voci in millilitri, altrimenti grammi */
     onModificaQuantita: (id: number, valore: number) => void;
     onElimina: (id: number) => void;
+    /** la voce passa a un altro pasto dello stesso giorno */
+    onSposta: (id: number, pasto: Pasto) => void;
     onTuttiNutrienti: () => void;
   } = $props();
 
@@ -212,7 +216,7 @@
   {#each PASTI as p (p.key)}
     {@const lista = vociPasto(p.key)}
     {@const tot = calcolaTotali(lista)}
-    <div class="pasto">
+    <div class="pasto" data-pasto={p.key}>
       <button type="button" class="testa-pasto" aria-expanded={aperto === p.key} onclick={() => (aperto = aperto === p.key ? null : p.key)}>
         <span>
           <strong>{p.label}</strong>
@@ -230,7 +234,7 @@
         <ul class="voci" use:inVista={'.pasto'}>
           {#each lista as v (v.id)}
             {@const pv = valoreVoce(v, principale.key)}
-            <li>
+            <li class="voce" use:trascina={{ nome: v.nome.split(',')[0]!, pasto: p.key, onLascia: (dove) => onSposta(v.id!, dove) }}>
               {#if v.stima}
                 <div class="nome-voce">
                   <span>{v.nome} <span class="stimato">stima</span></span>
@@ -507,6 +511,42 @@
     border: none;
     color: var(--muted);
     cursor: pointer;
+  }
+  /* ---- trascinamento (vedi lib/trascina.ts) ---- */
+  .voce {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .voce:global(.trascinata) {
+    opacity: 0.35;
+  }
+  .pasto:global(.lascia-qui) {
+    border-radius: 10px;
+    outline: 2px dashed var(--accent);
+    outline-offset: 2px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  :global(body.trascinando) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  :global(.fantasma-trascina) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    max-width: 70vw;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   }
   .vuoto {
     color: var(--muted);

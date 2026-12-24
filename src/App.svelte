@@ -18,6 +18,7 @@
     modificaQuantita,
     pastoPerOra,
     salvaImpostazioni,
+    spostaVoce,
     vociDelGiorno,
   } from './lib/db/diario';
   import type { Alimento } from './lib/foods';
@@ -242,6 +243,7 @@
       }}
       onModificaQuantita={(id, q) => azione(() => modificaQuantita(db, id, q))}
       onElimina={(id) => azione(() => eliminaVoce(db, id))}
+      onSposta={(id, p) => azione(() => spostaVoce(db, id, p))}
       onTuttiNutrienti={() => vai('nutrienti')}
     />
   {:else if vista === 'inserimento'}

@@ -96,6 +96,12 @@ export function eliminaVoce(db: NutriDB, id: number): Promise<void> {
   return db.voci.delete(id);
 }
 
+/** Sposta una voce in un altro pasto dello stesso giorno: grammi e valori restano gli stessi. */
+export async function spostaVoce(db: NutriDB, id: number, pasto: Pasto): Promise<void> {
+  const n = await db.voci.update(id, { pasto });
+  if (n === 0 && !(await db.voci.get(id))) throw new Error(`Voce ${id} non trovata`);
+}
+
 export async function leggiImpostazioni(db: NutriDB): Promise<Impostazioni> {
   const salvate = await db.impostazioni.get('utente');
   if (!salvate) return structuredClone(IMPOSTAZIONI_INIZIALI);
