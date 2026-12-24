@@ -1,6 +1,27 @@
 <script lang="ts">
   // Funzionamento senza internet: registra il service worker e avvisa quando c'è una versione nuova.
   import { registerSW } from 'virtual:pwa-register';
+  import { CHIAVE_NOVITA, novitaDaMostrare } from '../lib/novita';
+
+  // dopo un aggiornamento: le novità si mostrano una volta, finché non si tocca "Ok"
+  const leggiVista = () => {
+    try {
+      return localStorage.getItem(CHIAVE_NOVITA);
+    } catch {
+      return null;
+    }
+  };
+  let novita = $state(novitaDaMostrare(leggiVista()));
+  function chiudiNovita() {
+    if (novita) {
+      try {
+        localStorage.setItem(CHIAVE_NOVITA, novita.id);
+      } catch {
+        /* senza memoria del browser le novità torneranno alla prossima apertura */
+      }
+    }
+    novita = null;
+  }
 
   let nuovaVersione = $state(false);
   let prontaOffline = $state(false);
@@ -34,6 +55,14 @@
     <button type="button" class="si" onclick={() => aggiorna?.(true)}>Aggiorna</button>
     <button type="button" class="no" aria-label="Più tardi" onclick={() => (nuovaVersione = false)}>✕</button>
   </div>
+{:else if novita}
+  <div class="avviso aggiornamento novita" role="dialog" aria-label="Novità dell'aggiornamento">
+    <strong>✓ App aggiornata: ecco le novità</strong>
+    <ul>
+      {#each novita.voci as v (v)}<li>{v}</li>{/each}
+    </ul>
+    <button type="button" class="si" onclick={chiudiNovita}>Ok</button>
+  </div>
 {:else if prontaOffline}
   <div class="avviso aggiornamento" role="status"><span>✓ NutriTrack ora funziona anche senza internet</span></div>
 {/if}
@@ -41,9 +70,10 @@
 <style>
   .avviso {
     position: fixed;
+    /* al centro dello schermo */
     left: 50%;
-    bottom: calc(4.8rem + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
+    top: 50%;
+    transform: translate(-50%, -50%);
     z-index: 20;
     display: flex;
     align-items: center;
@@ -56,6 +86,28 @@
     color: var(--bg);
     font-size: 0.9rem;
     box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  }
+  /* finestra delle novità: in colonna, testo a sinistra, "Ok" in fondo */
+  .novita {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    width: min(calc(100vw - 2rem), 360px);
+    padding: 1rem 1.1rem;
+    border-radius: 16px;
+    line-height: 1.35;
+  }
+  .novita ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+  .novita li + li {
+    margin-top: 0.35rem;
+  }
+  .novita .si {
+    align-self: center;
+    min-width: 7rem;
+    margin-top: 0.3rem;
   }
   .si {
     padding: 0.4rem 0.9rem;

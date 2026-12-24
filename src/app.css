@@ -717,6 +717,11 @@
   border-radius: 16px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
+/* finestra delle novità dopo l'aggiornamento: più spazio, è un testo da leggere */
+:root[data-tema='quaderno'] .aggiornamento.novita,
+:root[data-tema='lavagna'] .aggiornamento.novita {
+  padding: 1.2rem 1.3rem 1.1rem;
+}
 :root[data-tema='quaderno'] .aggiornamento .si,
 :root[data-tema='lavagna'] .aggiornamento .si,
 :root[data-tema='bosco'] .aggiornamento .si {
