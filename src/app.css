@@ -33,7 +33,7 @@
   }
 }
 
-/* ===== Tema "Bosco": verde scuro, sempre scuro, barre luminose =====
+/* ===== Tema "Notturno" (nome tecnico 'bosco', così chi l'ha già scelto lo ritrova): verde scuro, sempre scuro, barre luminose =====
    Il tema originale è quello qui sopra e non va toccato. */
 :root[data-tema='bosco'] {
   color-scheme: dark;
@@ -661,7 +661,7 @@
 }
 
 /* ===== Finestre "Vuoi uscire da NutriTrack?" e spiegazioni ⓘ nei tre temi ===== */
-/* Bosco: come il riquadro delle proteine (bordo dorato-oliva, verde scuro) */
+/* Notturno: come il riquadro delle proteine (bordo dorato-oliva, verde scuro) */
 :root[data-tema='bosco'] .finestra-uscita,
 :root[data-tema='bosco'] section.codice,
 :root[data-tema='bosco'] dialog.finestra {

@@ -5,7 +5,7 @@
  */
 export const TEMI = [
   { key: 'originale', label: 'Originale' },
-  { key: 'bosco', label: 'Bosco (verde scuro)' },
+  { key: 'bosco', label: 'Notturno (verde scuro)' },
   { key: 'quaderno', label: 'Quaderno (crema)' },
   { key: 'lavagna', label: 'Lavagna (gesso)' },
 ] as const;

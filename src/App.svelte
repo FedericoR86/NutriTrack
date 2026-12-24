@@ -431,7 +431,7 @@
   .schede button.attiva span {
     filter: none;
   }
-  /* Icone a linee: si vedono solo nel tema Bosco (app.css); nel tema originale restano le emoji. */
+  /* Icone a linee: si vedono solo nel tema Notturno (app.css); nel tema originale restano le emoji. */
   .schede button .linee {
     display: none;
   }
