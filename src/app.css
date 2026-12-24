@@ -462,7 +462,8 @@
   background:
     url('./assets/lavagna-alto-sx.webp') left top / 154px auto no-repeat,
     url('./assets/lavagna-alto-dx.webp') right top / 170px auto no-repeat,
-    url('./assets/lavagna-basso-dx.webp') right calc(4.2rem + env(safe-area-inset-bottom)) / 152px auto no-repeat;
+    /* prezzemolo e pomodoro: in alto a destra, subito sotto la frusta */
+    url('./assets/lavagna-basso-dx.webp') right 2.4rem / 152px auto no-repeat;
 }
 
 /* scritte: bianco gesso, con una leggerissima polvere attorno */
