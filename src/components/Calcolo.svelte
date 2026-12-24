@@ -79,6 +79,8 @@
   };
 </script>
 
+<!-- "riquadro": nessuno stile nel tema originale; nel tema Quaderno diventa una scheda con cornice (app.css) -->
+<div class="riquadro">
 <h1 class="con-info">
   Calcola i grammi
   <Info titolo="Calcola i grammi">
@@ -187,8 +189,11 @@
 {:else if alimento}
   <p class="muted">Scrivi la quantità per vedere i grammi.</p>
 {/if}
+</div>
 
-<MieiProdotti />
+<div class="riquadro">
+  <MieiProdotti />
+</div>
 
 <style>
   h1 {

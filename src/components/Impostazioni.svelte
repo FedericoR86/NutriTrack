@@ -31,6 +31,8 @@
 
 <h1>Altro</h1>
 
+<!-- "riquadro": nessuno stile nel tema originale; nel tema Quaderno diventa una scheda con cornice (app.css) -->
+<div class="riquadro">
 <h2 class="primo">Temi</h2>
 <label class="riga-tema">
   <span class="muted">Aspetto dell'app</span>
@@ -40,7 +42,9 @@
     {/each}
   </select>
 </label>
+</div>
 
+<div class="riquadro">
 <h2 class="con-info">
   I tuoi dati
   <Info titolo="Dove resta il diario">
@@ -74,7 +78,9 @@
 </div>
 {#if messaggioDati}<p class="messaggio" role="status">{messaggioDati}</p>{/if}
 <p class="muted piccolo">I file sono in formato .json.</p>
+</div>
 
+<div class="riquadro">
 <h2>Fonti dei dati</h2>
 <p class="muted">
   Ogni alimento indica da dove vengono i suoi valori. In ordine di precedenza:
@@ -112,6 +118,7 @@
   carboidrati (almeno 25 g di fibra), per adulti sani.
   NutriTrack non è uno strumento medico: per una dieta rivolgiti a un professionista.
 </p>
+</div>
 
 <style>
   h1 {

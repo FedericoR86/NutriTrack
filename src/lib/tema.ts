@@ -6,13 +6,14 @@
 export const TEMI = [
   { key: 'originale', label: 'Originale' },
   { key: 'bosco', label: 'Bosco (verde scuro)' },
+  { key: 'quaderno', label: 'Quaderno (crema)' },
 ] as const;
 
 export type Tema = (typeof TEMI)[number]['key'];
 
 const CHIAVE = 'nutritrack-tema';
 /** Colore della barra di stato del telefono per i temi a colore fisso. */
-const BARRA_STATO: Partial<Record<Tema, string>> = { bosco: '#111613' };
+const BARRA_STATO: Partial<Record<Tema, string>> = { bosco: '#111613', quaderno: '#efe6d5' };
 
 export function temaSalvato(): Tema {
   try {
