@@ -86,7 +86,7 @@
   <Info titolo="Calcola i grammi">
     <p>Ti dice <strong>quanti grammi</strong> di un alimento puoi mangiare per avere le calorie (o i grammi di un nutriente) che vuoi.</p>
     <ol>
-      <li><strong>Alimento:</strong> cercalo per nome. Ci sono anche i prodotti salvati con il codice a barre.</li>
+      <li><strong>Alimento:</strong> cercalo per nome. Ci sono anche i prodotti salvati con il codice a barre: puoi anche tenerne premuto uno in "I miei prodotti", più in basso, e trascinarlo sulla casella Alimento.</li>
       <li><strong>Quantità:</strong> scrivi quante kcal vuoi, oppure scegli un nutriente (per esempio "g di proteine").</li>
       <li>L'app mostra i <strong>grammi</strong> e, quando si può, anche i pezzi o le fette (peso stimato) o i ml per i liquidi. Sotto trovi gli altri nutrienti di quella quantità.</li>
     </ol>
@@ -99,7 +99,8 @@
   </Info>
 </h1>
 
-<div class="campo">
+<!-- data-lascia-alimento: qui si può lasciare un prodotto trascinato da "I miei prodotti" -->
+<div class="campo" data-lascia-alimento="">
   <span>Alimento</span>
   {#if alimento}
     <span class="scelto">
@@ -143,6 +144,9 @@
 
 {#if alimento && risultato}
   <section class="risultato">
+    <!-- chiude il risultato: l'alimento scelto viene tolto e si può cercarne un altro -->
+    <button type="button" class="chiudi-risultato" aria-label="Chiudi il risultato"
+      onclick={() => { alimento = null; sceltaPasto = false; }}>✕</button>
     {#if risultato.tipo === 'ok'}
       <p class="grande">≈ {arrotonda(risultato.grammi)} g</p>
       <p>
@@ -192,7 +196,7 @@
 </div>
 
 <div class="riquadro">
-  <MieiProdotti />
+  <MieiProdotti onScegli={scegli} />
 </div>
 
 <style>
@@ -211,6 +215,13 @@
   .campo {
     display: block;
     margin-bottom: 1rem;
+  }
+  /* casella Alimento mentre ci passa sopra un prodotto trascinato */
+  .campo:global(.lascia-qui) {
+    border-radius: 10px;
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
   .campo > span:first-child {
     display: block;
@@ -281,12 +292,27 @@
     cursor: pointer;
   }
   .risultato {
+    position: relative;
     padding: 1rem;
     border-radius: 14px;
     background: var(--surface);
   }
   .risultato p {
     margin: 0 0 0.4rem;
+  }
+  .chiudi-risultato {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
   }
   .grande {
     font-size: 2.2rem;

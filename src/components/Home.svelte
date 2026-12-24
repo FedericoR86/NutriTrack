@@ -234,7 +234,7 @@
         <ul class="voci" use:inVista={'.pasto'}>
           {#each lista as v (v.id)}
             {@const pv = valoreVoce(v, principale.key)}
-            <li class="voce" use:trascina={{ nome: v.nome.split(',')[0]!, pasto: p.key, onLascia: (dove) => onSposta(v.id!, dove) }}>
+            <li class="voce" use:trascina={{ nome: v.nome.split(',')[0]!, da: p.key, onLascia: (dove) => onSposta(v.id!, dove as Pasto) }}>
               {#if v.stima}
                 <div class="nome-voce">
                   <span>{v.nome} <span class="stimato">stima</span></span>

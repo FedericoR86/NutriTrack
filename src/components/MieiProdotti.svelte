@@ -1,6 +1,13 @@
 <script lang="ts">
-  import { db } from '../lib/db/db';
+  import { db, type Prodotto } from '../lib/db/db';
   import { eliminaProdotto, mieiProdotti } from '../lib/foods/catalogo.svelte';
+  import { trascina } from '../lib/trascina';
+
+  /**
+   * Se c'è, un prodotto si può tenere premuto e trascinare sulla casella "Alimento" di Calcola
+   * (l'elemento con data-lascia-alimento): viene scelto senza doverlo scrivere.
+   */
+  let { onScegli }: { onScegli?: (p: Prodotto) => void } = $props();
 
   async function togli(id: string, nome: string) {
     if (!confirm(`Eliminare “${nome}” da I miei prodotti?`)) return;
@@ -18,12 +25,22 @@
 {:else}
   <ul class="prodotti">
     {#each mieiProdotti() as p (p.id)}
-      <li>
-        <span>{p.nome}<br /><small class="muted">cod. {p.fonte.codice}{p.fonte.modificato ? ' · valori corretti da te' : ''}</small></span>
-        <button type="button" onclick={() => togli(p.id, p.nome)}>Elimina</button>
-      </li>
+      {#if onScegli}
+        <li class="trascinabile" use:trascina={{ nome: p.nome, attributo: 'lascia-alimento', onLascia: () => onScegli(p) }}>
+          <span>{p.nome}<br /><small class="muted">cod. {p.fonte.codice}{p.fonte.modificato ? ' · valori corretti da te' : ''}</small></span>
+          <button type="button" onclick={() => togli(p.id, p.nome)}>Elimina</button>
+        </li>
+      {:else}
+        <li>
+          <span>{p.nome}<br /><small class="muted">cod. {p.fonte.codice}{p.fonte.modificato ? ' · valori corretti da te' : ''}</small></span>
+          <button type="button" onclick={() => togli(p.id, p.nome)}>Elimina</button>
+        </li>
+      {/if}
     {/each}
   </ul>
+  {#if onScegli}
+    <p class="muted piccolo">Tieni premuto un prodotto e trascinalo sulla casella <strong>Alimento</strong> per usarlo nel calcolo.</p>
+  {/if}
   <p class="muted piccolo">Eliminare un prodotto non cambia le voci già salvate nel diario.</p>
 {/if}
 
@@ -51,6 +68,15 @@
     gap: 0.5rem;
     padding: 0.5rem 0;
     border-bottom: 1px solid var(--border);
+  }
+  /* tenere premuto non deve selezionare il testo o aprire il menu del telefono */
+  .trascinabile {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .trascinabile:global(.trascinata) {
+    opacity: 0.35;
   }
   .prodotti button {
     padding: 0.35rem 0.7rem;

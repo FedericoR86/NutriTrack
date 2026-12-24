@@ -1,17 +1,23 @@
-// Tieni premuto un alimento e trascinalo su un altro pasto.
+// Tieni premuto un elemento e trascinalo dove si può lasciare.
+// Si usa per spostare un alimento su un altro pasto (Diario) e per mettere un prodotto salvato
+// nella casella "Alimento" (Calcola).
 // - Il trascinamento parte solo dopo una pressione ferma (TEMPO_MS): se il dito si muove prima, è uno scorrimento normale.
 // - Durante il trascinamento la pagina non scorre col dito; vicino ai bordi scorre da sola.
-// - I pasti dove si può lasciare hanno l'attributo data-pasto="pranzo" ecc.
-import type { Pasto } from './db/db';
+// - I punti dove si può lasciare hanno un attributo data-…: data-pasto="pranzo" (default) oppure quello scelto in `attributo`.
 
 const TEMPO_MS = 350;
 const TOLLERANZA_PX = 10;
 const BORDO_PX = 90;
 
 export interface OpzioniTrascina {
+  /** testo mostrato sotto il dito mentre si trascina */
   nome: string;
-  pasto: Pasto;
-  onLascia: (pasto: Pasto) => void;
+  /** attributo dei punti dove si può lasciare, senza "data-" (default "pasto") */
+  attributo?: string;
+  /** valore del punto di partenza: lì non si lascia (per i pasti: il pasto attuale) */
+  da?: string;
+  /** chiamata con il valore dell'attributo del punto dove si è lasciato */
+  onLascia: (valore: string) => void;
 }
 
 export function trascina(node: HTMLElement, opzioni: OpzioniTrascina) {
@@ -25,13 +31,14 @@ export function trascina(node: HTMLElement, opzioni: OpzioniTrascina) {
   let scorri = 0;
   let idPuntatore = -1;
 
+  const attr = () => `data-${opz.attributo ?? 'pasto'}`;
   const bersaglio = (x: number, y: number) =>
-    (document.elementFromPoint(x, y)?.closest('[data-pasto]') as HTMLElement | null) ?? null;
+    (document.elementFromPoint(x, y)?.closest(`[${attr()}]`) as HTMLElement | null) ?? null;
 
   function evidenzia(el: HTMLElement | null) {
     if (el === sopra) return;
     sopra?.classList.remove('lascia-qui');
-    sopra = el && el.dataset.pasto !== opz.pasto ? el : null;
+    sopra = el && el.getAttribute(attr()) !== opz.da ? el : null;
     sopra?.classList.add('lascia-qui');
   }
 
@@ -69,7 +76,7 @@ export function trascina(node: HTMLElement, opzioni: OpzioniTrascina) {
     if (timer) clearTimeout(timer);
     timer = null;
     if (attivo) {
-      const p = sopra?.dataset.pasto as Pasto | undefined;
+      const p = sopra?.getAttribute(attr()) ?? undefined;
       cancelAnimationFrame(scorri);
       fantasma?.remove();
       fantasma = null;
@@ -77,7 +84,7 @@ export function trascina(node: HTMLElement, opzioni: OpzioniTrascina) {
       node.classList.remove('trascinata');
       document.body.classList.remove('trascinando');
       attivo = false;
-      if (lascia && p && p !== opz.pasto) opz.onLascia(p);
+      if (lascia && p !== undefined && p !== opz.da) opz.onLascia(p);
     }
     idPuntatore = -1;
   }
