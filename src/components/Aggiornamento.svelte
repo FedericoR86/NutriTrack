@@ -29,13 +29,13 @@
 </script>
 
 {#if nuovaVersione}
-  <div class="avviso" role="status">
+  <div class="avviso aggiornamento" role="status">
     <span>Nuova versione disponibile</span>
     <button type="button" class="si" onclick={() => aggiorna?.(true)}>Aggiorna</button>
     <button type="button" class="no" aria-label="Più tardi" onclick={() => (nuovaVersione = false)}>✕</button>
   </div>
 {:else if prontaOffline}
-  <div class="avviso" role="status"><span>✓ NutriTrack ora funziona anche senza internet</span></div>
+  <div class="avviso aggiornamento" role="status"><span>✓ NutriTrack ora funziona anche senza internet</span></div>
 {/if}
 
 <style>

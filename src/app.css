@@ -318,6 +318,7 @@
 :root[data-tema='quaderno'] section.codice .scansiona,
 :root[data-tema='quaderno'] section.codice form button,
 :root[data-tema='quaderno'] button.salva,
+:root[data-tema='quaderno'] .aggiornamento .si,
 :root[data-tema='quaderno'] dialog.finestra .chiudi {
   --pieno: var(--accent);
   position: relative;
@@ -336,6 +337,7 @@
 :root[data-tema='quaderno'] section.codice .scansiona::before,
 :root[data-tema='quaderno'] section.codice form button::before,
 :root[data-tema='quaderno'] button.salva::before,
+:root[data-tema='quaderno'] .aggiornamento .si::before,
 :root[data-tema='quaderno'] dialog.finestra .chiudi::before,
 :root[data-tema='quaderno'] .bevi::after,
 :root[data-tema='quaderno'] .apri::after,
@@ -345,6 +347,7 @@
 :root[data-tema='quaderno'] section.codice .scansiona::after,
 :root[data-tema='quaderno'] section.codice form button::after,
 :root[data-tema='quaderno'] button.salva::after,
+:root[data-tema='quaderno'] .aggiornamento .si::after,
 :root[data-tema='quaderno'] dialog.finestra .chiudi::after {
   content: '';
   position: absolute;
@@ -360,6 +363,7 @@
 :root[data-tema='quaderno'] section.codice .scansiona::before,
 :root[data-tema='quaderno'] section.codice form button::before,
 :root[data-tema='quaderno'] button.salva::before,
+:root[data-tema='quaderno'] .aggiornamento .si::before,
 :root[data-tema='quaderno'] dialog.finestra .chiudi::before {
   background: var(--pieno);
   -webkit-mask: url('./assets/quaderno-bottone.svg') 0 0 / 100% 100% no-repeat;
@@ -373,6 +377,7 @@
 :root[data-tema='quaderno'] section.codice .scansiona::after,
 :root[data-tema='quaderno'] section.codice form button::after,
 :root[data-tema='quaderno'] button.salva::after,
+:root[data-tema='quaderno'] .aggiornamento .si::after,
 :root[data-tema='quaderno'] dialog.finestra .chiudi::after {
   background: url('./assets/quaderno-bottone-bordo.svg') 0 0 / 100% 100% no-repeat;
 }
@@ -587,6 +592,7 @@
 :root[data-tema='lavagna'] section.codice .scansiona,
 :root[data-tema='lavagna'] section.codice form button,
 :root[data-tema='lavagna'] button.salva,
+:root[data-tema='lavagna'] .aggiornamento .si,
 :root[data-tema='lavagna'] dialog.finestra .chiudi {
   --pieno: #4f8a57;
   position: relative;
@@ -606,6 +612,7 @@
 :root[data-tema='lavagna'] section.codice .scansiona::before,
 :root[data-tema='lavagna'] section.codice form button::before,
 :root[data-tema='lavagna'] button.salva::before,
+:root[data-tema='lavagna'] .aggiornamento .si::before,
 :root[data-tema='lavagna'] dialog.finestra .chiudi::before {
   content: '';
   position: absolute;
@@ -671,6 +678,7 @@
 :root[data-tema='bosco'] section.codice .scansiona,
 :root[data-tema='bosco'] section.codice form button,
 :root[data-tema='bosco'] button.salva,
+:root[data-tema='bosco'] .aggiornamento .si,
 :root[data-tema='bosco'] dialog.finestra .chiudi {
   box-shadow: 0 0 10px rgba(98, 176, 112, 0.25);
 }
@@ -681,6 +689,40 @@
 :root[data-tema='lavagna'] dialog.finestra {
   padding: 1.3rem 1.4rem 1.2rem;
 }
+/* avviso "Nuova versione disponibile": un piccolo riquadro come gli altri del tema */
+:root[data-tema='quaderno'] .aggiornamento {
+  background: #f5efe2;
+  color: #3b2c18;
+  border-radius: 16px;
+  outline: 1.5px dashed #cdbfa5;
+  outline-offset: -5px;
+  padding: 0.7rem 0.75rem 0.7rem 1.15rem;
+  box-shadow: 0 4px 16px rgba(80, 60, 30, 0.25);
+}
+:root[data-tema='lavagna'] .aggiornamento {
+  background: linear-gradient(160deg, #2b3034 0%, #23272b 100%);
+  color: #eceee8;
+  border: 1px solid #191c1f;
+  border-radius: 16px;
+  outline: 1.5px dashed rgba(214, 212, 204, 0.55);
+  outline-offset: -5px;
+  padding: 0.7rem 0.75rem 0.7rem 1.15rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+:root[data-tema='bosco'] .aggiornamento {
+  background: linear-gradient(160deg, #1c2620 0%, #151c17 100%);
+  color: #e6dfb8;
+  border: 1px solid #5b5a3e;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+:root[data-tema='quaderno'] .aggiornamento .si,
+:root[data-tema='lavagna'] .aggiornamento .si,
+:root[data-tema='bosco'] .aggiornamento .si {
+  border-radius: 10px;
+  padding: 0.45rem 1rem;
+}
+
 /* riquadro del codice a barre: un po' di spazio in più, così la cornice tratteggiata non tocca i pulsanti */
 :root[data-tema='quaderno'] section.codice,
 :root[data-tema='lavagna'] section.codice {
