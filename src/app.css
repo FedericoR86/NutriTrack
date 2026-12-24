@@ -724,6 +724,54 @@
   padding: 0.45rem 1rem;
 }
 
+/* interruttori della pagina Obiettivi (mostra in home): stesso stile dei pulsanti del tema.
+   Il colore e la grana stanno nel ::before della pista; il pallino (::after) resta sopra. */
+:root[data-tema='quaderno'] .interruttore span::before,
+:root[data-tema='lavagna'] .interruttore span::before,
+:root[data-tema='bosco'] .interruttore span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+}
+/* Quaderno: colore pieno a matita con il bordo irregolare */
+:root[data-tema='quaderno'] .interruttore span::before {
+  --pieno: var(--track);
+  background:
+    url('./assets/quaderno-bottone-bordo.svg') 0 0 / 100% 100% no-repeat,
+    var(--pieno);
+  -webkit-mask: url('./assets/quaderno-bottone.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('./assets/quaderno-bottone.svg') 0 0 / 100% 100% no-repeat;
+}
+:root[data-tema='quaderno'] .interruttore input:checked + span::before {
+  --pieno: var(--accent);
+}
+:root[data-tema='quaderno'] .interruttore span::after {
+  background: #fffdf6;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.35);
+}
+/* Lavagna: verde a gesso con il bordo chiaro, come "Condividi in PDF" */
+:root[data-tema='lavagna'] .interruttore span::before {
+  --pieno: var(--track);
+  background:
+    url('./assets/lavagna-bottone-luce.png') 0 0 / 100% 100% no-repeat,
+    var(--pieno);
+  box-shadow: inset 0 0 0 2px rgba(228, 236, 226, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  -webkit-mask: url('./assets/lavagna-bottone.png') 0 0 / 100% 100% no-repeat;
+  mask: url('./assets/lavagna-bottone.png') 0 0 / 100% 100% no-repeat;
+}
+:root[data-tema='lavagna'] .interruttore input:checked + span::before {
+  --pieno: #4f8a57;
+}
+:root[data-tema='lavagna'] .interruttore span::after {
+  background: #eceee8;
+}
+/* Notturno: verde con il leggero alone dei pulsanti */
+:root[data-tema='bosco'] .interruttore input:checked + span::before {
+  box-shadow: 0 0 10px rgba(98, 176, 112, 0.35);
+}
+
 /* riquadro del codice a barre: un po' di spazio in più, così la cornice tratteggiata non tocca i pulsanti */
 :root[data-tema='quaderno'] section.codice,
 :root[data-tema='lavagna'] section.codice {
