@@ -176,6 +176,9 @@
   pointer-events: none;
   background: url('./assets/quaderno-sfondo.webp') 0 0 / 360px 420px repeat;
   opacity: 0.55;
+  /* in alto ci sono già i disegni degli angoli: lì la mattonella non si vede, così niente disegni doppi */
+  -webkit-mask: linear-gradient(to bottom, transparent 0, transparent 175px, #000 245px);
+  mask: linear-gradient(to bottom, transparent 0, transparent 175px, #000 245px);
 }
 /* e negli angoli, come nell'immagine */
 :root[data-tema='quaderno'] body::after {
@@ -187,7 +190,7 @@
   background:
     url('./assets/quaderno-alto-sx.webp') left top / 107px auto no-repeat,
     url('./assets/quaderno-alto-dx.webp') right top / 146px auto no-repeat,
-    url('./assets/quaderno-basso-dx.webp') right calc(4.2rem + env(safe-area-inset-bottom)) / 135px auto no-repeat;
+    url('./assets/quaderno-basso-dx.webp') right bottom calc(4.2rem + env(safe-area-inset-bottom)) / 135px auto no-repeat;
 }
 
 :root[data-tema='quaderno'] .giorno h1 {
