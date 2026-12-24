@@ -303,7 +303,8 @@
 }
 :root[data-tema='quaderno'] .bevi,
 :root[data-tema='quaderno'] .apri,
-:root[data-tema='quaderno'] section.box button.principale {
+:root[data-tema='quaderno'] section.box button.principale,
+:root[data-tema='quaderno'] .aggiungi {
   --pieno: var(--accent);
   position: relative;
   isolation: isolate;
@@ -316,9 +317,11 @@
 :root[data-tema='quaderno'] .bevi::before,
 :root[data-tema='quaderno'] .apri::before,
 :root[data-tema='quaderno'] section.box button.principale::before,
+:root[data-tema='quaderno'] .aggiungi::before,
 :root[data-tema='quaderno'] .bevi::after,
 :root[data-tema='quaderno'] .apri::after,
-:root[data-tema='quaderno'] section.box button.principale::after {
+:root[data-tema='quaderno'] section.box button.principale::after,
+:root[data-tema='quaderno'] .aggiungi::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -327,14 +330,16 @@
 }
 :root[data-tema='quaderno'] .bevi::before,
 :root[data-tema='quaderno'] .apri::before,
-:root[data-tema='quaderno'] section.box button.principale::before {
+:root[data-tema='quaderno'] section.box button.principale::before,
+:root[data-tema='quaderno'] .aggiungi::before {
   background: var(--pieno);
   -webkit-mask: url('./assets/quaderno-bottone.svg') 0 0 / 100% 100% no-repeat;
   mask: url('./assets/quaderno-bottone.svg') 0 0 / 100% 100% no-repeat;
 }
 :root[data-tema='quaderno'] .bevi::after,
 :root[data-tema='quaderno'] .apri::after,
-:root[data-tema='quaderno'] section.box button.principale::after {
+:root[data-tema='quaderno'] section.box button.principale::after,
+:root[data-tema='quaderno'] .aggiungi::after {
   background: url('./assets/quaderno-bottone-bordo.svg') 0 0 / 100% 100% no-repeat;
 }
 :root[data-tema='quaderno'] section.box button.principale:disabled::before {
@@ -367,6 +372,221 @@
   height: 3px;
   border-radius: 2px;
   background: #5a4632;
+}
+
+/* ===== Tema "Lavagna": lavagna verde-nera, scritte e barre a gesso, disegni a colori negli angoli ===== */
+:root[data-tema='lavagna'] {
+  color-scheme: dark;
+  --bg: #263231;
+  --surface: #252a2d;
+  --surface-2: #2c3436;
+  --text: #eceee8;
+  --muted: #b4bdba;
+  --border: #46524f;
+  --track: #485453;
+  --accent: #8fb98b;
+  --rosso: #c8564a;
+  --giallo: #de9a48;
+  --stimato: rgba(222, 154, 72, 0.25);
+  --n-proteine: #64996a;
+  --n-kcal: #4f6797;
+  --n-carboidrati: #de8d3f;
+  --n-grassi: #c0604c;
+  --n-fibra: #6e8a52;
+  --n-zuccheri: #9a82b8;
+  --n-sale: #74888f;
+  /* polvere di gesso sulla lavagna */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .9 0 0 0 0 .88 0 0 0 .09 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .85 0 0 0 0 .85 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(130% 80% at 50% 35%, #2a3736 0%, #222d2c 100%) fixed;
+}
+
+/* disegni a colori negli angoli, come nell'immagine, fermi mentre la pagina scorre */
+:root[data-tema='lavagna'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url('./assets/lavagna-alto-sx.webp') left top / 154px auto no-repeat,
+    url('./assets/lavagna-alto-dx.webp') right top / 170px auto no-repeat,
+    url('./assets/lavagna-basso-dx.webp') right calc(4.2rem + env(safe-area-inset-bottom)) / 152px auto no-repeat;
+}
+
+/* scritte: bianco gesso, con una leggerissima polvere attorno */
+:root[data-tema='lavagna'] body {
+  text-shadow: 0 0 1px rgba(236, 238, 232, 0.18);
+}
+:root[data-tema='lavagna'] .giorno h1,
+:root[data-tema='lavagna'] .giorno .freccia {
+  color: #f0f1ea;
+  font-weight: 700;
+}
+/* rametto disegnato col gesso dopo la data */
+:root[data-tema='lavagna'] .giorno p::after {
+  content: '';
+  display: inline-block;
+  width: 1.2em;
+  height: 1.15em;
+  margin-left: 0.4em;
+  vertical-align: -0.15em;
+  background: url('./assets/lavagna-foglia.png') center / contain no-repeat;
+}
+
+/* riquadri di tutte le pagine: lavagnetta più scura, cornice tratteggiata a gesso */
+:root[data-tema='lavagna'] section.principale,
+:root[data-tema='lavagna'] label.principale,
+:root[data-tema='lavagna'] section.acqua,
+:root[data-tema='lavagna'] .scheda,
+:root[data-tema='lavagna'] section.box,
+:root[data-tema='lavagna'] .risultato,
+:root[data-tema='lavagna'] ul.lista,
+:root[data-tema='lavagna'] div.riquadro {
+  background: linear-gradient(160deg, #2b3034 0%, #23272b 100%);
+  border: 1px solid #191c1f;
+  border-radius: 16px;
+  outline: 1.5px dashed rgba(214, 212, 204, 0.55);
+  outline-offset: -8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+:root[data-tema='lavagna'] section.principale {
+  position: relative;
+}
+:root[data-tema='lavagna'] ul.lista,
+:root[data-tema='lavagna'] label.principale {
+  padding: 0.7rem 1.1rem;
+}
+:root[data-tema='lavagna'] ul.lista li:last-child {
+  border-bottom: none;
+}
+:root[data-tema='lavagna'] div.riquadro {
+  margin: 0 0 1rem;
+  padding: 1rem 1.15rem 1.1rem;
+}
+:root[data-tema='lavagna'] div.riquadro > :first-child,
+:root[data-tema='lavagna'] div.riquadro > :first-child > :first-child {
+  margin-top: 0;
+}
+:root[data-tema='lavagna'] div.riquadro > :last-child {
+  margin-bottom: 0;
+}
+:root[data-tema='lavagna'] div.riquadro .risultato {
+  outline: none;
+  border: none;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.04);
+}
+:root[data-tema='lavagna'] section.principale .numero span:first-child:not([style*='--rosso']) {
+  color: #a3c79b !important;
+}
+:root[data-tema='lavagna'] section.principale .messaggio.raggiunto {
+  color: #a9c6a4;
+  font-weight: 700;
+}
+/* timbro verde "Obiettivo raggiunto" in alto a destra */
+:root[data-tema='lavagna'] section.principale:has(.messaggio.raggiunto)::after {
+  content: '';
+  position: absolute;
+  top: 0.6rem;
+  right: 0.7rem;
+  width: 5rem;
+  height: 4.9rem;
+  background: url('./assets/lavagna-timbro.png') center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* barre a gesso: forma, grana e bordo chiaro vengono da una barra disegnata col gessetto */
+:root[data-tema='lavagna'] .barra {
+  position: relative;
+  height: 11px;
+  border-radius: 0;
+  -webkit-mask: url('./assets/lavagna-gesso.png') 0 0 / 100% 100% no-repeat;
+  mask: url('./assets/lavagna-gesso.png') 0 0 / 100% 100% no-repeat;
+}
+:root[data-tema='lavagna'] .barra > div {
+  position: static;
+  border-radius: 0;
+  -webkit-mask: url('./assets/lavagna-gesso.png') 0 0 / 100% 100% no-repeat;
+  mask: url('./assets/lavagna-gesso.png') 0 0 / 100% 100% no-repeat;
+}
+/* luci e ombre del gesso sopra il colore: bordo più chiaro e righe del gessetto.
+   Il disegno è largo quanto tutta la barra (non si schiaccia sulle barre corte): si vede solo nella parte colorata. */
+:root[data-tema='lavagna'] .barra > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./assets/lavagna-gesso-luce.png') 0 0 / 100% 100% no-repeat;
+}
+
+/* pulsanti "Bevuto" e del PDF: colore pieno a gesso con lo stesso bordo chiaro delle barre */
+:root[data-tema='lavagna'] section.acqua {
+  --acqua: #4f739c;
+  --acqua-chiara: #9fb7cc;
+}
+:root[data-tema='lavagna'] .bevi,
+:root[data-tema='lavagna'] .apri,
+:root[data-tema='lavagna'] section.box button.principale,
+:root[data-tema='lavagna'] .aggiungi {
+  --pieno: #4f8a57;
+  position: relative;
+  isolation: isolate;
+  background: none;
+  color: #f4f5ef;
+  font-weight: 700;
+}
+:root[data-tema='lavagna'] .bevi {
+  --pieno: var(--acqua);
+}
+:root[data-tema='lavagna'] .bevi::before,
+:root[data-tema='lavagna'] .apri::before,
+:root[data-tema='lavagna'] section.box button.principale::before,
+:root[data-tema='lavagna'] .aggiungi::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 12px;
+  background:
+    url('./assets/lavagna-bottone-luce.png') 0 0 / 100% 100% no-repeat,
+    var(--pieno);
+  /* bordo più chiaro, come quello delle barre */
+  box-shadow: inset 0 0 0 2px rgba(228, 236, 226, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  -webkit-mask: url('./assets/lavagna-bottone.png') 0 0 / 100% 100% no-repeat;
+  mask: url('./assets/lavagna-bottone.png') 0 0 / 100% 100% no-repeat;
+}
+:root[data-tema='lavagna'] section.box button.principale:disabled::before {
+  opacity: 0.5;
+}
+
+:root[data-tema='lavagna'] .link {
+  color: #a9c6a4;
+  font-weight: 700;
+}
+
+/* menu in basso: lavagna, icone a gesso, linea verde sopra la pagina aperta */
+:root[data-tema='lavagna'] .schede {
+  background: #232d2c;
+  border-top-color: #3c4847;
+}
+:root[data-tema='lavagna'] .schede button {
+  position: relative;
+  color: #c2c9c7;
+}
+:root[data-tema='lavagna'] .schede button.attiva {
+  color: #94bd98;
+}
+:root[data-tema='lavagna'] .schede button.attiva::before {
+  content: '';
+  position: absolute;
+  top: -0.3rem;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  border-radius: 2px;
+  background: #87b38c;
 }
 
 * {
