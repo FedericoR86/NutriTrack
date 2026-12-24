@@ -89,7 +89,8 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
   const conStime = d.giorni.some((g) => g.voci.some((v) => v.stima));
 
   // ---- cosa ha mangiato, giorno per giorno ----
-  const dettaglio: ChiaveHome[] = ['kcal', 'proteine', 'carboidrati', 'grassi'];
+  // con il sale: così si vede anche quello aggiunto a parte (es. negli Extra) e quello già contenuto nei cibi
+  const dettaglio: ChiaveHome[] = ['kcal', 'proteine', 'carboidrati', 'grassi', 'sale'];
   for (const g of d.giorni) {
     if (g.voci.length === 0) continue;
     titolo(`${giornoEData(g.giorno)} ${dataLunga(g.giorno).replace(/^\d+ /, '')}`);
@@ -100,7 +101,8 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
       corpo.push([
         { content: p.label, styles: { fontStyle: 'bold' } },
         '',
-        ...dettaglio.map((k) => ({ content: num(tp[k].valore), styles: { fontStyle: 'bold' } })),
+        // ">=" se a qualche alimento del pasto manca il dato (es. sale del latte): il totale è un minimo
+        ...dettaglio.map((k) => ({ content: (tp[k].parziale ? '>= ' : '') + num(tp[k].valore), styles: { fontStyle: 'bold' } })),
       ]);
       for (const v of p.voci) {
         if (v.stima) {
@@ -124,25 +126,25 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
     autoTable(doc, {
       startY: y,
       margin: { left: margine, right: margine },
-      head: [['Pasto / alimento', destra('Quantità'), destra('kcal'), destra('Proteine (g)'), destra('Carboidrati (g)'), destra('Grassi (g)')]],
+      head: [['Pasto / alimento', destra('Quantità'), destra('kcal'), destra('Proteine (g)'), destra('Carboidrati (g)'), destra('Grassi (g)'), destra('Sale (g)')]],
       body: corpo,
       theme: 'striped',
       styles: { fontSize: 8.5, cellPadding: 1.4, valign: 'top' },
       headStyles: { fillColor: [232, 137, 43], textColor: 255 },
       columnStyles: {
         0: { cellWidth: 'auto' },
-        1: { halign: 'right', cellWidth: 30 },
-        2: { halign: 'right', cellWidth: 18 },
-        3: { halign: 'right', cellWidth: 24 },
-        4: { halign: 'right', cellWidth: 28 },
-        5: { halign: 'right', cellWidth: 22 },
+        1: { halign: 'right', cellWidth: 29 },
+        2: { halign: 'right', cellWidth: 14 },
+        3: { halign: 'right', cellWidth: 20 },
+        4: { halign: 'right', cellWidth: 24 },
+        5: { halign: 'right', cellWidth: 18 },
+        6: { halign: 'right', cellWidth: 16 },
       },
     });
     dopo();
   }
 
   // ---- fonti e avvertenze, in fondo ----
-  const fonti = [...new Set(d.giorni.flatMap((g) => g.voci.map((v) => v.fonte)))];
   titolo('Note');
   doc.setFontSize(7.5).setTextColor(...GRIGIO);
   const note = [
@@ -157,7 +159,7 @@ export async function creaPdf(d: DatiPdf): Promise<File> {
             'USDA non ha uramaki con formaggio o fritti: con quelli il massimo reale può essere più alto.',
         ]
       : []),
-    `Alimenti di questo periodo: ${fonti.join('; ')}.`,
+    // (elenco "Alimenti di questo periodo" con i codici tolto su richiesta: resta la citazione generale delle fonti)
   ].map(pulisci);
   for (const r of note) {
     const righe = doc.splitTextToSize(r, larghezza - 2 * margine) as string[];

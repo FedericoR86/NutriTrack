@@ -154,7 +154,7 @@
   {/each}
 
   <!-- l'acqua nella stessa lista: tocco sul nome per cambiare l'obiettivo, interruttore per la home.
-       La misura del bicchiere non si sceglie più: in home si sceglie quanto si è bevuto (sorso, bicchiere, lattina, bottiglietta). -->
+       La misura del bicchiere non si sceglie più: in home si sceglie quanto si è bevuto (sorso, bicchiere, bottiglietta). -->
   <li>
     <div class="riga">
       <button type="button" class="nome" aria-expanded={aperto === 'acqua'} onclick={() => (aperto = aperto === 'acqua' ? null : 'acqua')}>

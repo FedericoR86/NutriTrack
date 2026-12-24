@@ -23,7 +23,6 @@
   const misure = $derived([
     { ml: 50, nome: 'Sorso' },
     { ml: acqua.bicchiereMl, nome: 'Bicchiere' },
-    { ml: 330, nome: 'Lattina' },
     { ml: 500, nome: 'Bottiglietta' },
   ]);
 
