@@ -144,6 +144,7 @@ describe('esporta e importa', () => {
   it('un backup esportato e reimportato ridà lo stesso diario', async () => {
     await aggiungiVoce(db, { ...base, alimento: pollo, grammi: 150 });
     await aggiungiVoce(db, { ...base, alimento: banana, grammi: 118, stimato: true });
+    await aggiungiVoce(db, { ...base, pasto: 'extra', alimento: banana, grammi: 30 });
     const imp = await leggiImpostazioni(db);
     imp.principale = 'fibra';
     await salvaImpostazioni(db, imp);

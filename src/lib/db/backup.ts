@@ -33,7 +33,7 @@ export async function creaBackup(db: NutriDB): Promise<Backup> {
   };
 }
 
-const PASTI = ['colazione', 'pranzo', 'cena', 'spuntini'];
+const PASTI = ['colazione', 'pranzo', 'cena', 'spuntini', 'extra'];
 const NUTRIENTI = ['kcal', 'proteine', 'carboidrati', 'zuccheri', 'grassi', 'fibra', 'sodio'];
 const numOrNull = (x: unknown) => x === null || (typeof x === 'number' && Number.isFinite(x));
 const positivoOAssente = (x: unknown) => x === undefined || x === null || (typeof x === 'number' && x > 0);

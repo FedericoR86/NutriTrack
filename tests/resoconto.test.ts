@@ -31,8 +31,8 @@ describe('resoconto del giorno', () => {
   it('pasti: totale e quota del nutriente scelto', () => {
     const voci = [voce('colazione', 100, n({ proteine: 10, kcal: 100 })), voce('cena', 300, n({ proteine: 10, kcal: 100 }))];
     const kcal = riepilogoPasti(voci, 'kcal');
-    expect(kcal.map((p) => p.pasto)).toEqual(['colazione', 'pranzo', 'cena', 'spuntini']);
-    expect(kcal.map((p) => p.quota)).toEqual([25, 0, 75, 0]);
+    expect(kcal.map((p) => p.pasto)).toEqual(['colazione', 'pranzo', 'cena', 'spuntini', 'extra']);
+    expect(kcal.map((p) => p.quota)).toEqual([25, 0, 75, 0, 0]);
     expect(riepilogoPasti(voci, 'proteine')[2]).toMatchObject({ totale: 30, quota: 75, parziale: false });
   });
 

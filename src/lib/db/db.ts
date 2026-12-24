@@ -8,12 +8,15 @@ import type { ChiaveHome } from '../nutrients';
 import type { StimaVoce } from '../stime';
 import { convertiVoceVersione1 } from './migrazione';
 
-export type Pasto = 'colazione' | 'pranzo' | 'cena' | 'spuntini';
+// "extra": quello che non appartiene a un pasto preciso (proteine in polvere, integratori, sale aggiunto…).
+// Non serve cambiare la versione del database: il pasto è solo un testo salvato in ogni voce.
+export type Pasto = 'colazione' | 'pranzo' | 'cena' | 'spuntini' | 'extra';
 export const PASTI: { key: Pasto; label: string }[] = [
   { key: 'colazione', label: 'Colazione' },
   { key: 'pranzo', label: 'Pranzo' },
   { key: 'cena', label: 'Cena' },
   { key: 'spuntini', label: 'Spuntini' },
+  { key: 'extra', label: 'Extra' },
 ];
 
 /** Una voce del diario. I nutrienti sono COPIATI al momento dell'inserimento (regola del piano). */
