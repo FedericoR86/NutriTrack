@@ -66,7 +66,6 @@
   // La voce "diario" si aggiunge al primo tocco: Chrome salta le voci create senza un'azione dell'utente.
   let livello = 0; // 1 = c'è una schermata aperta sopra il diario nella cronologia
   let guardia = false;
-  let avvisoUscita = $state(false);
 
   history.replaceState({ nt: 'uscita' }, '');
   function armaGuardia() {
@@ -105,8 +104,9 @@
     if (stato === 'uscita') {
       vista = 'diario';
       livello = 0;
-      // finestra dell'app (non quella grigia del browser): "Resta" o "Esci"
-      finestraUscita?.showModal();
+      // Finestra dell'app. Un'app web non può chiudersi da sola con un pulsante:
+      // esce solo il tasto "indietro" del telefono, premuto di nuovo con la finestra aperta.
+      uscitaAperta = true;
     } else if (
       stato === 'inserimento' ||
       stato === 'nutrienti' ||
@@ -123,31 +123,12 @@
     }
   });
 
-  let finestraUscita = $state<HTMLDialogElement>();
-  let chiusaDaPulsante = false;
-  function resta() {
-    chiusaDaPulsante = true;
-    finestraUscita?.close();
+  // Non è un <dialog> modale apposta: quello, con un altro "indietro", si chiuderebbe
+  // invece di far uscire dall'app.
+  let uscitaAperta = $state(false);
+  function annullaUscita() {
+    uscitaAperta = false;
     history.pushState({ nt: 'diario' }, '');
-  }
-  /** La finestra si è chiusa da sola (es. Android la chiude con un altro "indietro"):
-   *  senza questo la guardia non c'è più e il "indietro" successivo esce senza chiedere. */
-  function chiusa() {
-    if (chiusaDaPulsante) {
-      chiusaDaPulsante = false;
-      return;
-    }
-    guardia = false;
-    armaGuardia(); // se ora non si può, si rimette al prossimo tocco
-  }
-  function esci() {
-    chiusaDaPulsante = true;
-    finestraUscita?.close();
-    window.close();
-    // Se il telefono non permette di chiudere l'app da qui, basta un altro "indietro".
-    avvisoUscita = true;
-    setTimeout(() => (avvisoUscita = false), 3000);
-    guardia = false;
   }
 
   function cambiaGiorno(delta: number) {
@@ -241,21 +222,17 @@
     </p>
   {/if}
 
-  <!-- "Esc" o un tocco fuori dalla finestra = Annulla -->
-  <dialog bind:this={finestraUscita} class="finestra-uscita" aria-labelledby="titolo-uscita"
-    oncancel={(e) => { e.preventDefault(); resta(); }}
-    onclose={chiusa}
-    onclick={(e) => e.target === finestraUscita && resta()}>
-    <h3 id="titolo-uscita">Vuoi uscire da NutriTrack?</h3>
-    <p>Il diario resta salvato sul telefono.</p>
-    <div class="scelte-uscita">
-      <button type="button" class="resta" onclick={resta}>Annulla</button>
-      <button type="button" class="esci" onclick={esci}>Esci</button>
+  {#if uscitaAperta}
+    <!-- un tocco fuori dalla finestra = Annulla -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="velo-uscita" onclick={(e) => e.target === e.currentTarget && annullaUscita()}>
+      <div class="finestra-uscita" role="alertdialog" aria-modal="true" aria-labelledby="titolo-uscita"
+        aria-describedby="testo-uscita">
+        <h3 id="titolo-uscita">Vuoi uscire da NutriTrack?</h3>
+        <p id="testo-uscita">Premi di nuovo <strong>indietro</strong> per uscire.<br />Il diario resta salvato sul telefono.</p>
+        <button type="button" class="annulla-uscita" onclick={annullaUscita}>Annulla</button>
+      </div>
     </div>
-  </dialog>
-
-  {#if avvisoUscita}
-    <p class="avviso-uscita" role="status">Premi di nuovo “indietro” per uscire</p>
   {/if}
 
   {#if !pronto}
@@ -344,19 +321,13 @@
     border-radius: 10px;
     background: color-mix(in srgb, var(--rosso) 20%, transparent);
   }
-  .avviso-uscita {
+  .velo-uscita {
     position: fixed;
-    left: 50%;
-    bottom: calc(5rem + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    z-index: 10;
-    margin: 0;
-    padding: 0.6rem 1rem;
-    border-radius: 999px;
-    background: var(--text);
-    color: var(--bg);
-    font-size: 0.9rem;
-    white-space: nowrap;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.55);
   }
   /* stessa finestra delle spiegazioni ⓘ (Info.svelte) */
   .finestra-uscita {
@@ -367,9 +338,6 @@
     background: var(--surface);
     color: var(--text);
   }
-  .finestra-uscita::backdrop {
-    background: rgba(0, 0, 0, 0.55);
-  }
   .finestra-uscita h3 {
     margin: 0 0 0.5rem;
     font-size: 1.05rem;
@@ -377,28 +345,21 @@
   .finestra-uscita p {
     margin: 0 0 1rem;
     color: var(--muted);
+    line-height: 1.45;
   }
-  .scelte-uscita {
-    display: flex;
-    gap: 0.6rem;
+  .finestra-uscita strong {
+    color: var(--text);
   }
-  .scelte-uscita button {
-    flex: 1;
+  .annulla-uscita {
+    width: 100%;
     padding: 0.65rem;
+    border: none;
     border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-  }
-  .resta {
-    border: none;
-    background: var(--accent);
-    color: #fff;
-  }
-  .esci {
-    border: 1px solid var(--border);
-    background: none;
-    color: var(--text);
   }
   .errore button {
     margin-left: 0.5rem;
