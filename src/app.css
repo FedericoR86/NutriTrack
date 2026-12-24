@@ -226,6 +226,7 @@
 :root[data-tema='quaderno'] ul.lista,
 :root[data-tema='quaderno'] div.riquadro,
 :root[data-tema='quaderno'] .finestra-uscita,
+:root[data-tema='quaderno'] section.codice,
 :root[data-tema='quaderno'] dialog.finestra {
   background: #f5efe2;
   border: none;
@@ -314,6 +315,9 @@
 :root[data-tema='quaderno'] section.box button.principale,
 :root[data-tema='quaderno'] .aggiungi,
 :root[data-tema='quaderno'] .annulla-uscita,
+:root[data-tema='quaderno'] section.codice .scansiona,
+:root[data-tema='quaderno'] section.codice form button,
+:root[data-tema='quaderno'] button.salva,
 :root[data-tema='quaderno'] dialog.finestra .chiudi {
   --pieno: var(--accent);
   position: relative;
@@ -329,12 +333,18 @@
 :root[data-tema='quaderno'] section.box button.principale::before,
 :root[data-tema='quaderno'] .aggiungi::before,
 :root[data-tema='quaderno'] .annulla-uscita::before,
+:root[data-tema='quaderno'] section.codice .scansiona::before,
+:root[data-tema='quaderno'] section.codice form button::before,
+:root[data-tema='quaderno'] button.salva::before,
 :root[data-tema='quaderno'] dialog.finestra .chiudi::before,
 :root[data-tema='quaderno'] .bevi::after,
 :root[data-tema='quaderno'] .apri::after,
 :root[data-tema='quaderno'] section.box button.principale::after,
 :root[data-tema='quaderno'] .aggiungi::after,
 :root[data-tema='quaderno'] .annulla-uscita::after,
+:root[data-tema='quaderno'] section.codice .scansiona::after,
+:root[data-tema='quaderno'] section.codice form button::after,
+:root[data-tema='quaderno'] button.salva::after,
 :root[data-tema='quaderno'] dialog.finestra .chiudi::after {
   content: '';
   position: absolute;
@@ -347,6 +357,9 @@
 :root[data-tema='quaderno'] section.box button.principale::before,
 :root[data-tema='quaderno'] .aggiungi::before,
 :root[data-tema='quaderno'] .annulla-uscita::before,
+:root[data-tema='quaderno'] section.codice .scansiona::before,
+:root[data-tema='quaderno'] section.codice form button::before,
+:root[data-tema='quaderno'] button.salva::before,
 :root[data-tema='quaderno'] dialog.finestra .chiudi::before {
   background: var(--pieno);
   -webkit-mask: url('./assets/quaderno-bottone.svg') 0 0 / 100% 100% no-repeat;
@@ -357,6 +370,9 @@
 :root[data-tema='quaderno'] section.box button.principale::after,
 :root[data-tema='quaderno'] .aggiungi::after,
 :root[data-tema='quaderno'] .annulla-uscita::after,
+:root[data-tema='quaderno'] section.codice .scansiona::after,
+:root[data-tema='quaderno'] section.codice form button::after,
+:root[data-tema='quaderno'] button.salva::after,
 :root[data-tema='quaderno'] dialog.finestra .chiudi::after {
   background: url('./assets/quaderno-bottone-bordo.svg') 0 0 / 100% 100% no-repeat;
 }
@@ -474,6 +490,7 @@
 :root[data-tema='lavagna'] ul.lista,
 :root[data-tema='lavagna'] div.riquadro,
 :root[data-tema='lavagna'] .finestra-uscita,
+:root[data-tema='lavagna'] section.codice,
 :root[data-tema='lavagna'] dialog.finestra {
   background: linear-gradient(160deg, #2b3034 0%, #23272b 100%);
   border: 1px solid #191c1f;
@@ -567,6 +584,9 @@
 :root[data-tema='lavagna'] section.box button.principale,
 :root[data-tema='lavagna'] .aggiungi,
 :root[data-tema='lavagna'] .annulla-uscita,
+:root[data-tema='lavagna'] section.codice .scansiona,
+:root[data-tema='lavagna'] section.codice form button,
+:root[data-tema='lavagna'] button.salva,
 :root[data-tema='lavagna'] dialog.finestra .chiudi {
   --pieno: #4f8a57;
   position: relative;
@@ -583,6 +603,9 @@
 :root[data-tema='lavagna'] section.box button.principale::before,
 :root[data-tema='lavagna'] .aggiungi::before,
 :root[data-tema='lavagna'] .annulla-uscita::before,
+:root[data-tema='lavagna'] section.codice .scansiona::before,
+:root[data-tema='lavagna'] section.codice form button::before,
+:root[data-tema='lavagna'] button.salva::before,
 :root[data-tema='lavagna'] dialog.finestra .chiudi::before {
   content: '';
   position: absolute;
@@ -633,6 +656,7 @@
 /* ===== Finestre "Vuoi uscire da NutriTrack?" e spiegazioni ⓘ nei tre temi ===== */
 /* Bosco: come il riquadro delle proteine (bordo dorato-oliva, verde scuro) */
 :root[data-tema='bosco'] .finestra-uscita,
+:root[data-tema='bosco'] section.codice,
 :root[data-tema='bosco'] dialog.finestra {
   border: 1px solid #5b5a3e;
   border-radius: 16px;
@@ -644,6 +668,9 @@
   color: #e6dfb8;
 }
 :root[data-tema='bosco'] .annulla-uscita,
+:root[data-tema='bosco'] section.codice .scansiona,
+:root[data-tema='bosco'] section.codice form button,
+:root[data-tema='bosco'] button.salva,
 :root[data-tema='bosco'] dialog.finestra .chiudi {
   box-shadow: 0 0 10px rgba(98, 176, 112, 0.25);
 }
@@ -653,6 +680,11 @@
 :root[data-tema='lavagna'] .finestra-uscita,
 :root[data-tema='lavagna'] dialog.finestra {
   padding: 1.3rem 1.4rem 1.2rem;
+}
+/* riquadro del codice a barre: un po' di spazio in più, così la cornice tratteggiata non tocca i pulsanti */
+:root[data-tema='quaderno'] section.codice,
+:root[data-tema='lavagna'] section.codice {
+  padding: 1rem 1.1rem 1.1rem;
 }
 :root[data-tema='quaderno'] .finestra-uscita h3,
 :root[data-tema='quaderno'] dialog.finestra h3 {
