@@ -71,10 +71,16 @@
   history.replaceState({ nt: 'uscita' }, '');
   function armaGuardia() {
     if (guardia) return;
+    // Sul telefono il dito che si appoggia (o che scorre) non conta ancora come "azione":
+    // una voce aggiunta in quel momento verrebbe saltata e "indietro" uscirebbe senza chiedere.
+    // Si aggiunge solo quando il tocco conta davvero (dito sollevato, tasto).
+    const att = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+    if (att && !att.isActive) return;
     guardia = true;
     history.pushState({ nt: 'diario' }, '');
   }
-  addEventListener('pointerdown', armaGuardia, { capture: true });
+  addEventListener('pointerup', armaGuardia, { capture: true });
+  addEventListener('click', armaGuardia, { capture: true });
   addEventListener('keydown', armaGuardia, { capture: true });
 
   function vai(nuova: Vista) {
@@ -118,11 +124,24 @@
   });
 
   let finestraUscita = $state<HTMLDialogElement>();
+  let chiusaDaPulsante = false;
   function resta() {
+    chiusaDaPulsante = true;
     finestraUscita?.close();
     history.pushState({ nt: 'diario' }, '');
   }
+  /** La finestra si è chiusa da sola (es. Android la chiude con un altro "indietro"):
+   *  senza questo la guardia non c'è più e il "indietro" successivo esce senza chiedere. */
+  function chiusa() {
+    if (chiusaDaPulsante) {
+      chiusaDaPulsante = false;
+      return;
+    }
+    guardia = false;
+    armaGuardia(); // se ora non si può, si rimette al prossimo tocco
+  }
   function esci() {
+    chiusaDaPulsante = true;
     finestraUscita?.close();
     window.close();
     // Se il telefono non permette di chiudere l'app da qui, basta un altro "indietro".
@@ -225,6 +244,7 @@
   <!-- "Esc" o un tocco fuori dalla finestra = Annulla -->
   <dialog bind:this={finestraUscita} class="finestra-uscita" aria-labelledby="titolo-uscita"
     oncancel={(e) => { e.preventDefault(); resta(); }}
+    onclose={chiusa}
     onclick={(e) => e.target === finestraUscita && resta()}>
     <h3 id="titolo-uscita">Vuoi uscire da NutriTrack?</h3>
     <p>Il diario resta salvato sul telefono.</p>
