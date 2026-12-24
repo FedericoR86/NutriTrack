@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Voce } from '../src/lib/db/db';
 import type { Nutrienti } from '../src/lib/foods/types';
 import { ALIMENTI } from '../src/lib/foods';
-import { DEL_NUTRIENTE, esitoObiettivo, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../src/lib/resoconto';
+import { DEL_NUTRIENTE, esitoObiettivo, nomeCorto, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../src/lib/resoconto';
 
 const n = (p: Partial<Nutrienti>): Nutrienti => ({
   kcal: 100, proteine: 10, carboidrati: 10, zuccheri: 5, grassi: 5, fibra: 2, sodio: 100, ...p,
@@ -59,6 +59,15 @@ describe('resoconto del giorno', () => {
     expect(prova('pane')).toEqual({ nome: cerca('pane').nome, primaDellaCottura: false });
     // prodotto non più in archivio: si toglie la parola e si resta prudenti
     expect(nomeEPeso('Salmone, crudo', undefined, ALIMENTI)).toEqual({ nome: 'Salmone', primaDellaCottura: true });
+  });
+
+  it('hamburger solo carne: "(a crudo)" nel nome resta anche nel nome corto', () => {
+    const h = ALIMENTI.find((a) => a.id === 'hamburger-pollo')!;
+    expect(h.nome).toBe('Hamburger di pollo, solo carne (a crudo)');
+    // niente doppione con "peso prima della cottura"
+    expect(nomeEPeso(h.nome, h, ALIMENTI)).toEqual({ nome: h.nome, primaDellaCottura: false });
+    expect(nomeCorto(h.nome)).toBe('Hamburger di pollo, solo carne (a crudo)');
+    expect(nomeCorto('Mozzarella vaccina (fior di latte)')).toBe('Mozzarella vaccina');
   });
 
   it('frasi grammaticalmente giuste per ogni nutriente', () => {

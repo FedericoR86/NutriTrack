@@ -7,7 +7,7 @@
   import { vociDelGiorno } from '../lib/db/diario';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
-  import { esitoObiettivo, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../lib/resoconto';
+  import { esitoObiettivo, nomeCorto, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../lib/resoconto';
   import { esitoConStime } from '../lib/stime';
 
   let { impostazioni }: { impostazioni: Impostazioni } = $props();
@@ -62,7 +62,7 @@
     const alimenti = tuttiAlimenti();
     const { nome, primaDellaCottura } = nomeEPeso(v.nome, alimenti.find((a) => a.id === v.alimentoId), alimenti);
     return {
-      nome: nome.split(' (')[0]!,
+      nome: nomeCorto(nome),
       peso: v.ml != null ? `${arrotonda(v.ml)} ml` : `${arrotonda(v.grammi)} g`,
       nota: v.ml == null && primaDellaCottura ? 'peso prima della cottura' : '',
     };

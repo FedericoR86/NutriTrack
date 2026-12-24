@@ -87,6 +87,15 @@ export function nomeEPeso(
   return { nome: pulito, primaDellaCottura: !verdura || haCotto };
 }
 
+/**
+ * Nome corto per l'Andamento: "Mozzarella vaccina (fior di latte)" → "Mozzarella vaccina".
+ * "(a crudo)" invece resta, perché dice come è stato pesato: "Hamburger di pollo, solo carne (a crudo)".
+ */
+export function nomeCorto(nome: string): string {
+  const corto = nome.split(' (')[0]!;
+  return / \(a crudo\)$/.test(nome) ? `${corto} (a crudo)` : corto;
+}
+
 /** "delle kcal", "delle proteine", "dei carboidrati"… per la frase sotto la barra. */
 export const DEL_NUTRIENTE: Record<ChiaveHome, string> = {
   kcal: 'delle kcal',

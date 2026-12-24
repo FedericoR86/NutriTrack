@@ -18,9 +18,9 @@ describe('archivio alimenti', () => {
     expect(new Set(ALIMENTI.map((a) => a.id)).size).toBe(ALIMENTI.length);
     const usda = ALIMENTI.filter((a) => a.fonte.nome === 'USDA FoodData Central');
     const conCrea = ALIMENTI.filter((a) => a.fonte.nome === 'CREA');
-    // ogni alimento curato è CREA (se abbinato) oppure USDA: 305 in tutto
+    // ogni alimento curato è CREA (se abbinato) oppure USDA: 310 in tutto (305 + 5 hamburger solo carne)
     const curati = new Set(Object.keys(abbinamenti));
-    expect(usda.length + conCrea.filter((a) => curati.has(a.id)).length).toBe(305);
+    expect(usda.length + conCrea.filter((a) => curati.has(a.id)).length).toBe(310);
     // tutte le schede CREA con kcal e proteine sono nell'archivio
     const codiciUsati = new Set(conCrea.map((a) => (a.fonte.nome === 'CREA' ? a.fonte.codice : '')));
     const conValori = crea.schede.filter((s) => s.per100g.kcal !== null && s.per100g.proteine !== null);

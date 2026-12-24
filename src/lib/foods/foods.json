@@ -1,5 +1,5 @@
 {
-  "generatoIl": "2026-12-22",
+  "generatoIl": "2026-12-24",
   "fonte": "Tabelle di composizione degli alimenti, Aggiornamento 2019 – Website a cura di L. Marletta e E. Camilli. CREA Centro di ricerca Alimenti e Nutrizione. https://www.alimentinutrizione.it — U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy (aprile 2018); FNDDS, Survey Foods (ottobre 2024). fdc.nal.usda.gov",
   "alimenti": [
     {
@@ -2024,8 +2024,7 @@
       "sinonimi": [
         "macinato",
         "carne macinata",
-        "macinato di manzo",
-        "hamburger di manzo"
+        "macinato di manzo"
       ],
       "stato": "crudo",
       "base": null,
@@ -2077,6 +2076,159 @@
         "fdcId": 171790,
         "descrizione": "Beef, ground, 95% lean meat / 5% fat, raw",
         "url": "https://fdc.nal.usda.gov/food-details/171790/nutrients"
+      }
+    },
+    {
+      "id": "hamburger-manzo",
+      "nome": "Hamburger di manzo, solo carne (a crudo)",
+      "sinonimi": [
+        "hamburger di manzo",
+        "burger di manzo",
+        "hamburger manzo"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 215,
+        "proteine": 18.59,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 15,
+        "fibra": 0,
+        "sodio": 66
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171796,
+        "descrizione": "Beef, ground, 85% lean meat / 15% fat, raw (Includes foods for USDA's Food Distribution Program)",
+        "url": "https://fdc.nal.usda.gov/food-details/171796/nutrients"
+      }
+    },
+    {
+      "id": "hamburger-maiale",
+      "nome": "Hamburger di maiale, solo carne (a crudo)",
+      "sinonimi": [
+        "hamburger di maiale",
+        "burger di maiale",
+        "hamburger maiale"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 263,
+        "proteine": 16.88,
+        "carboidrati": 0,
+        "zuccheri": null,
+        "grassi": 21.19,
+        "fibra": 0,
+        "sodio": 56
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 167902,
+        "descrizione": "Pork, fresh, ground, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/167902/nutrients"
+      }
+    },
+    {
+      "id": "hamburger-pollo",
+      "nome": "Hamburger di pollo, solo carne (a crudo)",
+      "sinonimi": [
+        "hamburger di pollo",
+        "burger di pollo",
+        "hamburger pollo"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 143,
+        "proteine": 17.44,
+        "carboidrati": 0.04,
+        "zuccheri": 0,
+        "grassi": 8.1,
+        "fibra": 0,
+        "sodio": 60
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171116,
+        "descrizione": "Chicken, ground, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/171116/nutrients"
+      }
+    },
+    {
+      "id": "hamburger-tacchino",
+      "nome": "Hamburger di tacchino, solo carne (a crudo)",
+      "sinonimi": [
+        "hamburger di tacchino",
+        "burger di tacchino",
+        "hamburger tacchino"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 148,
+        "proteine": 19.66,
+        "carboidrati": 0,
+        "zuccheri": 0,
+        "grassi": 7.66,
+        "fibra": 0,
+        "sodio": 58
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171505,
+        "descrizione": "Turkey, Ground, raw",
+        "url": "https://fdc.nal.usda.gov/food-details/171505/nutrients"
+      }
+    },
+    {
+      "id": "hamburger-vegetale",
+      "nome": "Hamburger vegetale (a crudo)",
+      "sinonimi": [
+        "hamburger vegetale",
+        "burger vegetale",
+        "hamburger vegano",
+        "burger vegano",
+        "veggie burger",
+        "hamburger di soia"
+      ],
+      "stato": "crudo",
+      "base": null,
+      "per100g": {
+        "kcal": 177,
+        "proteine": 15.7,
+        "carboidrati": 9.37,
+        "zuccheri": 1.07,
+        "grassi": 6.3,
+        "fibra": 4.9,
+        "sodio": 569
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 174287,
+        "descrizione": "Veggie burgers or soyburgers, unprepared",
+        "url": "https://fdc.nal.usda.gov/food-details/174287/nutrients"
       }
     },
     {
