@@ -3,6 +3,9 @@
   import { ALIMENTI, CITAZIONE_CREA, CITAZIONE_USDA, URL_CREA, URL_USDA } from '../lib/foods';
   import { mieiProdotti } from '../lib/foods/catalogo.svelte';
   import { CITAZIONE_OFF, URL_OFF } from '../lib/foods/fonti';
+  import { TEMI, scegliTema, temaSalvato, type Tema } from '../lib/tema';
+
+  let tema = $state<Tema>(temaSalvato());
 
   let {
     persistente,
@@ -27,6 +30,16 @@
 </script>
 
 <h1>Altro</h1>
+
+<h2 class="primo">Temi</h2>
+<label class="riga-tema">
+  <span class="muted">Aspetto dell'app</span>
+  <select bind:value={tema} onchange={() => scegliTema(tema)}>
+    {#each TEMI as t (t.key)}
+      <option value={t.key}>{t.label}</option>
+    {/each}
+  </select>
+</label>
 
 <h2 class="con-info">
   I tuoi dati
@@ -109,6 +122,26 @@
   h2 {
     margin: 1.5rem 0 0.3rem;
     font-size: 1.1rem;
+  }
+  h2.primo {
+    margin-top: 0.5rem;
+  }
+  .riga-tema {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.4rem;
+  }
+  .riga-tema select {
+    flex: 0 1 13rem;
+    min-width: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
   }
   .con-info {
     display: flex;

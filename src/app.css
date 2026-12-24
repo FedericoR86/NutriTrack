@@ -33,6 +33,94 @@
   }
 }
 
+/* ===== Tema "Bosco": verde scuro, sempre scuro, barre luminose =====
+   Il tema originale è quello qui sopra e non va toccato. */
+:root[data-tema='bosco'] {
+  color-scheme: dark;
+  --bg: #111613;
+  --surface: #171e19;
+  --surface-2: #1a221c;
+  --text: #eef0e6;
+  --muted: #b3b8a9;
+  --border: #34433a;
+  --track: #2a312c;
+  --accent: #6cc27a;
+  --rosso: #ef5d4f;
+  --giallo: #eea93c;
+  --stimato: rgba(238, 169, 60, 0.25);
+  --n-proteine: #72c97f;
+  --n-kcal: #3f86ec;
+  --n-carboidrati: #f2a93b;
+  --n-grassi: #e66f98;
+  --n-fibra: #74b840;
+  --n-zuccheri: #ad89e6;
+  --n-sale: #8f9aa8;
+  background: radial-gradient(120% 60% at 50% 0%, #17201a 0%, #111613 60%) fixed;
+}
+
+/* riquadro principale della home: bordo dorato-oliva, disegni a linee sullo sfondo */
+:root[data-tema='bosco'] section.principale {
+  border: 1px solid #5b5a3e;
+  background-color: #18211b;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 150' fill='none' stroke='rgb(205,212,185)' stroke-opacity='0.2' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M118 30 Q150 22 196 8'/%3E%3Cpath d='M132 26 q4 -10 14 -12 M146 22 q2 -11 13 -14 M160 18 q2 -10 12 -13 M174 14 q2 -9 11 -11 M138 27 q10 4 16 0 M152 23 q10 4 17 -1 M166 19 q9 3 15 -2'/%3E%3Cpath d='M190 40 c-14 0 -20 14 -18 24 c3 12 14 16 18 16 c4 0 15 -4 18 -16 c2 -10 -4 -24 -18 -24 z M190 40 q-2 -8 2 -14 M184 48 q-4 12 0 30 M196 48 q4 12 0 30'/%3E%3Cpath d='M150 98 v42 M146 98 v12 q4 6 8 0 v-12 M168 98 q8 10 2 22 v20'/%3E%3Ccircle cx='205' cy='150' r='34'/%3E%3Ccircle cx='205' cy='150' r='25'/%3E%3Cpath d='M214 146 q-2 -26 4 -46 M218 104 q-8 -2 -10 6 M218 104 q8 0 8 8 M216 116 q-8 -2 -10 6 M216 116 q8 0 8 8 M215 128 q-8 -2 -9 6 M215 128 q8 0 7 8'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #1c2620 0%, #151c17 100%);
+  background-repeat: no-repeat;
+  background-position: right center, 0 0;
+  background-size: auto 100%, auto;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+:root[data-tema='bosco'] section.principale .messaggio.raggiunto::before {
+  content: '🏅 ';
+}
+
+/* barre più spesse e con un alone del loro colore */
+:root[data-tema='bosco'] .barra {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  height: 10px;
+}
+:root[data-tema='bosco'] .barra > div {
+  position: relative;
+}
+:root[data-tema='bosco'] .barra > div::after {
+  content: '';
+  position: absolute;
+  inset: -1px 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  filter: blur(6px);
+  opacity: 0.7;
+}
+
+/* riquadri e menu in basso */
+:root[data-tema='bosco'] .schede {
+  background: #141a16;
+  border-top-color: #2b3730;
+}
+/* menu in basso: icone a linee al posto delle emoji */
+:root[data-tema='bosco'] .schede .emoji {
+  display: none;
+}
+:root[data-tema='bosco'] .schede .linee {
+  display: flex;
+}
+:root[data-tema='bosco'] .schede .icona-svg svg {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+:root[data-tema='bosco'] .schede button {
+  color: #a9ae9f;
+}
+:root[data-tema='bosco'] .schede button.attiva {
+  color: var(--accent);
+}
+:root[data-tema='bosco'] .schede button.attiva .icona-svg svg {
+  filter: drop-shadow(0 0 5px rgba(108, 194, 122, 0.55));
+}
+
 * {
   box-sizing: border-box;
 }

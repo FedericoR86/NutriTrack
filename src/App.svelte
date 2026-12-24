@@ -290,16 +290,26 @@
 {#if vista !== 'inserimento'}
   <nav class="schede" aria-label="Sezioni">
     <button type="button" class:attiva={vista === 'diario' || vista === 'nutrienti'} onclick={tornaAlDiario}>
-      <span aria-hidden="true">📖</span>Diario
+      <span aria-hidden="true" class="emoji">📖</span>
+      <span aria-hidden="true" class="icona-svg linee"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path
+            d="M5 7.5H3M5 12H3M5 16.5H3" /><path d="M9.5 7v3.5a1.5 1.5 0 0 0 3 0V7M11 12v5.5" /><path
+            d="M16 7c-1.1 0-1.7 1.6-1.7 3.1 0 1.3.7 2.2 1.7 2.2v5.2" /></svg></span>Diario
     </button>
     <button type="button" class:attiva={vista === 'statistiche'} onclick={() => vai('statistiche')}>
-      <span aria-hidden="true">📊</span>Andamento
+      <span aria-hidden="true" class="emoji">📊</span>
+      <span aria-hidden="true" class="icona-svg linee"><svg viewBox="0 0 24 24"><path d="M3 21h18" /><path
+            d="M6 21v-6h3v6M10.5 21v-9h3v9M15 21V9h3v12" /><path d="M4 11l5-4 4 2 7-5.5M16.5 3.5H20V7" /></svg></span>Andamento
     </button>
     <button type="button" class:attiva={vista === 'obiettivi'} onclick={() => vai('obiettivi')}>
-      <span aria-hidden="true">🎯</span>Obiettivi
+      <span aria-hidden="true" class="emoji">🎯</span>
+      <span aria-hidden="true" class="icona-svg linee"><svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="8.5" /><circle cx="11"
+            cy="13" r="4.5" /><circle cx="11" cy="13" r="1" /><path d="M12 12l8-8M17 4h3v3" /></svg></span>Obiettivi
     </button>
     <button type="button" class:attiva={vista === 'calcolo'} onclick={() => vai('calcolo')}>
-      <span aria-hidden="true">🧮</span>Calcola
+      <span aria-hidden="true" class="emoji">🧮</span>
+      <span aria-hidden="true" class="icona-svg linee"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2" /><rect
+            x="8" y="5.5" width="8" height="3.5" rx=".5" /><path
+            d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16h.01M12 16h.01M15.5 16h.01M8.5 19h.01M12 19h.01M15.5 19h.01" /></svg></span>Calcola
     </button>
     <button type="button" class:attiva={vista === 'impostazioni'} onclick={() => vai('impostazioni')}>
       <!-- icona "circle-ellipsis" di Lucide (lucide.dev, licenza ISC) -->
@@ -420,6 +430,17 @@
   }
   .schede button.attiva span {
     filter: none;
+  }
+  /* Icone a linee: si vedono solo nel tema Bosco (app.css); nel tema originale restano le emoji. */
+  .schede button .linee {
+    display: none;
+  }
+  .schede button .linee svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .schede button:disabled {
     opacity: 0.45;

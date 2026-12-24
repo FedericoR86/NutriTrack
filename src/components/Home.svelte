@@ -174,7 +174,7 @@
     <div class="barra"><div style:width="{statoP.percentuale}%" style:background={statoP.superato ? 'var(--rosso)' : principale.colore}></div></div>
   {/if}
   {#if statoP.messaggio}
-    <p class="messaggio" class:rosso={statoP.superato}>{statoP.messaggio}</p>
+    <p class="messaggio" class:rosso={statoP.superato} class:raggiunto={statoP.raggiunto}>{statoP.messaggio}</p>
   {/if}
   {#if idea}
     <div class="idea">

@@ -11,13 +11,14 @@ export interface InfoNutriente {
 }
 
 export const NUTRIENTI_HOME: InfoNutriente[] = [
-  { key: 'proteine', label: 'Proteine', unita: 'g', colore: '#1f9e74' },
-  { key: 'kcal', label: 'Calorie', unita: 'kcal', colore: '#3b87d9' },
-  { key: 'carboidrati', label: 'Carboidrati', unita: 'g', colore: '#c07a1a' },
-  { key: 'grassi', label: 'Grassi', unita: 'g', colore: '#d4547f' },
-  { key: 'fibra', label: 'Fibre', unita: 'g', colore: '#6a9e2a' },
-  { key: 'zuccheri', label: 'Zuccheri', unita: 'g', colore: '#9a6bd1' },
-  { key: 'sale', label: 'Sale', unita: 'g', colore: '#7d8a99' },
+  // Il colore dopo la virgola è quello del tema originale; gli altri temi lo cambiano in app.css (--n-…).
+  { key: 'proteine', label: 'Proteine', unita: 'g', colore: 'var(--n-proteine, #1f9e74)' },
+  { key: 'kcal', label: 'Calorie', unita: 'kcal', colore: 'var(--n-kcal, #3b87d9)' },
+  { key: 'carboidrati', label: 'Carboidrati', unita: 'g', colore: 'var(--n-carboidrati, #c07a1a)' },
+  { key: 'grassi', label: 'Grassi', unita: 'g', colore: 'var(--n-grassi, #d4547f)' },
+  { key: 'fibra', label: 'Fibre', unita: 'g', colore: 'var(--n-fibra, #6a9e2a)' },
+  { key: 'zuccheri', label: 'Zuccheri', unita: 'g', colore: 'var(--n-zuccheri, #9a6bd1)' },
+  { key: 'sale', label: 'Sale', unita: 'g', colore: 'var(--n-sale, #7d8a99)' },
 ];
 
 export const infoNutriente = (k: ChiaveHome): InfoNutriente => NUTRIENTI_HOME.find((n) => n.key === k)!;
