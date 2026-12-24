@@ -216,7 +216,7 @@
       <button type="button" class="testa-pasto" aria-expanded={aperto === p.key} onclick={() => (aperto = aperto === p.key ? null : p.key)}>
         <span>
           <strong>{p.label}</strong>
-          <small>{lista.length ? lista.map((v) => v.nome.split(',')[0]).join(', ') : p.key === 'extra' ? 'Proteine in polvere, integratori, sale…' : 'Ancora vuota'}</small>
+          <small>{lista.length ? lista.map((v) => v.nome.split(',')[0]).join(', ') : 'Ancora vuota'}</small>
         </span>
         <span class="tot">
           <span>{arrotonda(tot.kcal.valore)} kcal</span>
