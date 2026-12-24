@@ -67,6 +67,8 @@
   function segno(r: (typeof righe)[number], k: ChiaveHome | 'acqua') {
     if (r.vuoto || r.futuro) return null;
     if (k === 'acqua') return esitoObiettivo(r.acquaMl, { tipo: 'min', valore: impostazioni.acqua.obiettivoMl }, 'ml', true);
+    // giorno con solo acqua: il cibo non è segnato (non vuol dire "zero"), quindi "–" e non conta
+    if (r.voci.length === 0) return null;
     const n = infoNutriente(k);
     return esitoConStime(r.voci, r.totali[k].valore, k, impostazioni.obiettivi[k], n.unita, true);
   }
@@ -135,7 +137,7 @@
       {@const aperto = aperti.includes(r.giorno)}
       {@const quota = totaleSettimana > 0 ? Math.round((r.totali[colonna].valore / totaleSettimana) * 100) : 0}
       <div class="giorno" class:aperto>
-        {#if r.voci.length === 0}
+        {#if r.vuoto}
           <div class="intestazione-giorno">
             <span></span><span class="nome-giorno">{giornoEData(r.giorno)}</span>
             <span class="niente">{r.futuro ? '' : 'niente segnato'}</span>
@@ -144,15 +146,23 @@
           <button type="button" class="intestazione-giorno" aria-expanded={aperto} onclick={() => apri(r.giorno)}>
             <span class="freccia" aria-hidden="true">▸</span>
             <span class="nome-giorno">{giornoEData(r.giorno)}{r.giorno === oggi ? ' · oggi' : ''}</span>
-            <span class="tot-giorno" style:color={colore}>{r.totali[colonna].parziale ? 'almeno ' : ''}{valore(r.totali[colonna].valore)}</span>
+            {#if r.voci.length}
+              <span class="tot-giorno" style:color={colore}>{r.totali[colonna].parziale ? 'almeno ' : ''}{valore(r.totali[colonna].valore)}</span>
+            {:else}
+              <!-- giorno con solo acqua: si apre lo stesso per vederla -->
+              <span class="niente">solo acqua</span>
+            {/if}
           </button>
-          <div class="riga-quota">
-            <div class="quota" aria-hidden="true"><div style:width="{quota}%"></div></div>
-            <small>{quota}% {DEL_NUTRIENTE[colonna]} della settimana</small>
-          </div>
+          {#if r.voci.length}
+            <div class="riga-quota">
+              <div class="quota" aria-hidden="true"><div style:width="{quota}%"></div></div>
+              <small>{quota}% {DEL_NUTRIENTE[colonna]} della settimana</small>
+            </div>
+          {/if}
           {#if aperto}
             <div class="dentro" use:inVista={'.giorno'}>
-              {#each riepilogoPasti(r.voci, colonna) as p (p.pasto)}
+              {#if r.voci.length === 0}<p class="vuoto">Nessun alimento segnato</p>{/if}
+              {#each r.voci.length ? riepilogoPasti(r.voci, colonna) : [] as p (p.pasto)}
                 <div class="pasto">
                   <div class="riga pasto-testa">
                     <span>{p.label}</span>
@@ -172,6 +182,13 @@
                   {/if}
                 </div>
               {/each}
+              <!-- l'acqua del giorno, sotto i pasti: nella tabella Obiettivi c'è solo il simbolo -->
+              <div class="pasto">
+                <div class="riga pasto-testa">
+                  <span>Acqua</span><span></span><span>{litri(r.acquaMl)} L</span>
+                </div>
+                <p class="vuoto">Obiettivo: almeno {litri(impostazioni.acqua.obiettivoMl)} L</p>
+              </div>
             </div>
           {/if}
         {/if}

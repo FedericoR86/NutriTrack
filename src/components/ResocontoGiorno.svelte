@@ -108,7 +108,8 @@
       <span style:color={scelto ? infoColonna.colore : undefined}>{infoColonna.label}</span>
     </div>
 
-    {#each pasti as p (p.pasto)}
+    {#if voci.length === 0}<p class="vuoto">Nessun alimento segnato</p>{/if}
+    {#each voci.length ? pasti : [] as p (p.pasto)}
       <div class="pasto">
         <div class="riga pasto-testa">
           <span>{p.label}</span>
@@ -137,7 +138,9 @@
 
   <section class="scheda">
     <h2>Obiettivi</h2>
-    {#each conObiettivo as { n, esito } (n.key)}
+    <!-- giorno con solo acqua: il cibo non è segnato (non vuol dire "zero"), quindi niente esiti dei nutrienti -->
+    {#if voci.length === 0}<p class="piccolo">– Nutrienti: nessun alimento segnato</p>{/if}
+    {#each voci.length ? conObiettivo : [] as { n, esito } (n.key)}
       {@const ob = impostazioni.obiettivi[n.key]}
       {@const s = segnoEsito(esito!)}
       {@const classe = esito!.incerto ? 'forse' : s.classe}
@@ -159,7 +162,7 @@
         <small>Almeno {litri(impostazioni.acqua.obiettivoMl)} litri · <span class={s.classe}>{acquaEsito.testo}</span></small>
       </div>
     {/if}
-    {#if senzaObiettivo.length}
+    {#if senzaObiettivo.length && voci.length}
       <p class="piccolo">
         Senza obiettivo: {senzaObiettivo.map((n) => `${n.label} ${arrotonda(totali[n.key].valore)} ${n.unita}`).join(' · ')}
       </p>
