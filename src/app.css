@@ -398,11 +398,22 @@
   --n-fibra: #6e8a52;
   --n-zuccheri: #9a82b8;
   --n-sale: #74888f;
-  /* polvere di gesso sulla lavagna */
+  background: #222d2c;
+}
+/* la lavagna: un'unica lastra grande quanto lo schermo, ferma mentre la pagina scorre.
+   Più chiara al centro e più scura verso i bordi, con aloni di gesso cancellato e passate leggere
+   di cancellino (non si ripete a mattonelle). */
+:root[data-tema='lavagna'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .9 0 0 0 0 .88 0 0 0 .09 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .85 0 0 0 0 .85 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    radial-gradient(130% 80% at 50% 35%, #2a3736 0%, #222d2c 100%) fixed;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .85 0 0 0 0 .85 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 860' preserveAspectRatio='none'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.005 .0035' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .82 0 0 0 0 .88 0 0 0 0 .86 0 0 0 .16 -.045'/%3E%3C/filter%3E%3Crect width='400' height='860' filter='url(%23g)'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    url('./assets/lavagna-cancellature.webp') center / 100% 100% no-repeat,
+    radial-gradient(85% 60% at 50% 42%, #2f3d3c 0%, #283534 45%, #1d2726 100%);
 }
 
 /* disegni a colori negli angoli, come nell'immagine, fermi mentre la pagina scorre */
@@ -456,6 +467,12 @@
 }
 :root[data-tema='lavagna'] section.principale {
   position: relative;
+  /* anche la lavagnetta delle proteine ha le passate leggere di cancellino
+     (stessa immagine messa due volte: sul riquadro scuro altrimenti non si vedrebbe) */
+  background:
+    url('./assets/lavagna-cancellature.webp') center 20% / 100% auto no-repeat,
+    url('./assets/lavagna-cancellature.webp') center 20% / 100% auto no-repeat,
+    linear-gradient(160deg, #2b3034 0%, #23272b 100%);
 }
 :root[data-tema='lavagna'] ul.lista,
 :root[data-tema='lavagna'] label.principale {
