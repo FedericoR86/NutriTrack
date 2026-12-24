@@ -99,15 +99,8 @@
     if (stato === 'uscita') {
       vista = 'diario';
       livello = 0;
-      if (confirm('Vuoi uscire da NutriTrack?')) {
-        window.close();
-        // Se il telefono non permette di chiudere l'app da qui, basta un altro "indietro".
-        avvisoUscita = true;
-        setTimeout(() => (avvisoUscita = false), 3000);
-        guardia = false;
-      } else {
-        history.pushState({ nt: 'diario' }, '');
-      }
+      // finestra dell'app (non quella grigia del browser): "Resta" o "Esci"
+      finestraUscita?.showModal();
     } else if (
       stato === 'inserimento' ||
       stato === 'nutrienti' ||
@@ -123,6 +116,20 @@
       livello = 0;
     }
   });
+
+  let finestraUscita = $state<HTMLDialogElement>();
+  function resta() {
+    finestraUscita?.close();
+    history.pushState({ nt: 'diario' }, '');
+  }
+  function esci() {
+    finestraUscita?.close();
+    window.close();
+    // Se il telefono non permette di chiudere l'app da qui, basta un altro "indietro".
+    avvisoUscita = true;
+    setTimeout(() => (avvisoUscita = false), 3000);
+    guardia = false;
+  }
 
   function cambiaGiorno(delta: number) {
     giorno = addDays(giorno, delta);
@@ -214,6 +221,18 @@
       <button type="button" onclick={() => (errore = '')}>Chiudi</button>
     </p>
   {/if}
+
+  <!-- "Esc" o un tocco fuori dalla finestra = Annulla -->
+  <dialog bind:this={finestraUscita} class="finestra-uscita" aria-labelledby="titolo-uscita"
+    oncancel={(e) => { e.preventDefault(); resta(); }}
+    onclick={(e) => e.target === finestraUscita && resta()}>
+    <h3 id="titolo-uscita">Vuoi uscire da NutriTrack?</h3>
+    <p>Il diario resta salvato sul telefono.</p>
+    <div class="scelte-uscita">
+      <button type="button" class="resta" onclick={resta}>Annulla</button>
+      <button type="button" class="esci" onclick={esci}>Esci</button>
+    </div>
+  </dialog>
 
   {#if avvisoUscita}
     <p class="avviso-uscita" role="status">Premi di nuovo “indietro” per uscire</p>
@@ -318,6 +337,48 @@
     color: var(--bg);
     font-size: 0.9rem;
     white-space: nowrap;
+  }
+  /* stessa finestra delle spiegazioni ⓘ (Info.svelte) */
+  .finestra-uscita {
+    width: min(22rem, calc(100% - 2rem));
+    padding: 1.1rem 1.2rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .finestra-uscita::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .finestra-uscita h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+  }
+  .finestra-uscita p {
+    margin: 0 0 1rem;
+    color: var(--muted);
+  }
+  .scelte-uscita {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .scelte-uscita button {
+    flex: 1;
+    padding: 0.65rem;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .resta {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+  }
+  .esci {
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--text);
   }
   .errore button {
     margin-left: 0.5rem;
