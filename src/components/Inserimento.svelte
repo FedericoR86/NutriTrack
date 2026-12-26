@@ -5,6 +5,7 @@
   import { fonteBreve, searchFoods, type Alimento } from '../lib/foods';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { sopraTastiera } from '../lib/sopraTastiera';
+  import { soloAlTocco } from '../lib/soloAlTocco';
   import { arrotonda, valore100g, type ChiaveHome } from '../lib/nutrients';
   import { AVVISO_NO_ML, analizza, calcolaGrammi, ePizza, grammiDaMl, type VoceRiconosciuta } from '../lib/parser/parse';
 
@@ -328,7 +329,8 @@
         {/if}
       {/if}
 
-      <input class="cerca" type="search" bind:value={r.cerca}
+      <!-- si apre solo toccandola: il tasto "avanti" della tastiera (Android, frecce dell'iPhone) non ci deve arrivare -->
+      <input class="cerca" type="search" bind:value={r.cerca} use:soloAlTocco
         placeholder={r.alimento ? 'Non è questo? Cerca un altro alimento' : 'Alimento non trovato: cercalo qui'} />
       {#if r.cerca.trim()}
         <ul class="risultati">

@@ -15,6 +15,11 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-26-8',
+    voci: ['Pagina Aggiungi: premendo Invio dopo aver scritto i grammi, la tastiera si chiude e non passa più alla casella "Non è questo?".'],
+  },
+  {
+    // già pubblicata
     id: '2026-12-26-7',
     voci: ['Tasto (i) della pagina Aggiungi: la ricetta di esempio è più corta e mostra anche come scrivere i cucchiai.'],
   },
