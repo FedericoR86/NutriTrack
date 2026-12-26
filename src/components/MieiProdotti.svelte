@@ -3,7 +3,7 @@
   import { eliminaProdotto, mieiProdotti } from '../lib/foods/catalogo.svelte';
   import { trascina } from '../lib/trascina';
   import Conferma from './Conferma.svelte';
-
+  import { filtraProdotti } from '../lib/cercaProdotti';
   /**
    * Se c'è, un prodotto si può tenere premuto e trascinare sulla casella "Alimento" di Calcola
    * (l'elemento con data-lascia-alimento): viene scelto senza doverlo scrivere.
@@ -11,6 +11,9 @@
   let { onScegli }: { onScegli?: (p: Prodotto) => void } = $props();
 
   // "Elimina" apre la finestra di conferma dell'app; se qualcosa va storto, un messaggio nello stesso stile
+  let aperta = $state(false);
+  let cerca = $state('');
+  const trovati = $derived(filtraProdotti(mieiProdotti(), cerca));
   let daTogliere = $state<{ id: string; nome: string } | null>(null);
   let errore = $state('');
   async function togli() {
@@ -32,12 +35,26 @@
   <Conferma titolo="Prodotto non eliminato" testo={errore} onAnnulla={() => (errore = '')} />
 {/if}
 
-<h2>I miei prodotti</h2>
-{#if mieiProdotti().length === 0}
+<!-- tendina: chiusa all'inizio, si apre toccando il titolo -->
+<h2>
+  <button type="button" class="tendina" aria-expanded={aperta} onclick={() => (aperta = !aperta)}>
+    <span>I miei prodotti{#if mieiProdotti().length > 0}<span class="quanti">&nbsp;({mieiProdotti().length})</span>{/if}</span>
+    <span class="freccia" aria-hidden="true">›</span>
+  </button>
+</h2>
+{#if !aperta}
+  <!-- chiusa: niente elenco -->
+{:else if mieiProdotti().length === 0}
   <p class="muted">Nessun prodotto salvato. Aggiungili da un pasto con il pulsante del codice a barre.</p>
 {:else}
+  <input class="cerca" type="search" bind:value={cerca} placeholder="Cerca per nome o codice a barre"
+    aria-label="Cerca in I miei prodotti" enterkeyhint="search"
+    onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+  {#if trovati.length === 0}
+    <p class="muted">Nessun prodotto trovato per “{cerca.trim()}”.</p>
+  {/if}
   <ul class="prodotti">
-    {#each mieiProdotti() as p (p.id)}
+    {#each trovati as p (p.id)}
       {#if onScegli}
         <li class="trascinabile" use:trascina={{ nome: p.nome, attributo: 'lascia-alimento', onLascia: () => onScegli(p) }}>
           <span>{p.nome}<br /><small class="muted">cod. {p.fonte.codice}{p.fonte.modificato ? ' · valori corretti da te' : ''}</small></span>
@@ -61,6 +78,46 @@
   h2 {
     margin: 1.8rem 0 0.3rem;
     font-size: 1.1rem;
+  }
+  .tendina {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* come la casella "Alimento" di Calcola; 16px evita lo zoom automatico dell'iPhone */
+  .cerca {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0.3rem 0 0.2rem;
+    padding: 0.55rem 0.6rem;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .quanti {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .freccia {
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--muted);
+    transition: transform 0.15s;
+  }
+  .tendina[aria-expanded='true'] .freccia {
+    transform: rotate(90deg);
   }
   .muted {
     color: var(--muted);

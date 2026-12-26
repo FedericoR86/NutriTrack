@@ -15,6 +15,14 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-26-4',
+    voci: [
+      'Calcola: "I miei prodotti" ora è una tendina. Tocca il titolo per aprirla o chiuderla.',
+      'Dentro la tendina c\'è la casella Cerca: trovi un prodotto scrivendo il nome, la marca o il codice a barre.',
+    ],
+  },
+  {
+    // già pubblicata
     id: '2026-12-26-3',
     voci: ['Paella: sotto il piatto c\'è il link "Vedi la ricetta", per vedere da dove vengono i valori.'],
   },
