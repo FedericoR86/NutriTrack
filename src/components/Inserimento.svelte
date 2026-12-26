@@ -326,6 +326,7 @@
       {#if r.alimento?.fonte.nome === 'Stima da ricetta' && r.alimento.fonte.piatto}
         <p class="muted ricetta">
           Stima da ricetta adattata: {r.alimento.fonte.nota}.
+          <a class="link" href={r.alimento.fonte.url} target="_blank" rel="noopener">Vedi la ricetta</a>
         </p>
       {:else if r.alimento?.fonte.nome === 'Stima da ricetta'}
         <p class="muted ricetta">
@@ -510,6 +511,11 @@
   .scelta select.unita {
     flex: none;
     padding: 0.5rem 0.3rem;
+  }
+  /* link della ricetta: colore dell'app (nei temi Quaderno e Lavagna lo decide app.css, classe .link) */
+  .ricetta a {
+    color: var(--accent);
+    font-weight: 600;
   }
   .conversione,
   .ricetta {

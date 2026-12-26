@@ -15,6 +15,11 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-26-3',
+    voci: ['Paella: sotto il piatto c\'è il link "Vedi la ricetta", per vedere da dove vengono i valori.'],
+  },
+  {
+    // già pubblicata
     id: '2026-12-26-2',
     voci: [
       'Le finestre di conferma ora hanno lo stile del tema: eliminare un alimento dal diario, eliminare un prodotto da "I miei prodotti", sostituire il diario con un backup.',
