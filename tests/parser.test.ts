@@ -228,12 +228,18 @@ describe('frasi senza virgole', () => {
 describe('esempi della finestra (i)', () => {
   it('ricetta con i grammi, una riga per alimento: tutti riconosciuti con la quantità', () => {
     const r = analizza(
-      '280 g riso carnaroli\n250 g piselli\n2 peperoni\n1 kg cozze\n350 g scampi\n350 g gamberoni\n100 g pomodori\n600 g calamari\n100 ml vino bianco',
+      '280 g riso carnaroli\n250 g piselli\n2 peperoni\n1 kg cozze\n1 cucchiaio di olio evo\n100 ml vino bianco',
       ALIMENTI,
     );
-    expect(r).toHaveLength(9);
+    expect(r.map((v) => v.testo)).toEqual([
+      '280 g riso carnaroli', '250 g piselli', '2 peperoni', '1 kg cozze', '1 cucchiaio di olio evo', '100 ml vino bianco',
+    ]);
     expect(r.every((v) => v.stato === 'ok')).toBe(true);
-    expect(r.map((v) => v.alimento!.id)).toContain('gamberi'); // "gamberoni"
+    expect(r[3]!.grammi).toBe(1000); // kg
+    expect(r[4]!.alimento!.id).toBe('olio-oliva'); // cucchiaio
+  });
+  it('"gamberoni" sono i gamberi', () => {
+    expect(analizza('350 g gamberoni', ALIMENTI)[0]!.alimento!.id).toBe('gamberi');
   });
   it('senza grammi: riconosce gli alimenti e chiede la quantità', () => {
     const r = analizza('riso carnaroli piselli peperoni cozze', ALIMENTI);

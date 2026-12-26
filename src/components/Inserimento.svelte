@@ -247,10 +247,7 @@
 250 g piselli
 2 peperoni
 1 kg cozze
-350 g scampi
-350 g gamberoni
-100 g pomodori
-600 g calamari
+1 cucchiaio di olio evo
 100 ml vino bianco</pre>
     <p><strong>Senza i grammi</strong>: l'app riconosce gli alimenti e per ognuno ti chiede la quantità.</p>
     <pre class="esempio">riso carnaroli piselli peperoni cozze</pre>
