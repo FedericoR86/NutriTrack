@@ -323,7 +323,12 @@
         </ul>
       {/if}
 
-      {#if r.alimento?.fonte.nome === 'Stima da ricetta'}
+      {#if r.alimento?.fonte.nome === 'Stima da ricetta' && r.alimento.fonte.piatto}
+        <p class="muted ricetta">
+          Stima da ricetta adattata: {r.alimento.fonte.nota}. Senza quantità vale 1 porzione
+          ({r.alimento.porzioni[0]?.descrizioneFonte}).
+        </p>
+      {:else if r.alimento?.fonte.nome === 'Stima da ricetta'}
         <p class="muted ricetta">
           {r.alimento.fonte.tipo === 'adattata' ? 'Stima da ricetta adattata' : 'Stima da ricetta italiana'}:
           {r.alimento.fonte.nota}. 1 pizza = ingredienti crudi; se pesi la pizza cotta il risultato è un po' basso.

@@ -99,6 +99,8 @@ export interface FonteRicetta {
   nome: 'Stima da ricetta';
   /** 'adattata' = condimento stimato da noi sul modello delle ricette ufficiali */
   tipo: 'stg' | 'fvg' | 'adattata';
+  /** true = un piatto (es. paella), non una pizza: niente tendina dei gusti, 1 pezzo = 1 porzione */
+  piatto?: true;
   /** spiegazione breve della ricetta, mostrata nell'app */
   nota: string;
   /** citazione completa delle fonti della ricetta */

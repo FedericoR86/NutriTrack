@@ -102,9 +102,11 @@
     <a href={URL_OFF} target="_blank" rel="noopener">{URL_OFF}</a>.
   </li>
   <li>
-    <strong>Stime da ricetta</strong> ({quanti('Stima da ricetta')} pizze): somma degli ingredienti con i valori qui
-    sopra. Ricette dal disciplinare Pizza Napoletana STG (Reg. UE 97/2010) e dalle grammature delle mense della
-    Regione Friuli Venezia Giulia (2016); le pizze "adattate" sono stimate da noi.
+    <strong>Stime da ricetta</strong> ({quanti('Stima da ricetta')} fra pizze e piatti): somma degli ingredienti con i
+    valori qui sopra. Pizze dal disciplinare Pizza Napoletana STG (Reg. UE 97/2010) e dalle grammature delle mense della
+    Regione Friuli Venezia Giulia (2016); le pizze "adattate" sono stimate da noi. Paella di pesce: dosi della ricetta
+    di Melarossa (M. Pistello, 2022) con i moscardini al posto dei calamari; sodio del polpo da USDA; il sale aggiunto
+    in cottura non è compreso.
   </li>
 </ol>
 <p class="muted piccolo">

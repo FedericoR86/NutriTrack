@@ -1,5 +1,5 @@
 {
-  "generatoIl": "2026-12-24",
+  "generatoIl": "2026-12-26",
   "fonte": "Tabelle di composizione degli alimenti, Aggiornamento 2019 – Website a cura di L. Marletta e E. Camilli. CREA Centro di ricerca Alimenti e Nutrizione. https://www.alimentinutrizione.it — U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy (aprile 2018); FNDDS, Survey Foods (ottobre 2024). fdc.nal.usda.gov",
   "alimenti": [
     {
@@ -11882,6 +11882,120 @@
         "fdcId": 2710633,
         "descrizione": "Gin and tonic",
         "url": "https://fdc.nal.usda.gov/food-details/2710633/nutrients"
+      }
+    },
+    {
+      "id": "paella",
+      "nome": "Paella di pesce",
+      "sinonimi": [
+        "paella",
+        "paella di pesce",
+        "paella de marisco",
+        "paella di mare",
+        "paella ai frutti di mare"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 82.01,
+        "proteine": 6.01,
+        "carboidrati": 10.1,
+        "zuccheri": 1.76,
+        "grassi": 1.75,
+        "fibra": 0.89,
+        "sodio": 105
+      },
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 721,
+          "descrizioneFonte": "1 porzione = 1/4 della ricetta (2885 g in tutto)",
+          "stimato": true
+        }
+      ],
+      "cucchiai": null,
+      "densita": null,
+      "fonte": {
+        "nome": "Stima da ricetta",
+        "tipo": "adattata",
+        "piatto": true,
+        "nota": "dosi della paella di pesce di Melarossa per 4 persone, con i moscardini al posto dei calamari (valori del polpo; sodio del polpo da USDA) e gli scampi contati come gamberi. Compresi l'olio e l'acqua assorbita dal riso; il sale aggiunto in cottura non è compreso",
+        "riferimenti": [
+          "Maura Pistello, «Paella di pesce: ingredienti e ricetta originale», Melarossa, 4 ottobre 2022: 280 g riso, 250 g piselli, 2 peperoni, 1 kg cozze, 350 g scampi, 350 g gamberoni, 100 g pomodori, 600 g calamari, 100 ml vino bianco, 1/2 cipolla, 1 spicchio d'aglio, olio extravergine (1 cucchiaio e mezzo, più 1 nel fumetto e mezzo cucchiaino), paprika, zafferano, sale q.b.",
+          "Trascurati: aglio, paprika, zafferano, sale q.b. e le verdure del fumetto (che viene filtrato).",
+          "peperone-rosso: 1 × 119 g (pezzo di peperone-rosso)",
+          "peperone-giallo: 1 × 119 g (pezzo di peperone-rosso)",
+          "cozze: 1000 g lordi × 32% parte edibile CREA",
+          "gamberi: 700 g lordi × 45% parte edibile CREA",
+          "polpo: 600 g lordi × 90% parte edibile CREA",
+          "cipolla: 0.5 × 110 g (pezzo di cipolla)",
+          "olio-oliva: 2.5 cucchiai × 12 g + 0.5 cucchiaini × 4 g",
+          "acqua assorbita dal riso: 280 g × (334/100 kcal CREA crudo/cotto − 1) = 655.2 g",
+          "sodio di polpo: 230 mg/100 g da USDA SR Legacy 174218 (Mollusks, octopus, common, raw)"
+        ],
+        "url": "https://www.melarossa.it/?p=154778",
+        "ingredienti": [
+          {
+            "id": "riso-crudo",
+            "nome": "Riso bianco, crudo",
+            "grammi": 280
+          },
+          {
+            "id": "piselli",
+            "nome": "Piselli surgelati, crudi",
+            "grammi": 250
+          },
+          {
+            "id": "peperone-rosso",
+            "nome": "Peperone rosso, crudo",
+            "grammi": 119
+          },
+          {
+            "id": "peperone-giallo",
+            "nome": "Peperone giallo, crudo",
+            "grammi": 119
+          },
+          {
+            "id": "cozze",
+            "nome": "Cozze (sgusciate), crude",
+            "grammi": 320
+          },
+          {
+            "id": "gamberi",
+            "nome": "Gamberi, crudi",
+            "grammi": 315
+          },
+          {
+            "id": "polpo",
+            "nome": "Polpo, crudo",
+            "grammi": 540
+          },
+          {
+            "id": "pomodori",
+            "nome": "Pomodori, crudi",
+            "grammi": 100
+          },
+          {
+            "id": "vino-bianco",
+            "nome": "Vino bianco",
+            "grammi": 100
+          },
+          {
+            "id": "cipolla",
+            "nome": "Cipolla, cruda",
+            "grammi": 55
+          },
+          {
+            "id": "olio-oliva",
+            "nome": "Olio d'oliva / extravergine",
+            "grammi": 32
+          },
+          {
+            "id": "acqua",
+            "nome": "Acqua",
+            "grammi": 655.2
+          }
+        ]
       }
     },
     {

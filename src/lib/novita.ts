@@ -17,6 +17,7 @@ export const NOVITA: Novita[] = [
     voci: [
       'Calcola: tieni premuto un prodotto di "I miei prodotti" e trascinalo sulla casella Alimento, senza scriverlo.',
       'Calcola: la ✕ in alto a destra chiude il risultato.',
+      'Nuovo piatto: paella di pesce. Scrivi "paella" per una porzione, oppure i grammi.',
       'Temi: anche le spiegazioni ⓘ, il codice a barre, gli interruttori di Obiettivi e questo avviso hanno lo stile del tema.',
       'Il tema "Bosco" ora si chiama "Notturno".',
       'Quaderno: disegni dello sfondo più leggeri, con uva, grano e avocado.',

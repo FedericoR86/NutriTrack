@@ -93,10 +93,11 @@ interface DatiTabella {
 }
 
 /** Legge da una tabella USDA solo le righe degli alimenti scelti (food_nutrient.csv è molto grande). */
-function leggiTabella(tabella: Tabella): DatiTabella {
+function leggiTabella(tabella: Tabella, extra: number[] = []): DatiTabella {
   const scelti = selezione.filter((s) => (s.tabella ?? 'sr') === tabella);
   const wanted = new Set(scelti.map((s) => String(s.fdcId)));
   if (wanted.size !== scelti.length) errors.push(`${tabella}: lo stesso fdcId compare due volte`);
+  for (const id of extra) wanted.add(String(id)); // righe lette solo per i piatti (es. il sodio del polpo)
   const read = (file: string) => readFileSync(join(TABELLE[tabella].cartella, file), 'utf8');
 
   const foods = new Map(parseCsv(read('food.csv')).map((r) => [r.fdc_id!, r]));
@@ -119,7 +120,25 @@ function leggiTabella(tabella: Tabella): DatiTabella {
   return { foods, nutrients, portions };
 }
 
-const dati: Record<Tabella, DatiTabella> = { sr: leggiTabella('sr'), fndds: leggiTabella('fndds') };
+// ---- Piatti stimati da ricetta (data/ricette-piatti.json): letti qui perché possono chiedere righe USDA in più ----
+type QuantitaIngrediente = number | { lordo: number } | { pezzi: number; come?: string } | { cucchiai?: number; cucchiaini?: number };
+interface RicettaPiatto {
+  id: string;
+  nome: string;
+  sinonimi: string[];
+  persone: number;
+  nota: string;
+  riferimento: string;
+  url: string;
+  trascurati: string;
+  acquaDelRiso?: { crudo: string; cotto: string };
+  sodioDa?: Record<string, { fdcId: number; usda: string }>;
+  ingredienti: Record<string, QuantitaIngrediente>;
+}
+const ricettePiatti: RicettaPiatto[] = JSON.parse(readFileSync(join(root, 'data', 'ricette-piatti.json'), 'utf8')).piatti;
+const sodioUsda = ricettePiatti.flatMap((r) => Object.values(r.sodioDa ?? {}).map((s) => s.fdcId));
+
+const dati: Record<Tabella, DatiTabella> = { sr: leggiTabella('sr', sodioUsda), fndds: leggiTabella('fndds') };
 
 /** La riga porzione indicata: in SR Legacy si cerca nel campo "modifier", in FNDDS nella descrizione. */
 function trovaPorzione(s: Selezione, testo: string): Record<string, string> | null {
@@ -236,6 +255,8 @@ interface SchedaCrea {
   nome: string;
   categoria: string;
   porzione: number | null;
+  /** percentuale di parte edibile (es. cozze 32 = il guscio è il 68%) */
+  parteEdibile: number;
   per100g: Nutrienti;
   url: string;
 }
@@ -376,6 +397,112 @@ const pizze: Alimento[] = ricette.pizze.map((p) => {
     },
   };
 });
+// ---- Piatti stimati da ricetta (paella...) ----
+// Come le pizze: somma degli ingredienti con i valori dell'archivio. In più si dichiara come si
+// arriva ai grammi (peso lordo → parte edibile CREA, pezzi, cucchiai) e l'acqua che assorbe il riso.
+const piatti: Alimento[] = ricettePiatti.map((r) => {
+  if (ids.has(r.id)) errors.push(`piatto ${r.id}: id già usato nell'archivio`);
+  ids.add(r.id);
+  const ingr = new Map<string, number>();
+  const dettagli: string[] = [];
+  for (const [id, q] of Object.entries(r.ingredienti)) {
+    const a = perId.get(id);
+    if (!a) {
+      errors.push(`piatto ${r.id}: ingrediente "${id}" non è nell'archivio`);
+      continue;
+    }
+    let g: number | null = null;
+    if (typeof q === 'number') g = q;
+    else if ('lordo' in q) {
+      const scheda = a.fonte.nome === 'CREA' ? schedaCrea.get(a.fonte.codice) : undefined;
+      if (!scheda) errors.push(`piatto ${r.id}: "${id}" ha il peso lordo ma non è un alimento CREA (manca la parte edibile)`);
+      else {
+        g = (q.lordo * scheda.parteEdibile) / 100;
+        dettagli.push(`${id}: ${q.lordo} g lordi × ${scheda.parteEdibile}% parte edibile CREA`);
+      }
+    } else if ('pezzi' in q) {
+      const pezzo = perId.get(q.come ?? id)?.porzioni.find((p) => p.unita === 'pezzo');
+      if (!pezzo) errors.push(`piatto ${r.id}: "${q.come ?? id}" non ha un peso a pezzo`);
+      else {
+        g = q.pezzi * pezzo.grammi;
+        dettagli.push(`${id}: ${q.pezzi} × ${pezzo.grammi} g (pezzo di ${q.come ?? id})`);
+      }
+    } else {
+      if (!a.cucchiai) errors.push(`piatto ${r.id}: "${id}" non ha il peso a cucchiaio`);
+      else {
+        g = (q.cucchiai ?? 0) * a.cucchiai.cucchiaio + (q.cucchiaini ?? 0) * a.cucchiai.cucchiaino;
+        dettagli.push(`${id}: ${q.cucchiai ?? 0} cucchiai × ${a.cucchiai.cucchiaio} g + ${q.cucchiaini ?? 0} cucchiaini × ${a.cucchiai.cucchiaino} g`);
+      }
+    }
+    if (g !== null) ingr.set(id, (ingr.get(id) ?? 0) + g);
+  }
+  if (r.acquaDelRiso) {
+    const crudo = perId.get(r.acquaDelRiso.crudo)?.per100g.kcal;
+    const cotto = perId.get(r.acquaDelRiso.cotto)?.per100g.kcal;
+    const riso = ingr.get(r.acquaDelRiso.crudo);
+    if (!crudo || !cotto || !riso || !perId.has('acqua')) errors.push(`piatto ${r.id}: acqua del riso non calcolabile`);
+    else {
+      // stesse calorie: il riso cotto pesa crudo/cotto volte il crudo, la differenza è acqua
+      const acqua = riso * (crudo / cotto - 1);
+      ingr.set('acqua', (ingr.get('acqua') ?? 0) + acqua);
+      dettagli.push(`acqua assorbita dal riso: ${riso} g × (${crudo}/${cotto} kcal CREA crudo/cotto − 1) = ${tondo(acqua, 1)} g`);
+    }
+  }
+  // sodio USDA per gli ingredienti che nel CREA non ce l'hanno
+  const sodio = new Map<string, number>();
+  for (const [id, s] of Object.entries(r.sodioDa ?? {})) {
+    const food = dati.sr.foods.get(String(s.fdcId));
+    const v = dati.sr.nutrients.get(String(s.fdcId))?.get(NUTRIENTI.sodio.id);
+    if (!food || !food.description?.includes(s.usda)) errors.push(`piatto ${r.id}: USDA ${s.fdcId} non è "${s.usda}"`);
+    else if (v === undefined) errors.push(`piatto ${r.id}: USDA ${s.fdcId} non ha il sodio`);
+    else if (perId.get(id)?.per100g.sodio !== null) errors.push(`piatto ${r.id}: "${id}" ha già il sodio, sodioDa non serve`);
+    else {
+      sodio.set(id, v);
+      dettagli.push(`sodio di ${id}: ${v} mg/100 g da USDA SR Legacy ${s.fdcId} (${s.usda})`);
+    }
+  }
+  const peso = [...ingr.values()].reduce((s, g) => s + g, 0);
+  const per100g = Object.fromEntries(
+    (Object.keys(NUTRIENTI) as (keyof Nutrienti)[]).map((k) => {
+      let tot = 0;
+      for (const [id, g] of ingr) {
+        const v = k === 'sodio' && sodio.has(id) ? sodio.get(id) : perId.get(id)?.per100g[k];
+        if (v === null || v === undefined) return [k, null]; // un ingrediente sconosciuto rende sconosciuto il totale
+        tot += (v * g) / 100;
+      }
+      return [k, tondo((tot / peso) * 100, k === 'sodio' ? 0 : 2)];
+    }),
+  ) as unknown as Nutrienti;
+  const porzione = Math.round(peso / r.persone);
+  return {
+    id: r.id,
+    nome: r.nome,
+    sinonimi: r.sinonimi,
+    stato: 'pronto',
+    base: null,
+    per100g,
+    porzioni: [
+      {
+        unita: 'pezzo',
+        grammi: porzione,
+        descrizioneFonte: `1 porzione = 1/${r.persone} della ricetta (${Math.round(peso)} g in tutto)`,
+        stimato: true,
+      },
+    ],
+    cucchiai: null,
+    densita: null,
+    fonte: {
+      nome: 'Stima da ricetta',
+      tipo: 'adattata',
+      piatto: true,
+      nota: r.nota,
+      riferimenti: [r.riferimento, `Trascurati: ${r.trascurati}.`, ...dettagli],
+      url: r.url,
+      ingredienti: [...ingr].map(([id, g]) => ({ id, nome: perId.get(id)?.nome ?? id, grammi: tondo(g, 1) })),
+    },
+  };
+});
+alimenti.push(...piatti);
 // Le pizze vanno subito prima del calzone, così "pizza" trova per prima la margherita.
 const posCalzone = alimenti.findIndex((a) => a.id === 'calzone');
 alimenti.splice(posCalzone < 0 ? alimenti.length : posCalzone, 0, ...pizze);
@@ -403,6 +530,7 @@ const conMl = alimenti.filter((a) => a.densita);
 console.log(`OK: ${alimenti.length} alimenti scritti in src/lib/foods/foods.json`);
 const quanti = (n: string) => alimenti.filter((a) => a.fonte.nome === n).length;
 console.log(`  valori CREA: ${quanti('CREA')} (${usati.size} abbinati + ${nuoviCrea.length} nuovi), USDA: ${quanti('USDA FoodData Central')}, ricette: ${quanti('Stima da ricetta')}`);
+console.log(`  piatti da ricetta: ${piatti.map((p) => `${p.id} porzione ${p.porzioni[0]!.grammi} g ${Math.round((p.per100g.kcal ?? 0) * p.porzioni[0]!.grammi / 100)} kcal, sodio ${p.per100g.sodio} mg/100 g`).join(', ')}`);
 console.log(`  pizze da ricetta: ${pizze.map((p) => `${p.id} ${p.porzioni[0]!.grammi} g ${Math.round((p.per100g.kcal ?? 0) * p.porzioni[0]!.grammi / 100)} kcal`).join(', ')}`);
 console.log(`  misurabili in ml: ${conMl.map((a) => `${a.id} ${a.densita!.gPerMl}`).join(', ')}`);
 console.log(`Valori sconosciuti (assenti nella fonte, lasciati vuoti): ${unknown.length}`);
