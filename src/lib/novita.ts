@@ -13,11 +13,18 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-26',
+    voci: [
+      'Nuovo piatto: paella di pesce. Scrivi "paella" e i grammi che hai mangiato.',
+      'L\'avviso "Nuova versione disponibile" torna in basso, sopra il menu.',
+    ],
+  },
+  {
+    // già mostrata sui telefoni: non cambiarla
     id: '2026-12-24',
     voci: [
       'Calcola: tieni premuto un prodotto di "I miei prodotti" e trascinalo sulla casella Alimento, senza scriverlo.',
       'Calcola: la ✕ in alto a destra chiude il risultato.',
-      'Nuovo piatto: paella di pesce. Scrivi "paella" per una porzione, oppure i grammi.',
       'Temi: anche le spiegazioni ⓘ, il codice a barre, gli interruttori di Obiettivi e questo avviso hanno lo stile del tema.',
       'Il tema "Bosco" ora si chiama "Notturno".',
       'Quaderno: disegni dello sfondo più leggeri, con uva, grano e avocado.',

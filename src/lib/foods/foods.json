@@ -11905,14 +11905,7 @@
         "fibra": 0.89,
         "sodio": 105
       },
-      "porzioni": [
-        {
-          "unita": "pezzo",
-          "grammi": 721,
-          "descrizioneFonte": "1 porzione = 1/4 della ricetta (2885 g in tutto)",
-          "stimato": true
-        }
-      ],
+      "porzioni": [],
       "cucchiai": null,
       "densita": null,
       "fonte": {
@@ -11931,7 +11924,8 @@
           "cipolla: 0.5 × 110 g (pezzo di cipolla)",
           "olio-oliva: 2.5 cucchiai × 12 g + 0.5 cucchiaini × 4 g",
           "acqua assorbita dal riso: 280 g × (334/100 kcal CREA crudo/cotto − 1) = 655.2 g",
-          "sodio di polpo: 230 mg/100 g da USDA SR Legacy 174218 (Mollusks, octopus, common, raw)"
+          "sodio di polpo: 230 mg/100 g da USDA SR Legacy 174218 (Mollusks, octopus, common, raw)",
+          "ricetta intera per 4 persone: 2885 g"
         ],
         "url": "https://www.melarossa.it/?p=154778",
         "ingredienti": [

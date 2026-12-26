@@ -23,7 +23,8 @@
     novita = null;
   }
 
-  let nuovaVersione = $state(false);
+  // solo sul computer (npm run dev): con ?prova=aggiorna nell'indirizzo l'avviso si vede subito
+  let nuovaVersione = $state(import.meta.env.DEV && location.search.includes('prova=aggiorna'));
   let prontaOffline = $state(false);
   let aggiorna: ((ricarica?: boolean) => Promise<void>) | null = null;
 
@@ -70,10 +71,10 @@
 <style>
   .avviso {
     position: fixed;
-    /* al centro dello schermo */
+    /* in basso, sopra la barra del menu */
     left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
     z-index: 20;
     display: flex;
     align-items: center;
@@ -89,6 +90,10 @@
   }
   /* finestra delle novità: in colonna, testo a sinistra, "Ok" in fondo */
   .novita {
+    /* la finestra delle novità, più grande, resta al centro dello schermo */
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;

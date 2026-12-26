@@ -15,11 +15,11 @@ describe('pizza: gusto dalla tendina, pizza intera di partenza', () => {
     expect(v!.alternative.map((a) => a.id).sort()).toEqual(gusti.filter((a) => a.id !== 'pizza').map((a) => a.id).sort());
   });
 
-  it('"paella": una porzione, non è un gusto di pizza', () => {
+  it('"paella": senza grammi chiede la quantità, non è un gusto di pizza', () => {
     const [v] = analizza('paella', ALIMENTI);
     expect(v!.alimento!.id).toBe('paella');
-    expect(v!.grammi).toBe(peso('paella'));
-    expect(v!.stato).toBe('ok');
+    expect(v!.grammi).toBeNull();
+    expect(v!.stato).toBe('manca-quantita');
     expect(v!.alternative.some((a) => a.id.startsWith('pizza'))).toBe(false);
     expect(gustiPizza(ALIMENTI).some((a) => a.id === 'paella')).toBe(false);
     expect(analizza('200 g di paella di pesce', ALIMENTI)[0]).toMatchObject({ grammi: 200, alimento: { id: 'paella' } });

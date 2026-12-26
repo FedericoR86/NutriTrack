@@ -102,8 +102,8 @@ describe('archivio alimenti', () => {
     expect(byId('polpo').per100g.sodio).toBeNull(); // il polpo da solo resta come nel CREA
     const kcal = p.fonte.ingredienti.reduce((s, i) => s + (byId(i.id).per100g.kcal! * i.grammi) / 100, 0);
     expect(p.per100g.kcal!).toBeCloseTo((kcal / tot) * 100, 1);
-    // 1 porzione = un quarto della ricetta
-    expect(p.porzioni[0]).toMatchObject({ unita: 'pezzo', grammi: Math.round(tot / 4), stimato: true });
+    // nessun peso a porzione: si scrivono i grammi
+    expect(p.porzioni).toEqual([]);
   });
 
   it('densità dei liquidi ricavate dalle misure in volume USDA', () => {

@@ -473,7 +473,8 @@ const piatti: Alimento[] = ricettePiatti.map((r) => {
       return [k, tondo((tot / peso) * 100, k === 'sodio' ? 0 : 2)];
     }),
   ) as unknown as Nutrienti;
-  const porzione = Math.round(peso / r.persone);
+  // nessun peso a porzione: le porzioni di un piatto sono troppo diverse, si scrivono i grammi
+  dettagli.push(`ricetta intera per ${r.persone} persone: ${Math.round(peso)} g`);
   return {
     id: r.id,
     nome: r.nome,
@@ -481,14 +482,7 @@ const piatti: Alimento[] = ricettePiatti.map((r) => {
     stato: 'pronto',
     base: null,
     per100g,
-    porzioni: [
-      {
-        unita: 'pezzo',
-        grammi: porzione,
-        descrizioneFonte: `1 porzione = 1/${r.persone} della ricetta (${Math.round(peso)} g in tutto)`,
-        stimato: true,
-      },
-    ],
+    porzioni: [],
     cucchiai: null,
     densita: null,
     fonte: {
@@ -530,7 +524,7 @@ const conMl = alimenti.filter((a) => a.densita);
 console.log(`OK: ${alimenti.length} alimenti scritti in src/lib/foods/foods.json`);
 const quanti = (n: string) => alimenti.filter((a) => a.fonte.nome === n).length;
 console.log(`  valori CREA: ${quanti('CREA')} (${usati.size} abbinati + ${nuoviCrea.length} nuovi), USDA: ${quanti('USDA FoodData Central')}, ricette: ${quanti('Stima da ricetta')}`);
-console.log(`  piatti da ricetta: ${piatti.map((p) => `${p.id} porzione ${p.porzioni[0]!.grammi} g ${Math.round((p.per100g.kcal ?? 0) * p.porzioni[0]!.grammi / 100)} kcal, sodio ${p.per100g.sodio} mg/100 g`).join(', ')}`);
+console.log(`  piatti da ricetta: ${piatti.map((p) => `${p.id} ${p.per100g.kcal} kcal e ${p.per100g.sodio} mg di sodio ogni 100 g`).join(', ')}`);
 console.log(`  pizze da ricetta: ${pizze.map((p) => `${p.id} ${p.porzioni[0]!.grammi} g ${Math.round((p.per100g.kcal ?? 0) * p.porzioni[0]!.grammi / 100)} kcal`).join(', ')}`);
 console.log(`  misurabili in ml: ${conMl.map((a) => `${a.id} ${a.densita!.gPerMl}`).join(', ')}`);
 console.log(`Valori sconosciuti (assenti nella fonte, lasciati vuoti): ${unknown.length}`);

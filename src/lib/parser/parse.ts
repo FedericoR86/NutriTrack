@@ -298,9 +298,6 @@ export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[
       // tutti i gusti nella tendina, nell'ordine dell'archivio; senza quantità si parte dalla pizza intera
       scelta.alternative = gustiPizza(alimenti).filter((a) => a.id !== scelta.alimento!.id);
       if (!p.quantita) p.quantita = PIZZA_INTERA;
-    } else if (scelta.alimento?.fonte.nome === 'Stima da ricetta' && scelta.alimento.fonte.piatto && !p.quantita) {
-      // un piatto da ricetta (paella) senza quantità = 1 porzione
-      p.quantita = PIZZA_INTERA;
     }
     if (!scelta.alimento) {
       return {

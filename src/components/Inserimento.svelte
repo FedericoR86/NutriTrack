@@ -325,8 +325,7 @@
 
       {#if r.alimento?.fonte.nome === 'Stima da ricetta' && r.alimento.fonte.piatto}
         <p class="muted ricetta">
-          Stima da ricetta adattata: {r.alimento.fonte.nota}. Senza quantità vale 1 porzione
-          ({r.alimento.porzioni[0]?.descrizioneFonte}).
+          Stima da ricetta adattata: {r.alimento.fonte.nota}.
         </p>
       {:else if r.alimento?.fonte.nome === 'Stima da ricetta'}
         <p class="muted ricetta">
