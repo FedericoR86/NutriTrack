@@ -26,7 +26,7 @@ describe('archivio alimenti', () => {
     const conValori = crea.schede.filter((s) => s.per100g.kcal !== null && s.per100g.proteine !== null);
     expect(codiciUsati.size).toBe(conValori.length);
     expect(conValori.length).toBeGreaterThan(850);
-    expect(ALIMENTI.filter((a) => a.fonte.nome === 'Stima da ricetta')).toHaveLength(17);
+    expect(ALIMENTI.filter((a) => a.fonte.nome === 'Stima da ricetta')).toHaveLength(18); // 17 pizze + paella
   });
 
   it('i valori CREA coincidono con la scheda del sito (controlli a campione, letti sulle pagine)', () => {
@@ -83,6 +83,27 @@ describe('archivio alimenti', () => {
       expect(p.fonte.nome).toBe('Stima da ricetta');
       expect(p.porzioni[0]!.grammi).toBeGreaterThan(250);
     }
+  });
+
+  it('paella di pesce: ricetta Melarossa adattata, con olio, acqua del riso e sodio del polpo da USDA', () => {
+    const p = byId('paella');
+    if (p.fonte.nome !== 'Stima da ricetta') throw new Error('la paella deve essere una stima da ricetta');
+    expect(p.fonte).toMatchObject({ tipo: 'adattata', piatto: true, url: 'https://www.melarossa.it/?p=154778' });
+    const grammi = Object.fromEntries(p.fonte.ingredienti.map((i) => [i.id, i.grammi]));
+    expect(grammi).toEqual({
+      'riso-crudo': 280, piselli: 250, 'peperone-rosso': 119, 'peperone-giallo': 119,
+      cozze: 320, gamberi: 315, polpo: 540, // peso lordo × parte edibile CREA (32%, 45%, 90%)
+      pomodori: 100, 'vino-bianco': 100, cipolla: 55, 'olio-oliva': 32, acqua: 655.2,
+    });
+    // ricalcolo indipendente: il sodio del polpo (assente nel CREA) è 230 mg/100 g, USDA 174218
+    const tot = p.fonte.ingredienti.reduce((s, i) => s + i.grammi, 0);
+    const sodio = p.fonte.ingredienti.reduce((s, i) => s + ((i.id === 'polpo' ? 230 : byId(i.id).per100g.sodio!) * i.grammi) / 100, 0);
+    expect(p.per100g.sodio).toBe(Math.round((sodio / tot) * 100));
+    expect(byId('polpo').per100g.sodio).toBeNull(); // il polpo da solo resta come nel CREA
+    const kcal = p.fonte.ingredienti.reduce((s, i) => s + (byId(i.id).per100g.kcal! * i.grammi) / 100, 0);
+    expect(p.per100g.kcal!).toBeCloseTo((kcal / tot) * 100, 1);
+    // 1 porzione = un quarto della ricetta
+    expect(p.porzioni[0]).toMatchObject({ unita: 'pezzo', grammi: Math.round(tot / 4), stimato: true });
   });
 
   it('densità dei liquidi ricavate dalle misure in volume USDA', () => {
