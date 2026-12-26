@@ -179,3 +179,65 @@ describe('altri casi', () => {
     expect(voci('   ')).toEqual([]);
   });
 });
+
+// ---- Senza virgole: gli alimenti scritti di fila si separano da soli ----
+describe('frasi senza virgole', () => {
+  const nomi = (frase: string) => analizza(frase, ALIMENTI).map((v) => [v.testo, v.alimento?.nome ?? null, v.grammi]);
+
+  it('"pasta tonno insalata" → tre alimenti, ognuno chiede i grammi', () => {
+    const r = analizza('pasta tonno insalata', ALIMENTI);
+    expect(r.map((v) => v.testo)).toEqual(['pasta', 'tonno', 'insalata']);
+    expect(r.every((v) => v.alimento !== null && v.stato === 'manca-quantita')).toBe(true);
+  });
+
+  it('tiene insieme i nomi di più parole: "pasta al pomodoro insalata mista" → due', () => {
+    expect(nomi('pasta al pomodoro insalata mista').map((x) => x[0])).toEqual(['pasta al pomodoro', 'insalata mista']);
+    expect(nomi('petto di pollo patate').map((x) => x[0])).toEqual(['petto di pollo', 'patate']);
+    expect(nomi('yogurt greco miele').map((x) => x[0])).toEqual(['yogurt greco', 'miele']);
+  });
+
+  it('un nome che è già un alimento non si divide: "caffè latte", "insalata mista"', () => {
+    expect(analizza('caffè latte', ALIMENTI)).toHaveLength(1);
+    expect(analizza('insalata mista', ALIMENTI)).toHaveLength(1);
+  });
+
+  it('quantità dopo il nome: "pasta 100 g tonno 50 g" → 100 g di pasta e 50 g di tonno', () => {
+    expect(nomi('pasta 100 g tonno 50 g')).toMatchObject([
+      ['pasta 100 g', expect.stringContaining('Pasta'), 100],
+      ['tonno 50 g', expect.stringContaining('Tonno'), 50],
+    ]);
+  });
+
+  it('la quantità resta all\'alimento a cui è scritta accanto', () => {
+    expect(nomi('2 uova pane').map((x) => x[0])).toEqual(['2 uova', 'pane']);
+    expect(nomi('riso pollo zucchine 200 g')).toMatchObject([
+      ['riso', expect.any(String), null],
+      ['pollo', expect.any(String), null],
+      ['zucchine 200 g', expect.any(String), 200],
+    ]);
+  });
+
+  it('se una parte non si riconosce non indovina: resta una voce sola da sistemare', () => {
+    const r = analizza('pasta zzzz', ALIMENTI);
+    expect(r).toHaveLength(1);
+    expect(r[0]!.stato).toBe('non-trovato');
+  });
+});
+
+// ---- Esempi della finestra (i) della pagina Aggiungi: devono funzionare come sono scritti ----
+describe('esempi della finestra (i)', () => {
+  it('ricetta con i grammi, una riga per alimento: tutti riconosciuti con la quantità', () => {
+    const r = analizza(
+      '280 g riso carnaroli\n250 g piselli\n2 peperoni\n1 kg cozze\n350 g scampi\n350 g gamberoni\n100 g pomodori\n600 g calamari\n100 ml vino bianco',
+      ALIMENTI,
+    );
+    expect(r).toHaveLength(9);
+    expect(r.every((v) => v.stato === 'ok')).toBe(true);
+    expect(r.map((v) => v.alimento!.id)).toContain('gamberi'); // "gamberoni"
+  });
+  it('senza grammi: riconosce gli alimenti e chiede la quantità', () => {
+    const r = analizza('riso carnaroli piselli peperoni cozze', ALIMENTI);
+    expect(r).toHaveLength(4);
+    expect(r.every((v) => v.alimento !== null && v.stato === 'manca-quantita')).toBe(true);
+  });
+});

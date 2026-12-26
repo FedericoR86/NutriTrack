@@ -15,6 +15,16 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-26-5',
+    voci: [
+      'Diario: dentro un pasto c\'è solo il pulsante "+ Aggiungi" (più il codice a barre). Toccalo e scrivi cosa hai mangiato nella pagina che si apre.',
+      'Non serve più la virgola: scrivi "pasta tonno insalata" e l\'app trova i tre alimenti.',
+      'Nella pagina Aggiungi, accanto al codice a barre, c\'è il tasto (i) con gli esempi di come scrivere.',
+      'L\'app riconosce anche i "gamberoni".',
+    ],
+  },
+  {
+    // già pubblicata
     id: '2026-12-26-4',
     voci: [
       'Calcola: "I miei prodotti" ora è una tendina. Tocca il titolo per aprirla o chiuderla.',

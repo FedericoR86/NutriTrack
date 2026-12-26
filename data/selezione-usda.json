@@ -103,7 +103,7 @@
     { "id": "alici", "fdcId": 174182, "usda": "Fish, anchovy, european, raw", "nome": "Alici / acciughe fresche, crude", "sinonimi": ["alici", "acciughe", "alici fresche"], "stato": "crudo" },
     { "id": "acciughe-olio", "fdcId": 174183, "usda": "Fish, anchovy, european, canned in oil, drained solids", "nome": "Acciughe sott'olio, sgocciolate", "sinonimi": ["acciughe sott'olio", "filetti di acciughe", "alici sott'olio"], "stato": "pronto" },
     { "id": "sardine-olio", "fdcId": 175139, "usda": "Fish, sardine, Atlantic, canned in oil, drained solids with bone", "nome": "Sardine sott'olio, sgocciolate", "sinonimi": ["sardine", "sardine sott'olio", "sardine in scatola"], "stato": "pronto" },
-    { "id": "gamberi", "fdcId": 175179, "usda": "Crustaceans, shrimp, raw", "nome": "Gamberi, crudi", "sinonimi": ["gamberi", "gamberetti", "mazzancolle", "scampi"], "stato": "crudo" },
+    { "id": "gamberi", "fdcId": 175179, "usda": "Crustaceans, shrimp, raw", "nome": "Gamberi, crudi", "sinonimi": ["gamberi", "gamberetti", "gamberoni", "gambero", "mazzancolle", "scampi"], "stato": "crudo" },
     { "id": "calamari", "fdcId": 174223, "usda": "Mollusks, squid, mixed species, raw", "nome": "Calamari / seppie, crudi", "sinonimi": ["calamari", "calamaro", "seppie", "seppia", "totani"], "stato": "crudo" },
     { "id": "calamari-fritti", "tabella": "fndds", "fdcId": 2706334, "usda": "Calamari, fried", "nome": "Calamari fritti", "sinonimi": ["calamari fritti", "frittura di calamari", "anelli di calamaro"], "stato": "pronto" },
     { "id": "polpo", "fdcId": 174218, "usda": "Mollusks, octopus, common, raw", "nome": "Polpo, crudo", "sinonimi": ["polpo", "polipo", "moscardini"], "stato": "crudo", "base": "polpo" },

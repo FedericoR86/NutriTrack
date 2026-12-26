@@ -280,9 +280,9 @@
           {/each}
         </ul>
         <form class="aggiungi-pasto" onsubmit={(e) => invia(e, p.key)}>
-          <input type="text" bind:value={testoPasto} enterkeyhint="send"
-            aria-label="Aggiungi alimenti a {p.label}" />
-          <button type="submit" disabled={!testoPasto.trim()}>+ Aggiungi</button>
+          <!-- niente casella di scrittura: "Aggiungi" apre subito la pagina Aggiungi con il pasto già scelto -->
+          <button type="button" class="aggiungi-solo" aria-label="Aggiungi alimenti a {p.label}"
+            onclick={() => onScrivi('', p.key)}>+ Aggiungi</button>
           <button type="button" class="codice" aria-label="Aggiungi a {p.label} con il codice a barre" title="Codice a barre"
             onclick={() => onCodice(p.key)}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
@@ -572,17 +572,6 @@
     gap: 0.5rem;
     margin: 0 0 0.9rem;
   }
-  .aggiungi-pasto input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.6rem 0.75rem;
-    font: inherit;
-    font-size: 16px;
-    color: var(--text);
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-  }
   .aggiungi-pasto button {
     padding: 0 0.9rem;
     border: 1px solid var(--accent);
@@ -592,6 +581,10 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+  }
+  .aggiungi-pasto .aggiungi-solo {
+    flex: 1;
+    min-height: 44px;
   }
   .aggiungi-pasto .codice {
     display: flex;

@@ -128,6 +128,10 @@ interface Pezzo {
   parole: string[];
   quantita: Quantita | null;
   testo: string[];
+  /** le parole della quantità ("100 g"), per ricostruire il testo se il pezzo si divide */
+  testoQuantita: string[];
+  /** true = quantità scritta dopo il nome ("pasta 100 g") */
+  quantitaDopo: boolean;
 }
 
 /** Prepara il testo: minuscolo, virgola decimale → punto, separatori uniformati. */
@@ -150,19 +154,35 @@ function dividi(frase: string): Pezzo[] {
     const tokens = segmento.split(/\s+/).filter(Boolean);
     if (tokens.length === 0) continue;
 
-    let corrente: Pezzo = { parole: [], quantita: null, testo: [] };
+    const nuovo = (): Pezzo => ({ parole: [], quantita: null, testo: [], testoQuantita: [], quantitaDopo: false });
+    let corrente = nuovo();
     const chiudi = () => {
       if (corrente.parole.length > 0 || corrente.quantita) pezzi.push(corrente);
-      corrente = { parole: [], quantita: null, testo: [] };
+      corrente = nuovo();
     };
+    // Se il segmento comincia con un nome, le quantità vanno DOPO i nomi: "pasta 100 g tonno 50 g".
+    const quantitaDopo = leggiQuantita(tokens, 0) === null;
 
     for (let i = 0; i < tokens.length; ) {
       const letta = leggiQuantita(tokens, i);
       if (letta) {
+        const parole = tokens.slice(i, i + letta.usati);
+        if (quantitaDopo && corrente.parole.length > 0 && !corrente.quantita) {
+          // la quantità chiude l'alimento scritto prima
+          corrente.quantita = letta.q;
+          corrente.quantitaDopo = true;
+          corrente.testo.push(...parole);
+          corrente.testoQuantita = parole;
+          i += letta.usati;
+          chiudi();
+          continue;
+        }
         // Ogni nuova quantità apre una voce, salvo la quantità scritta dopo il nome ("olio evo 5 g").
         if (corrente.quantita || (corrente.parole.length > 0 && i + letta.usati < tokens.length)) chiudi();
         corrente.quantita = letta.q;
-        corrente.testo.push(...tokens.slice(i, i + letta.usati));
+        corrente.testo.push(...parole);
+        corrente.testoQuantita = parole;
+        corrente.quantitaDopo = corrente.parole.length > 0;
         i += letta.usati;
         continue;
       }
@@ -181,6 +201,8 @@ function dividi(frase: string): Pezzo[] {
     if (soloQuantita && p.quantita && prec && !prec.quantita) {
       prec.quantita = p.quantita;
       prec.testo.push(...p.testo);
+      prec.testoQuantita = p.testoQuantita;
+      prec.quantitaDopo = true;
     } else {
       uniti.push(p);
     }
@@ -288,9 +310,56 @@ export const gustiPizza = (alimenti: Alimento[]) => alimenti.filter(ePizza);
 /** "Pizza" senza quantità = una pizza intera: il peso indicativo viene dalla ricetta del gusto. */
 export const PIZZA_INTERA: Quantita = { numero: 1, unita: 'pezzo', fattore: 1 };
 
+/** Quanto bene delle parole corrispondono a un alimento (0 = per niente), come le cerca scegliAlimento. */
+function punteggioNome(parole: string[], alimenti: Alimento[]): number {
+  const nome = parole.filter((w) => !COTTO.has(w) && !CRUDO.has(w) && !CONNETTORI.has(w));
+  if (nome.length === 0) return 0;
+  return searchFoods(alimenti, nome.join(' '), 1)[0]?.punteggio ?? 0;
+}
+
+/**
+ * Senza virgole: "pasta tonno insalata" non è un alimento, ma sono tre alimenti di fila.
+ * Si divide solo se la frase intera non corrisponde bene a nulla e OGNI parte trova un alimento
+ * (scegliendo ogni volta il nome più lungo possibile: "insalata mista" resta insieme).
+ * Altrimenti resta com'è e l'app chiede, come prima.
+ */
+/** parole che legano un nome al successivo ("pasta al pomodoro"): un alimento non comincia né finisce così */
+const LEGAMI = new Set([
+  ...CONNETTORI, 'al', 'alla', 'alle', 'allo', 'ai', 'agli', "all'", 'con', 'in', 'su', 'sul', 'sulla', 'senza', 'e',
+]);
+
+function separaSenzaVirgole(p: Pezzo, alimenti: Alimento[]): Pezzo[] {
+  if (p.parole.length < 2 || punteggioNome(p.parole, alimenti) >= 60) return [p];
+  const buono = (parole: string[]) =>
+    !LEGAMI.has(parole[0]!) && !LEGAMI.has(parole[parole.length - 1]!) && punteggioNome(parole, alimenti) >= 60;
+  const gruppi: string[][] = [];
+  let i = 0;
+  while (i < p.parole.length) {
+    let fine = p.parole.length;
+    while (fine > i && !buono(p.parole.slice(i, fine))) fine--;
+    if (fine === i) return [p]; // una parte non si riconosce: meglio non indovinare
+    gruppi.push(p.parole.slice(i, fine));
+    i = fine;
+  }
+  if (gruppi.length < 2) return [p];
+  // la quantità va all'alimento a cui è scritta accanto: il primo ("2 uova pane") o l'ultimo ("pane uova 2")
+  const conQuantita = p.quantitaDopo ? gruppi.length - 1 : 0;
+  return gruppi.map((parole, k) => {
+    const q = p.quantita && k === conQuantita;
+    const testo = q ? (p.quantitaDopo ? [...parole, ...p.testoQuantita] : [...p.testoQuantita, ...parole]) : [...parole];
+    return {
+      parole,
+      quantita: q ? p.quantita : null,
+      testo,
+      testoQuantita: q ? p.testoQuantita : [],
+      quantitaDopo: q ? p.quantitaDopo : false,
+    };
+  });
+}
+
 /** Analizza una frase e restituisce le voci riconosciute, nell'ordine in cui sono scritte. */
 export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[] {
-  return dividi(frase).map((p) => {
+  return dividi(frase).flatMap((p) => separaSenzaVirgole(p, alimenti)).map((p) => {
     const testo = p.testo.join(' ').replace(/' /g, "'");
     const u = p.quantita?.unita;
     const scelta = scegliAlimento(p.parole, alimenti, u === 'cucchiaio' || u === 'cucchiaino');

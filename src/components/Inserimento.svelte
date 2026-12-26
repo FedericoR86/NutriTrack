@@ -1,5 +1,6 @@
 <script lang="ts">
   import CodiceBarre from './CodiceBarre.svelte';
+  import Info from './Info.svelte';
   import { PASTI, type Pasto, type Prodotto } from '../lib/db/db';
   import { fonteBreve, searchFoods, type Alimento } from '../lib/foods';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
@@ -238,6 +239,24 @@
       </svg>
     </button>
   {/if}
+  <Info titolo="Come scrivere cosa hai mangiato" pulsante>
+    <p>Scrivi gli alimenti uno per riga, oppure separati da una virgola o da uno spazio. Poi tocca <strong>Rianalizza la frase</strong>.</p>
+    <p><strong>Con i grammi</strong>, per esempio una ricetta:</p>
+    <pre class="esempio">280 g riso carnaroli
+250 g piselli
+2 peperoni
+1 kg cozze
+350 g scampi
+350 g gamberoni
+100 g pomodori
+600 g calamari
+100 ml vino bianco</pre>
+    <p><strong>Senza i grammi</strong>: l'app riconosce gli alimenti e per ognuno ti chiede la quantità.</p>
+    <pre class="esempio">riso carnaroli piselli peperoni cozze</pre>
+    <ul>
+      <li>Puoi usare <strong>g</strong>, <strong>kg</strong>, <strong>ml</strong>, i pezzi ("2 peperoni", "1 mela") e i cucchiai ("1 cucchiaio di olio").</li>
+    </ul>
+  </Info>
 </div>
 
 {#if mostraCodice}
@@ -418,6 +437,18 @@
   .codice {
     display: flex;
     align-items: center;
+  }
+  /* esempi nella finestra (i): come si scrivono, a capo compreso */
+  .esempio {
+    margin: 0 0 0.7rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
   }
   .pasti {
     display: flex;

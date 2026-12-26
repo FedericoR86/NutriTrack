@@ -3,11 +3,13 @@
   // Si chiude con "Ho capito" o toccando fuori. Usata in Obiettivi e Calcola.
   import type { Snippet } from 'svelte';
 
-  let { titolo, children }: { titolo: string; children: Snippet } = $props();
+  // pulsante: false = "i" piccola accanto a un titolo; true = pulsante quadrato come quello del codice a barre
+  let { titolo, children, pulsante = false }: { titolo: string; children: Snippet; pulsante?: boolean } = $props();
   let finestra = $state<HTMLDialogElement>();
 </script>
 
-<button type="button" class="info" aria-label="Spiegazione: {titolo}" onclick={() => finestra?.showModal()}>i</button>
+<button type="button" class={pulsante ? 'info-pulsante' : 'info'} aria-label="Spiegazione: {titolo}" title={pulsante ? titolo : undefined}
+  onclick={() => finestra?.showModal()}><span class="i">i</span></button>
 
 <dialog bind:this={finestra} class="finestra" onclick={(e) => e.target === finestra && finestra.close()}>
   <h3>{titolo}</h3>
@@ -28,6 +30,29 @@
     color: var(--muted);
     font: italic 700 0.8rem/1 Georgia, serif;
     cursor: pointer;
+  }
+  /* stessa misura dei pulsanti "Rianalizza" e codice a barre, con la "i" tonda dentro */
+  .info-pulsante {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.4rem;
+    padding: 0.5rem 0.65rem;
+    background: none;
+    /* bordo e "i" nel colore dell'app, più spessi: si deve notare */
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .info-pulsante .i {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1.8px solid currentColor;
+    border-radius: 50%;
+    font: italic 700 0.85rem/1 Georgia, serif;
   }
   .finestra {
     width: min(22rem, calc(100% - 2rem));
