@@ -15,6 +15,11 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-26-6',
+    voci: ['Pagina Aggiungi: la casella "Cosa hai mangiato" è più alta, c\'è spazio per scrivere una ricetta riga per riga.'],
+  },
+  {
+    // già pubblicata
     id: '2026-12-26-5',
     voci: [
       'Diario: dentro un pasto c\'è solo il pulsante "+ Aggiungi" (più il codice a barre). Toccalo e scrivi cosa hai mangiato nella pagina che si apre.',

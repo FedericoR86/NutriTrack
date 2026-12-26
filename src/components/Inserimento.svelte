@@ -225,7 +225,8 @@
 
 <label class="campo">
   <span>Cosa hai mangiato</span>
-  <textarea bind:value={testo} rows="2"></textarea>
+  <!-- 5 righe: c'è spazio per una ricetta scritta un alimento per riga -->
+  <textarea bind:value={testo} rows="5"></textarea>
 </label>
 <div class="azioni">
   <button type="button" class="secondario" onclick={rianalizza}>Rianalizza la frase</button>
