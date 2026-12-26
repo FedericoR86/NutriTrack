@@ -247,3 +247,33 @@ describe('esempi della finestra (i)', () => {
     expect(r.every((v) => v.alimento !== null && v.stato === 'manca-quantita')).toBe(true);
   });
 });
+
+// ---- Ingredienti scritti di fila non sono una pizza ----
+describe('ingredienti o pizza', () => {
+  const ids = (frase: string) => analizza(frase, ALIMENTI).map((v) => v.alimento?.nome ?? null);
+
+  it('"pomodoro mozzarella" sono due alimenti, non la pizza con pomodoro e mozzarella', () => {
+    const r = ids('pomodoro mozzarella');
+    expect(r).toHaveLength(2);
+    expect(r.some((n) => /pizza/i.test(n ?? ''))).toBe(false);
+    expect(ids('tonno cipolla').some((n) => /pizza/i.test(n ?? ''))).toBe(false);
+    expect(ids('prosciutto funghi').some((n) => /pizza/i.test(n ?? ''))).toBe(false);
+  });
+  it('scrivendo il nome della pizza resta una pizza', () => {
+    expect(ids('pizza margherita')).toEqual(['Pizza margherita']);
+    expect(ids('pizza tonno e cipolla')).toEqual(['Pizza tonno e cipolla']);
+    expect(ids('pizza tonno cipolla')).toEqual(['Pizza tonno e cipolla']);
+  });
+});
+
+describe('la "e" nel nome della pizza', () => {
+  const nomi = (frase: string) => analizza(frase, ALIMENTI).map((v) => v.alimento?.nome ?? null);
+  it('"pizza prosciutto e funghi" è una pizza sola', () => {
+    expect(nomi('pizza prosciutto e funghi')).toEqual(['Pizza prosciutto e funghi']);
+    expect(nomi('pizza wurstel e patatine')).toEqual(['Pizza wurstel e patatine']);
+  });
+  it('dopo la pizza si può ancora aggiungere altro', () => {
+    expect(nomi('pizza margherita e birra')).toEqual(['Pizza margherita', 'Birra']);
+    expect(nomi('pane e olio')).toHaveLength(2);
+  });
+});

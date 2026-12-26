@@ -15,6 +15,14 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-26-9',
+    voci: [
+      'Se scrivi "pomodoro mozzarella" l\'app trova i due alimenti e non più la pizza. Per la pizza scrivi "pizza…" o il suo nome (margherita, capricciosa…).',
+      'Pizze con la "e" nel nome, come "pizza prosciutto e funghi": ora l\'app le riconosce intere.',
+    ],
+  },
+  {
+    // già pubblicata
     id: '2026-12-26-8',
     voci: ['Pagina Aggiungi: premendo Invio dopo aver scritto i grammi, la tastiera si chiude e non passa più alla casella "Non è questo?".'],
   },

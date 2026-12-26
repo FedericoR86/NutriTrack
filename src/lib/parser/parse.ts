@@ -142,7 +142,10 @@ function prepara(frase: string): string {
     .replace(/[’`]/g, "'")
     .replace(/'/g, "' ") // "d'olio" → "d' olio"
     .replace(/[\n;+]/g, ',')
-    .replace(/\s+e\s+/g, ',') // "pane e olio" → due voci
+    .split(',')
+    // "pane e olio" → due voci; ma in "pizza tonno e cipolla" la "e" è nel nome della pizza
+    .map((s) => (/^\s*(\S+\s+)?pizz/.test(s) ? s.replace(/\s+e\s+/g, ' ') : s.replace(/\s+e\s+/g, ',')))
+    .join(',')
     .replace(/[.!?](?=\s|,|$)/g, ' ');
 }
 
@@ -314,7 +317,14 @@ export const PIZZA_INTERA: Quantita = { numero: 1, unita: 'pezzo', fattore: 1 };
 function punteggioNome(parole: string[], alimenti: Alimento[]): number {
   const nome = parole.filter((w) => !COTTO.has(w) && !CRUDO.has(w) && !CONNETTORI.has(w));
   if (nome.length === 0) return 0;
-  return searchFoods(alimenti, nome.join(' '), 1)[0]?.punteggio ?? 0;
+  // "pomodoro mozzarella" trova le due parole sparse in "Pizza con pomodoro e mozzarella" (punteggio 60):
+  // sono ingredienti, non una pizza. Una pizza conta solo se si scrive il suo nome ("pizza…", "margherita").
+  const pizza = (a: Alimento) => ePizza(a) || /^pizz/i.test(a.nome);
+  const pizzaScritta = nome.some((w) => w.startsWith('pizz')); // "pizza tonno cipolla" resta una pizza
+  const buono = searchFoods(alimenti, nome.join(' '), 6).find(
+    (r) => pizzaScritta || !(r.punteggio <= 60 && pizza(r.alimento)),
+  );
+  return buono?.punteggio ?? 0;
 }
 
 /**
