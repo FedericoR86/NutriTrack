@@ -2,8 +2,10 @@
  * Novità di ogni aggiornamento, mostrate una volta sola nell'avviso al centro,
  * la prima volta che si apre l'app dopo aver toccato "Aggiorna".
  *
- * Per un nuovo aggiornamento: aggiungi una voce IN CIMA con un id nuovo (la data va bene).
- * Frasi brevi e chiare, come le leggerebbe chi usa l'app.
+ * A OGNI caricamento su GitHub: aggiungi una voce IN CIMA con un id nuovo (la data; "-2" se è il
+ * secondo dello stesso giorno). Non aggiungere righe a una voce già pubblicata: i telefoni ricordano
+ * l'id e non la mostrerebbero più.
+ * Frasi brevi e semplici, per i tester: solo ciò che si vede nell'app, niente parole tecniche.
  */
 export interface Novita {
   /** cambia a ogni aggiornamento: l'app ricorda l'ultimo id già mostrato */
@@ -13,6 +15,13 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-26-2',
+    voci: [
+      'Le finestre di conferma ora hanno lo stile del tema: eliminare un alimento dal diario, eliminare un prodotto da "I miei prodotti", sostituire il diario con un backup.',
+    ],
+  },
+  {
+    // già pubblicata
     id: '2026-12-26',
     voci: [
       'Nuovo piatto: paella di pesce. Scrivi "paella" e i grammi che hai mangiato.',

@@ -17,6 +17,7 @@
   import { fade } from 'svelte/transition';
   import Acqua from './Acqua.svelte';
   import Barra from './Barra.svelte';
+  import Conferma from './Conferma.svelte';
 
   let {
     giorno,
@@ -145,11 +146,25 @@
     if (v.id !== undefined && n > 0 && n !== quantita(v)) onModificaQuantita(v.id, n);
   }
 
+  // la ✕ di una voce apre la finestra di conferma dell'app
+  let daEliminare = $state<Voce | null>(null);
   function elimina(v: Voce) {
-    const q = inMl(v) ? `${arrotonda(v.ml!)} ml` : `${arrotonda(v.grammi)} g`;
-    if (v.id !== undefined && confirm(`Eliminare "${v.nome}" (${q})?`)) onElimina(v.id);
+    if (v.id !== undefined) daEliminare = v;
   }
+  function confermaEliminazione() {
+    if (daEliminare?.id !== undefined) onElimina(daEliminare.id);
+    daEliminare = null;
+  }
+  const quantitaTesto = (v: Voce) => (inMl(v) ? `${arrotonda(v.ml!)} ml` : `${arrotonda(v.grammi)} g`);
 </script>
+
+{#if daEliminare}
+  <Conferma
+    titolo="Eliminare dal diario?"
+    testo={`${daEliminare.nome} · ${quantitaTesto(daEliminare)}`}
+    onConferma={confermaEliminazione}
+    onAnnulla={() => (daEliminare = null)} />
+{/if}
 
 <header class="giorno">
   <button type="button" class="freccia" aria-label="Giorno precedente" onclick={() => onGiorno(-1)}>‹</button>

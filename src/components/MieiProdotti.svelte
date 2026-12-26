@@ -2,6 +2,7 @@
   import { db, type Prodotto } from '../lib/db/db';
   import { eliminaProdotto, mieiProdotti } from '../lib/foods/catalogo.svelte';
   import { trascina } from '../lib/trascina';
+  import Conferma from './Conferma.svelte';
 
   /**
    * Se c'è, un prodotto si può tenere premuto e trascinare sulla casella "Alimento" di Calcola
@@ -9,15 +10,27 @@
    */
   let { onScegli }: { onScegli?: (p: Prodotto) => void } = $props();
 
-  async function togli(id: string, nome: string) {
-    if (!confirm(`Eliminare “${nome}” da I miei prodotti?`)) return;
+  // "Elimina" apre la finestra di conferma dell'app; se qualcosa va storto, un messaggio nello stesso stile
+  let daTogliere = $state<{ id: string; nome: string } | null>(null);
+  let errore = $state('');
+  async function togli() {
+    const p = daTogliere;
+    daTogliere = null;
+    if (!p) return;
     try {
-      await eliminaProdotto(db, id);
+      await eliminaProdotto(db, p.id);
     } catch (e) {
-      alert(`Prodotto non eliminato: ${e instanceof Error ? e.message : String(e)}`);
+      errore = e instanceof Error ? e.message : String(e);
     }
   }
 </script>
+
+{#if daTogliere}
+  <Conferma titolo="Eliminare da I miei prodotti?" testo={daTogliere.nome} onConferma={togli}
+    onAnnulla={() => (daTogliere = null)} />
+{:else if errore}
+  <Conferma titolo="Prodotto non eliminato" testo={errore} onAnnulla={() => (errore = '')} />
+{/if}
 
 <h2>I miei prodotti</h2>
 {#if mieiProdotti().length === 0}
@@ -28,12 +41,12 @@
       {#if onScegli}
         <li class="trascinabile" use:trascina={{ nome: p.nome, attributo: 'lascia-alimento', onLascia: () => onScegli(p) }}>
           <span>{p.nome}<br /><small class="muted">cod. {p.fonte.codice}{p.fonte.modificato ? ' · valori corretti da te' : ''}</small></span>
-          <button type="button" onclick={() => togli(p.id, p.nome)}>Elimina</button>
+          <button type="button" onclick={() => (daTogliere = { id: p.id, nome: p.nome })}>Elimina</button>
         </li>
       {:else}
         <li>
           <span>{p.nome}<br /><small class="muted">cod. {p.fonte.codice}{p.fonte.modificato ? ' · valori corretti da te' : ''}</small></span>
-          <button type="button" onclick={() => togli(p.id, p.nome)}>Elimina</button>
+          <button type="button" onclick={() => (daTogliere = { id: p.id, nome: p.nome })}>Elimina</button>
         </li>
       {/if}
     {/each}

@@ -683,6 +683,14 @@
 :root[data-tema='bosco'] dialog.finestra .chiudi {
   box-shadow: 0 0 10px rgba(98, 176, 112, 0.25);
 }
+/* finestra di conferma (es. "Eliminare dal diario?"): stesso pulsante del tema, ma rosso spento */
+:root[data-tema='quaderno'] .conferma .elimina,
+:root[data-tema='lavagna'] .conferma .elimina {
+  --pieno: var(--rosso);
+}
+:root[data-tema='bosco'] .conferma .elimina {
+  box-shadow: 0 0 10px rgba(214, 90, 76, 0.28);
+}
 /* Quaderno e Lavagna: la finestra è un riquadro con la cornice tratteggiata (stile in alto), qui solo lo spazio dentro */
 :root[data-tema='quaderno'] .finestra-uscita,
 :root[data-tema='quaderno'] dialog.finestra,

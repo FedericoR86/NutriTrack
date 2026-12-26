@@ -1,6 +1,7 @@
 <script lang="ts">
   import Aggiornamento from './components/Aggiornamento.svelte';
   import Calcolo from './components/Calcolo.svelte';
+  import Conferma from './components/Conferma.svelte';
   import Home from './components/Home.svelte';
   import Impostazioni from './components/Impostazioni.svelte';
   import Inserimento from './components/Inserimento.svelte';
@@ -199,15 +200,29 @@
         messaggioDati = `File non valido, il diario non è stato toccato:\n${problemi.slice(0, 5).join('\n')}`;
         return;
       }
-      if (!confirm(`Il file contiene ${dati.voci.length} voci. Sostituire tutto il diario attuale?`)) {
-        messaggioDati = 'Importazione annullata.';
-        return;
-      }
+      // prima di sostituire il diario chiede conferma con la finestra dell'app
+      backupDaImportare = dati;
+    } catch (e) {
+      messaggioDati = `Importazione non riuscita: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  }
+
+  // .raw: il file resta un oggetto normale (Dexie non salva gli oggetti "osservati" di Svelte)
+  let backupDaImportare = $state.raw<Parameters<typeof ripristinaBackup>[1] | null>(null);
+  function annullaImportazione() {
+    backupDaImportare = null;
+    messaggioDati = 'Importazione annullata.';
+  }
+  async function confermaImportazione() {
+    const dati = backupDaImportare;
+    backupDaImportare = null;
+    if (!dati) return;
+    try {
       await ripristinaBackup(db, dati);
       impostazioni = await leggiImpostazioni(db);
       await caricaProdotti(db);
       await carica();
-      messaggioDati = `Importate ${dati.voci.length} voci.`;
+      messaggioDati = dati.voci.length === 1 ? 'Importata 1 voce.' : `Importate ${dati.voci.length} voci.`;
     } catch (e) {
       messaggioDati = `Importazione non riuscita: ${e instanceof Error ? e.message : String(e)}`;
     }
@@ -233,6 +248,15 @@
         <button type="button" class="annulla-uscita" onclick={annullaUscita}>Annulla</button>
       </div>
     </div>
+  {/if}
+
+  {#if backupDaImportare}
+    <Conferma
+      titolo="Sostituire tutto il diario?"
+      testo={`Il file contiene ${backupDaImportare.voci.length} ${backupDaImportare.voci.length === 1 ? 'voce' : 'voci'}. Il diario attuale verrà sostituito da quello del file.`}
+      conferma="Sostituisci"
+      onConferma={confermaImportazione}
+      onAnnulla={annullaImportazione} />
   {/if}
 
   {#if !pronto}
