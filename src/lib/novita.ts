@@ -15,6 +15,16 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-27-2',
+    voci: [
+      'Toccando "+ Aggiungi" puoi scrivere subito: la casella "Cosa hai mangiato" è già pronta.',
+      'Mele: scrivendo "mela" trovi tutte le mele, anche "mela senza buccia", golden, granny smith, annurca e le altre.',
+      'Nuovi alimenti: brodo di carne, di pollo, vegetale e di dado (valori USDA). Si scrivono in ml.',
+      'Scrivi "minestra in brodo": l\'app la divide in pasta e brodo. Scegli il tipo di pasta e di brodo e scrivi grammi e ml.',
+    ],
+  },
+  {
+    // già pubblicata
     id: '2026-12-27',
     voci: [
       'La sezione "Andamento" ora si chiama "Calendario", con una nuova icona.',

@@ -14,7 +14,9 @@ export function normalize(text: string): string {
 function scoreText(text: string, query: string): number {
   const t = normalize(text);
   if (t === query) return 100;
-  if (t.startsWith(query + ' ') || t.startsWith(query)) return 80;
+  // la parola intera vale un po' di più: "mela" → prima "Mela Golden" e poi "Melanzane"
+  if (t.startsWith(query + ' ')) return 80;
+  if (t.startsWith(query)) return 75;
   const words = t.split(' ');
   const queryWords = query.split(' ');
   // tutte le parole cercate devono iniziare una parola del testo ("petto pollo" → "petto di pollo")

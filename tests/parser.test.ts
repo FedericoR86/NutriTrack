@@ -277,3 +277,45 @@ describe('la "e" nel nome della pizza', () => {
     expect(nomi('pane e olio')).toHaveLength(2);
   });
 });
+
+describe('minestra in brodo: pasta + brodo', () => {
+  const ids = (frase: string) => voci(frase).map((v) => v.id);
+  it('"minestra in/con brodo" diventa due voci', () => {
+    expect(ids('minestra in brodo')).toEqual(['pasta-cruda', 'brodo-carne']);
+    expect(ids('minestra con brodo')).toEqual(['pasta-cruda', 'brodo-carne']);
+  });
+  it('il tipo di brodo scritto viene riconosciuto', () => {
+    expect(ids('minestrina in brodo di pollo')).toEqual(['pasta-cruda', 'brodo-pollo']);
+    expect(ids('minestra in brodo vegetale')).toEqual(['pasta-cruda', 'brodo-vegetale']);
+    expect(ids('minestra in brodo di dado')).toEqual(['pasta-cruda', 'brodo-dado']);
+  });
+  it('i grammi vanno alla pasta, i ml al brodo', () => {
+    const [pasta, brodo] = analizza('80 g minestra in brodo vegetale 300 ml', ALIMENTI);
+    expect(pasta).toMatchObject({ grammi: 80 });
+    expect(brodo).toMatchObject({ ml: 300 });
+  });
+  it('nella tendina del brodo ci sono sempre tutti e 4 i brodi', () => {
+    const brodo = analizza('minestra in brodo di pollo', ALIMENTI)[1]!;
+    expect([brodo.alimento!.id, ...brodo.alternative.map((a) => a.id)].filter((id) => id.startsWith('brodo-')).sort()).toEqual(
+      ['brodo-carne', 'brodo-dado', 'brodo-pollo', 'brodo-vegetale'],
+    );
+  });
+  it('anche "tortellini in brodo"; "minestra di verdure" resta il minestrone', () => {
+    expect(ids('tortellini in brodo')).toEqual(['tortellini', 'brodo-carne']);
+    expect(ids('minestra di verdure')).toEqual(['minestrone']);
+  });
+});
+
+describe('mele (nomi CREA al singolare)', () => {
+  it('"mela senza buccia" trova la mela sbucciata del CREA', () => {
+    expect(voci('150 g mela senza buccia')[0]).toMatchObject({ id: 'crea-007110', grammi: 150 });
+    expect(voci('mela sbucciata')[0]?.id).toBe('crea-007110');
+  });
+  it('le varietà si trovano e hanno il peso a pezzo della mela', () => {
+    expect(voci('1 mela golden')[0]).toMatchObject({ id: 'crea-007150', grammi: 182, stimato: true });
+    expect(voci('mela verde')[0]?.id).toBe('crea-007160');
+  });
+  it('"mela" da sola resta la mela con buccia', () => {
+    expect(voci('2 mele')[0]).toMatchObject({ id: 'mela', grammi: 364 });
+  });
+});

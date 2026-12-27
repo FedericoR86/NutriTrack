@@ -142,6 +142,9 @@ function prepara(frase: string): string {
     .replace(/[’`]/g, "'")
     .replace(/'/g, "' ") // "d'olio" → "d' olio"
     .replace(/[\n;+]/g, ',')
+    // "minestra in brodo di pollo" → la pasta e il brodo, due voci ("tortellini in brodo" → tortellini e brodo)
+    .replace(/\bminestr(?:a|ina)(?=\s+(?:in|con|col|nel)\s+(?:il\s+)?brodo\b)/g, 'pasta')
+    .replace(/\s+(?:in|con|col|nel)\s+(?:il\s+)?(?=brodo\b)/g, ',')
     .split(',')
     // "pane e olio" → due voci; ma in "pizza tonno e cipolla" la "e" è nel nome della pizza
     .map((s) => (/^\s*(\S+\s+)?pizz/.test(s) ? s.replace(/\s+e\s+/g, ' ') : s.replace(/\s+e\s+/g, ',')))
@@ -231,7 +234,7 @@ function scegliAlimento(parole: string[], alimenti: Alimento[], aCucchiai = fals
   // "1 cucchiaio di parmigiano": se il primo non ha il peso a cucchiaio, si preferisce un risultato
   // quasi equivalente (nome o sinonimo che inizia con le parole scritte) che ce l'ha: il grattugiato.
   if (aCucchiai && !alimento.cucchiai) {
-    const conCucchiaio = trovati.find((r) => r.alimento.cucchiai && r.punteggio >= 80);
+    const conCucchiaio = trovati.find((r) => r.alimento.cucchiai && r.punteggio >= 75);
     if (conCucchiaio) alimento = conCucchiaio.alimento;
   }
 
@@ -377,6 +380,11 @@ export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[
       // tutti i gusti nella tendina, nell'ordine dell'archivio; senza quantità si parte dalla pizza intera
       scelta.alternative = gustiPizza(alimenti).filter((a) => a.id !== scelta.alimento!.id);
       if (!p.quantita) p.quantita = PIZZA_INTERA;
+    }
+    if (scelta.alimento?.id.startsWith('brodo-')) {
+      // tutti e 4 i brodi nella tendina (carne, pollo, vegetale, dado), qualunque sia stato scritto
+      const brodi = alimenti.filter((a) => a.id.startsWith('brodo-') && a.id !== scelta.alimento!.id);
+      scelta.alternative = [...brodi, ...scelta.alternative.filter((a) => !a.id.startsWith('brodo-'))];
     }
     if (!scelta.alimento) {
       return {

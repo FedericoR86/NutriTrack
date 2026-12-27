@@ -316,6 +316,25 @@ const nuoviCrea: Alimento[] = crea.schede
     densita: null,
     fonte: fonteCrea(s, null),
   }));
+// nomi più semplici per alcuni alimenti CREA (data/abbinamenti-crea.json → "nomi"); il nome CREA resta nella fonte
+const nomiCrea: Record<string, { nome: string; sinonimi: string[]; pezzoCome?: string }> = JSON.parse(
+  readFileSync(join(root, 'data', 'abbinamenti-crea.json'), 'utf8'),
+).nomi ?? {};
+for (const [codice, n] of Object.entries(nomiCrea)) {
+  const a = nuoviCrea.find((x) => x.fonte.nome === 'CREA' && x.fonte.codice === codice);
+  if (!a) errors.push(`nomi CREA: codice ${codice} non è tra gli alimenti CREA aggiunti`);
+  else {
+    a.nome = n.nome;
+    a.sinonimi = n.sinonimi;
+    // "1 mela golden": il CREA non dà il peso a pezzo, si usa quello (USDA) dell'alimento indicato
+    if (n.pezzoCome) {
+      const da = alimenti.find((x) => x.id === n.pezzoCome);
+      const pezzo = da?.porzioni.find((p) => p.unita === 'pezzo');
+      if (!da || !pezzo) errors.push(`nomi CREA: ${codice} pezzoCome "${n.pezzoCome}" non ha un peso a pezzo`);
+      else a.porzioni = [{ ...pezzo, descrizioneFonte: `come ${da.nome}: ${pezzo.descrizioneFonte}`, stimato: true }];
+    }
+  }
+}
 for (const a of nuoviCrea) {
   if (ids.has(a.id)) errors.push(`id duplicato: ${a.id}`);
   ids.add(a.id);

@@ -68,6 +68,11 @@
   }
   rianalizza();
 
+  /** Mette il cursore nella casella appena la pagina si apre (subito: su iPhone la tastiera si apre solo così). */
+  function fuocoIniziale(el: HTMLTextAreaElement, attivo: boolean) {
+    if (attivo) el.focus({ preventScroll: true });
+  }
+
   /** Prodotto letto con il codice a barre: nuova voce, la quantità la scrive l'utente. */
   function aggiungiProdotto(p: Prodotto) {
     righe.push({
@@ -227,7 +232,8 @@
 <label class="campo">
   <span>Cosa hai mangiato</span>
   <!-- 5 righe: c'è spazio per una ricetta scritta un alimento per riga -->
-  <textarea bind:value={testo} rows="5"></textarea>
+  <!-- aperta da "+ Aggiungi" (casella vuota): il cursore è già qui, si scrive subito -->
+  <textarea bind:value={testo} rows="5" use:fuocoIniziale={!testoIniziale && !codiceAperto}></textarea>
 </label>
 <div class="azioni">
   <button type="button" class="secondario" onclick={rianalizza}>Rianalizza la frase</button>

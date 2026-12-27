@@ -218,5 +218,16 @@
     "vino-bianco": "405010",
     "spumante": "409000",
     "birra": "404010"
+  },
+  "notaNomi": "Nome mostrato nell'app al posto del nome CREA (che resta nella fonte), e parole in più per trovarlo. Es. le mele: il CREA scrive 'Mele, fresche, …' al plurale, l'app 'Mela …' così cercando 'mela' escono tutte. pezzoCome: il CREA non dà il peso a pezzo, si usa quello dell'alimento indicato (stima).",
+  "nomi": {
+    "007110": { "nome": "Mela, senza buccia", "sinonimi": ["mela senza buccia", "mela sbucciata", "mele senza buccia", "mele sbucciate"], "pezzoCome": "mela" },
+    "007130": { "nome": "Mela annurca", "sinonimi": ["mela annurca", "mele annurche"], "pezzoCome": "mela" },
+    "007140": { "nome": "Mela Delicious (rossa)", "sinonimi": ["mela delicious", "mela rossa", "mela red delicious"], "pezzoCome": "mela" },
+    "007150": { "nome": "Mela Golden", "sinonimi": ["mela golden", "mele golden"], "pezzoCome": "mela" },
+    "007160": { "nome": "Mela Granny Smith (verde)", "sinonimi": ["mela granny smith", "mela verde", "mele verdi"], "pezzoCome": "mela" },
+    "007170": { "nome": "Mela Imperatore", "sinonimi": ["mela imperatore"], "pezzoCome": "mela" },
+    "007180": { "nome": "Mela Renetta", "sinonimi": ["mela renetta", "mele renette"], "pezzoCome": "mela" },
+    "007190": { "nome": "Mela disidratata", "sinonimi": ["mela disidratata", "mele disidratate", "mela essiccata", "chips di mela"] }
   }
 }

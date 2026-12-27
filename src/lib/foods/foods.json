@@ -1,5 +1,5 @@
 {
-  "generatoIl": "2026-12-26",
+  "generatoIl": "2026-12-27",
   "fonte": "Tabelle di composizione degli alimenti, Aggiornamento 2019 – Website a cura di L. Marletta e E. Camilli. CREA Centro di ricerca Alimenti e Nutrizione. https://www.alimentinutrizione.it — U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy (aprile 2018); FNDDS, Survey Foods (ottobre 2024). fdc.nal.usda.gov",
   "alimenti": [
     {
@@ -10904,6 +10904,143 @@
       }
     },
     {
+      "id": "brodo-carne",
+      "nome": "Brodo di carne (fatto in casa)",
+      "sinonimi": [
+        "brodo",
+        "brodo di carne",
+        "brodo di manzo",
+        "brodo di carne mista",
+        "brodo di vitello"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 13,
+        "proteine": 1.97,
+        "carboidrati": 1.2,
+        "zuccheri": 0.54,
+        "grassi": 0.09,
+        "fibra": 0,
+        "sodio": 198
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": {
+        "gPerMl": 1.014,
+        "descrizioneFonte": "cup = 240 g"
+      },
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 172883,
+        "descrizione": "Soup, stock, beef, home-prepared",
+        "url": "https://fdc.nal.usda.gov/food-details/172883/nutrients"
+      }
+    },
+    {
+      "id": "brodo-pollo",
+      "nome": "Brodo di pollo (fatto in casa)",
+      "sinonimi": [
+        "brodo di pollo",
+        "brodo di gallina",
+        "brodo di cappone"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 36,
+        "proteine": 2.52,
+        "carboidrati": 3.53,
+        "zuccheri": 1.58,
+        "grassi": 1.2,
+        "fibra": 0,
+        "sodio": 143
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": {
+        "gPerMl": 1.014,
+        "descrizioneFonte": "cup = 240 g"
+      },
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 172884,
+        "descrizione": "Soup, stock, chicken, home-prepared",
+        "url": "https://fdc.nal.usda.gov/food-details/172884/nutrients"
+      }
+    },
+    {
+      "id": "brodo-vegetale",
+      "nome": "Brodo vegetale (pronto)",
+      "sinonimi": [
+        "brodo vegetale",
+        "brodo di verdure",
+        "brodo di verdura"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 5,
+        "proteine": 0.24,
+        "carboidrati": 0.93,
+        "zuccheri": 0.55,
+        "grassi": 0.07,
+        "fibra": 0,
+        "sodio": 296
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": {
+        "gPerMl": 0.934,
+        "descrizioneFonte": "cup = 221 g"
+      },
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 171583,
+        "descrizione": "Soup, vegetable broth, ready to serve",
+        "url": "https://fdc.nal.usda.gov/food-details/171583/nutrients"
+      }
+    },
+    {
+      "id": "brodo-dado",
+      "nome": "Brodo di dado (dado sciolto in acqua)",
+      "sinonimi": [
+        "brodo di dado",
+        "brodo col dado",
+        "brodo con il dado",
+        "brodo con dado",
+        "brodo granulare",
+        "dado sciolto"
+      ],
+      "stato": "pronto",
+      "base": null,
+      "per100g": {
+        "kcal": 3,
+        "proteine": 0.21,
+        "carboidrati": 0.25,
+        "zuccheri": 0.2,
+        "grassi": 0.08,
+        "fibra": 0,
+        "sodio": 260
+      },
+      "porzioni": [],
+      "cucchiai": null,
+      "densita": {
+        "gPerMl": 1.011,
+        "descrizioneFonte": "fl oz = 29.9 g"
+      },
+      "fonte": {
+        "nome": "USDA FoodData Central",
+        "dataset": "SR Legacy (aprile 2018)",
+        "fdcId": 172923,
+        "descrizione": "Soup, beef broth, cubed, prepared with water",
+        "url": "https://fdc.nal.usda.gov/food-details/172923/nutrients"
+      }
+    },
+    {
       "id": "zuppa-legumi",
       "nome": "Zuppa di fagioli / legumi",
       "sinonimi": [
@@ -17260,8 +17397,13 @@
     },
     {
       "id": "crea-007110",
-      "nome": "Mele, fresche, senza buccia",
-      "sinonimi": [],
+      "nome": "Mela, senza buccia",
+      "sinonimi": [
+        "mela senza buccia",
+        "mela sbucciata",
+        "mele senza buccia",
+        "mele sbucciate"
+      ],
       "stato": "crudo",
       "base": null,
       "per100g": {
@@ -17273,7 +17415,14 @@
         "fibra": 2,
         "sodio": 2
       },
-      "porzioni": [],
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 182,
+          "descrizioneFonte": "come Mela, con buccia: medium (3\" dia)",
+          "stimato": true
+        }
+      ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
@@ -17288,8 +17437,11 @@
     },
     {
       "id": "crea-007130",
-      "nome": "Mele, fresche, annurche",
-      "sinonimi": [],
+      "nome": "Mela annurca",
+      "sinonimi": [
+        "mela annurca",
+        "mele annurche"
+      ],
       "stato": "crudo",
       "base": null,
       "per100g": {
@@ -17301,7 +17453,14 @@
         "fibra": 2.2,
         "sodio": null
       },
-      "porzioni": [],
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 182,
+          "descrizioneFonte": "come Mela, con buccia: medium (3\" dia)",
+          "stimato": true
+        }
+      ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
@@ -17316,8 +17475,12 @@
     },
     {
       "id": "crea-007140",
-      "nome": "Mele, fresche, deliziose",
-      "sinonimi": [],
+      "nome": "Mela Delicious (rossa)",
+      "sinonimi": [
+        "mela delicious",
+        "mela rossa",
+        "mela red delicious"
+      ],
       "stato": "crudo",
       "base": null,
       "per100g": {
@@ -17329,7 +17492,14 @@
         "fibra": 1.5,
         "sodio": null
       },
-      "porzioni": [],
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 182,
+          "descrizioneFonte": "come Mela, con buccia: medium (3\" dia)",
+          "stimato": true
+        }
+      ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
@@ -17344,8 +17514,11 @@
     },
     {
       "id": "crea-007150",
-      "nome": "Mele, fresche, golden",
-      "sinonimi": [],
+      "nome": "Mela Golden",
+      "sinonimi": [
+        "mela golden",
+        "mele golden"
+      ],
       "stato": "crudo",
       "base": null,
       "per100g": {
@@ -17357,7 +17530,14 @@
         "fibra": 1.7,
         "sodio": 0
       },
-      "porzioni": [],
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 182,
+          "descrizioneFonte": "come Mela, con buccia: medium (3\" dia)",
+          "stimato": true
+        }
+      ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
@@ -17372,8 +17552,12 @@
     },
     {
       "id": "crea-007160",
-      "nome": "Mele, fresche, granny smith",
-      "sinonimi": [],
+      "nome": "Mela Granny Smith (verde)",
+      "sinonimi": [
+        "mela granny smith",
+        "mela verde",
+        "mele verdi"
+      ],
       "stato": "crudo",
       "base": null,
       "per100g": {
@@ -17385,7 +17569,14 @@
         "fibra": 1.9,
         "sodio": null
       },
-      "porzioni": [],
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 182,
+          "descrizioneFonte": "come Mela, con buccia: medium (3\" dia)",
+          "stimato": true
+        }
+      ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
@@ -17400,8 +17591,10 @@
     },
     {
       "id": "crea-007170",
-      "nome": "Mele, fresche, imperatore",
-      "sinonimi": [],
+      "nome": "Mela Imperatore",
+      "sinonimi": [
+        "mela imperatore"
+      ],
       "stato": "crudo",
       "base": null,
       "per100g": {
@@ -17413,7 +17606,14 @@
         "fibra": 1.9,
         "sodio": null
       },
-      "porzioni": [],
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 182,
+          "descrizioneFonte": "come Mela, con buccia: medium (3\" dia)",
+          "stimato": true
+        }
+      ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
@@ -17428,8 +17628,11 @@
     },
     {
       "id": "crea-007180",
-      "nome": "Mele, fresche, renette",
-      "sinonimi": [],
+      "nome": "Mela Renetta",
+      "sinonimi": [
+        "mela renetta",
+        "mele renette"
+      ],
       "stato": "crudo",
       "base": null,
       "per100g": {
@@ -17441,7 +17644,14 @@
         "fibra": 1.7,
         "sodio": 0
       },
-      "porzioni": [],
+      "porzioni": [
+        {
+          "unita": "pezzo",
+          "grammi": 182,
+          "descrizioneFonte": "come Mela, con buccia: medium (3\" dia)",
+          "stimato": true
+        }
+      ],
       "cucchiai": null,
       "densita": null,
       "fonte": {
@@ -17456,8 +17666,13 @@
     },
     {
       "id": "crea-007190",
-      "nome": "Mele, disidratate",
-      "sinonimi": [],
+      "nome": "Mela disidratata",
+      "sinonimi": [
+        "mela disidratata",
+        "mele disidratate",
+        "mela essiccata",
+        "chips di mela"
+      ],
       "stato": "crudo",
       "base": null,
       "per100g": {
