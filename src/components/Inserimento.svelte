@@ -234,19 +234,19 @@
   <div class="con-info">
     <label for="cosa-hai-mangiato">Cosa hai mangiato</label>
     <Info titolo="Come scrivere cosa hai mangiato">
-    <p>Scrivi gli alimenti uno per riga, oppure separati da una virgola o da uno spazio. Poi tocca <strong>Analizza la frase</strong>.</p>
-    <p><strong>Con i grammi</strong>, per esempio una ricetta:</p>
-    <pre class="esempio">280 g riso carnaroli
-250 g piselli
-2 peperoni
-1 kg cozze
-1 cucchiaio di olio evo
-100 ml vino bianco</pre>
-    <p><strong>Senza i grammi</strong>: l'app riconosce gli alimenti e per ognuno ti chiede la quantità.</p>
-    <pre class="esempio">riso carnaroli piselli peperoni cozze</pre>
-    <ul>
-      <li>Puoi usare <strong>g</strong>, <strong>kg</strong>, <strong>ml</strong>, i pezzi ("2 peperoni", "1 mela") e i cucchiai ("1 cucchiaio di olio").</li>
-    </ul>
+    <p>Separa gli alimenti con la <strong>quantità</strong>, una <strong>virgola</strong>, un <strong>punto</strong> o <strong>andando a capo</strong>. Poi tocca <strong>Analizza la frase</strong>.</p>
+    <table class="schema">
+      <thead><tr><th>Scrivi</th><th>L'app capisce</th></tr></thead>
+      <tbody>
+        <tr><td>pasta e fagioli</td><td>il piatto, intero</td></tr>
+        <tr><td>pizza prosciutto e funghi</td><td>la pizza, intera</td></tr>
+        <tr><td>pane, olio<br />oppure pane. olio</td><td>due alimenti</td></tr>
+        <tr><td>100 g pasta 50 g tonno</td><td>due alimenti, con i grammi giusti</td></tr>
+        <tr><td>pasta 100 g tonno 50 g</td><td>lo stesso</td></tr>
+        <tr><td>una ricetta, un alimento per riga</td><td>ogni riga è un alimento</td></tr>
+        <tr><td>1.5 kg cozze<br />o 1,5 kg cozze</td><td>1500 g, il punto nel numero non separa</td></tr>
+      </tbody>
+    </table>
     </Info>
   </div>
   <!-- 5 righe: c'è spazio per una ricetta scritta un alimento per riga -->
@@ -458,17 +458,33 @@
     display: flex;
     align-items: center;
   }
-  /* esempi nella finestra (i): come si scrivono, a capo compreso */
-  .esempio {
-    margin: 0 0 0.7rem;
-    padding: 0.5rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg);
-    font: inherit;
-    font-size: 0.9rem;
-    line-height: 1.45;
-    white-space: pre-wrap;
+  /* schema "Scrivi / L'app capisce" nella finestra (i) */
+  .schema {
+    width: 100%;
+    margin: 0 0 0.8rem;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+  .schema th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 0 0.4rem 0.3rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .schema td {
+    vertical-align: top;
+    padding: 0.4rem 0.4rem 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  /* quello che si scrive, come nelle caselle di esempio */
+  .schema td:first-child {
+    width: 52%;
+    font-weight: 600;
+  }
+  .schema tr:last-child td {
+    border-bottom: none;
   }
   .pasti {
     display: flex;

@@ -134,22 +134,23 @@ interface Pezzo {
   quantitaDopo: boolean;
 }
 
-/** Prepara il testo: minuscolo, virgola decimale → punto, separatori uniformati. */
+/**
+ * Prepara il testo: minuscolo, virgola decimale → punto, separatori uniformati.
+ * REGOLA DI SCRITTURA: gli alimenti si separano solo con la virgola, il punto, andando a capo
+ * (anche ";" e "+") oppure con la quantità (vedi dividi). La "e" non separa: "pasta e fagioli" è un piatto.
+ */
 function prepara(frase: string): string {
   return frase
     .toLowerCase()
     .replace(/(\d),(\d)/g, '$1.$2') // "1,5 kg" → "1.5 kg"
     .replace(/[’`]/g, "'")
     .replace(/'/g, "' ") // "d'olio" → "d' olio"
+    // il punto separa, ma non dentro un numero ("1.5 kg")
+    .replace(/[.!?](?!\d)/g, ',')
     .replace(/[\n;+]/g, ',')
     // "minestra in brodo di pollo" → la pasta e il brodo, due voci ("tortellini in brodo" → tortellini e brodo)
     .replace(/\bminestr(?:a|ina)(?=\s+(?:in|con|col|nel)\s+(?:il\s+)?brodo\b)/g, 'pasta')
-    .replace(/\s+(?:in|con|col|nel)\s+(?:il\s+)?(?=brodo\b)/g, ',')
-    .split(',')
-    // "pane e olio" → due voci; ma in "pizza tonno e cipolla" la "e" è nel nome della pizza
-    .map((s) => (/^\s*(\S+\s+)?pizz/.test(s) ? s.replace(/\s+e\s+/g, ' ') : s.replace(/\s+e\s+/g, ',')))
-    .join(',')
-    .replace(/[.!?](?=\s|,|$)/g, ' ');
+    .replace(/\s+(?:in|con|col|nel)\s+(?:il\s+)?(?=brodo\b)/g, ',');
 }
 
 /** Divide la frase in pezzi "quantità + alimento". */
@@ -227,7 +228,13 @@ function scegliAlimento(parole: string[], alimenti: Alimento[], aCucchiai = fals
     return false;
   });
 
-  const trovati = searchFoods(alimenti, nome.join(' '), 6);
+  // "pomodoro mozzarella" trova le due parole sparse in "Pizza con pomodoro e mozzarella" (punteggio 60):
+  // sono ingredienti, non una pizza. Una pizza conta solo se si scrive il suo nome ("pizza…", "margherita").
+  const pizza = (a: Alimento) => ePizza(a) || /^pizz/i.test(a.nome);
+  const pizzaScritta = nome.some((w) => w.startsWith('pizz'));
+  const trovati = searchFoods(alimenti, nome.join(' '), 6).filter(
+    (r) => pizzaScritta || !(r.punteggio <= 60 && pizza(r.alimento)),
+  );
   const risultati = trovati.map((r) => r.alimento);
   let alimento = risultati[0] ?? null;
   if (!alimento) return { alimento: null, alternative: [], avvisi };
@@ -316,63 +323,15 @@ export const gustiPizza = (alimenti: Alimento[]) => alimenti.filter(ePizza);
 /** "Pizza" senza quantità = una pizza intera: il peso indicativo viene dalla ricetta del gusto. */
 export const PIZZA_INTERA: Quantita = { numero: 1, unita: 'pezzo', fattore: 1 };
 
-/** Quanto bene delle parole corrispondono a un alimento (0 = per niente), come le cerca scegliAlimento. */
-function punteggioNome(parole: string[], alimenti: Alimento[]): number {
-  const nome = parole.filter((w) => !COTTO.has(w) && !CRUDO.has(w) && !CONNETTORI.has(w));
-  if (nome.length === 0) return 0;
-  // "pomodoro mozzarella" trova le due parole sparse in "Pizza con pomodoro e mozzarella" (punteggio 60):
-  // sono ingredienti, non una pizza. Una pizza conta solo se si scrive il suo nome ("pizza…", "margherita").
-  const pizza = (a: Alimento) => ePizza(a) || /^pizz/i.test(a.nome);
-  const pizzaScritta = nome.some((w) => w.startsWith('pizz')); // "pizza tonno cipolla" resta una pizza
-  const buono = searchFoods(alimenti, nome.join(' '), 6).find(
-    (r) => pizzaScritta || !(r.punteggio <= 60 && pizza(r.alimento)),
-  );
-  return buono?.punteggio ?? 0;
-}
+/** Avviso di un alimento non trovato: con più parole forse sono più alimenti scritti di fila. */
+export const AVVISO_SEPARA = 'Se sono più alimenti, separali con una virgola, un punto o andando a capo';
 
 /**
- * Senza virgole: "pasta tonno insalata" non è un alimento, ma sono tre alimenti di fila.
- * Si divide solo se la frase intera non corrisponde bene a nulla e OGNI parte trova un alimento
- * (scegliendo ogni volta il nome più lungo possibile: "insalata mista" resta insieme).
- * Altrimenti resta com'è e l'app chiede, come prima.
+ * Analizza una frase e restituisce le voci riconosciute, nell'ordine in cui sono scritte.
+ * Nessuna divisione "indovinata": "riso piselli" senza virgola è un solo alimento (e se non c'è, lo dice).
  */
-/** parole che legano un nome al successivo ("pasta al pomodoro"): un alimento non comincia né finisce così */
-const LEGAMI = new Set([
-  ...CONNETTORI, 'al', 'alla', 'alle', 'allo', 'ai', 'agli', "all'", 'con', 'in', 'su', 'sul', 'sulla', 'senza', 'e',
-]);
-
-function separaSenzaVirgole(p: Pezzo, alimenti: Alimento[]): Pezzo[] {
-  if (p.parole.length < 2 || punteggioNome(p.parole, alimenti) >= 60) return [p];
-  const buono = (parole: string[]) =>
-    !LEGAMI.has(parole[0]!) && !LEGAMI.has(parole[parole.length - 1]!) && punteggioNome(parole, alimenti) >= 60;
-  const gruppi: string[][] = [];
-  let i = 0;
-  while (i < p.parole.length) {
-    let fine = p.parole.length;
-    while (fine > i && !buono(p.parole.slice(i, fine))) fine--;
-    if (fine === i) return [p]; // una parte non si riconosce: meglio non indovinare
-    gruppi.push(p.parole.slice(i, fine));
-    i = fine;
-  }
-  if (gruppi.length < 2) return [p];
-  // la quantità va all'alimento a cui è scritta accanto: il primo ("2 uova pane") o l'ultimo ("pane uova 2")
-  const conQuantita = p.quantitaDopo ? gruppi.length - 1 : 0;
-  return gruppi.map((parole, k) => {
-    const q = p.quantita && k === conQuantita;
-    const testo = q ? (p.quantitaDopo ? [...parole, ...p.testoQuantita] : [...p.testoQuantita, ...parole]) : [...parole];
-    return {
-      parole,
-      quantita: q ? p.quantita : null,
-      testo,
-      testoQuantita: q ? p.testoQuantita : [],
-      quantitaDopo: q ? p.quantitaDopo : false,
-    };
-  });
-}
-
-/** Analizza una frase e restituisce le voci riconosciute, nell'ordine in cui sono scritte. */
 export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[] {
-  return dividi(frase).flatMap((p) => separaSenzaVirgole(p, alimenti)).map((p) => {
+  return dividi(frase).map((p) => {
     const testo = p.testo.join(' ').replace(/' /g, "'");
     const u = p.quantita?.unita;
     const scelta = scegliAlimento(p.parole, alimenti, u === 'cucchiaio' || u === 'cucchiaino');
@@ -394,7 +353,7 @@ export function analizza(frase: string, alimenti: Alimento[]): VoceRiconosciuta[
         grammi: null,
         ml: null,
         stimato: false,
-        avvisi: ['Alimento non trovato'],
+        avvisi: p.parole.filter((w) => !CONNETTORI.has(w)).length > 1 ? ['Alimento non trovato', AVVISO_SEPARA] : ['Alimento non trovato'],
         stato: 'non-trovato' as const,
         quantita: p.quantita,
       };

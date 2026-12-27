@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALIMENTI } from '../src/lib/foods';
-import { analizza } from '../src/lib/parser/parse';
+import { AVVISO_SEPARA, analizza } from '../src/lib/parser/parse';
 
 /** Riassunto leggibile di una voce: id alimento, grammi, stimato, stato. */
 const voci = (frase: string) =>
@@ -167,8 +167,8 @@ describe('altri casi', () => {
     expect(voci('100g zzzz')).toMatchObject([{ id: null, stato: 'non-trovato' }]);
   });
 
-  it('"e" e a capo separano le voci', () => {
-    expect(voci('100g pollo e 50g riso\n1 mela').map((v) => v.id)).toEqual(['petto-pollo-crudo', 'riso-crudo', 'mela']);
+  it('quantità e a capo separano le voci', () => {
+    expect(voci('100g pollo 50g riso\n1 mela').map((v) => v.id)).toEqual(['petto-pollo-crudo', 'riso-crudo', 'mela']);
   });
 
   it('stessa frase, stesso risultato', () => {
@@ -180,23 +180,37 @@ describe('altri casi', () => {
   });
 });
 
-// ---- Senza virgole: gli alimenti scritti di fila si separano da soli ----
-describe('frasi senza virgole', () => {
+// ---- Regola di scrittura: si separa solo con quantità, virgola, punto o a capo ----
+describe('regola di scrittura', () => {
   const nomi = (frase: string) => analizza(frase, ALIMENTI).map((v) => [v.testo, v.alimento?.nome ?? null, v.grammi]);
 
-  it('"pasta tonno insalata" → tre alimenti, ognuno chiede i grammi', () => {
+  it('virgola, punto e a capo separano gli alimenti', () => {
+    for (const frase of ['pasta, tonno, insalata', 'pasta. tonno. insalata', 'pasta\ntonno\ninsalata']) {
+      const r = analizza(frase, ALIMENTI);
+      expect(r.map((v) => v.testo)).toEqual(['pasta', 'tonno', 'insalata']);
+      expect(r.every((v) => v.alimento !== null && v.stato === 'manca-quantita')).toBe(true);
+    }
+  });
+
+  it('il punto dentro un numero non separa', () => {
+    expect(voci('1.5 kg cozze')).toMatchObject([{ grammi: 1500 }]);
+    expect(voci('1,5 kg cozze')).toMatchObject([{ grammi: 1500 }]);
+  });
+
+  it('senza separatori è un solo alimento: non indovina, e se non c\'è dice come separare', () => {
     const r = analizza('pasta tonno insalata', ALIMENTI);
-    expect(r.map((v) => v.testo)).toEqual(['pasta', 'tonno', 'insalata']);
-    expect(r.every((v) => v.alimento !== null && v.stato === 'manca-quantita')).toBe(true);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ stato: 'non-trovato', avvisi: ['Alimento non trovato', AVVISO_SEPARA] });
   });
 
-  it('tiene insieme i nomi di più parole: "pasta al pomodoro insalata mista" → due', () => {
-    expect(nomi('pasta al pomodoro insalata mista').map((x) => x[0])).toEqual(['pasta al pomodoro', 'insalata mista']);
-    expect(nomi('petto di pollo patate').map((x) => x[0])).toEqual(['petto di pollo', 'patate']);
-    expect(nomi('yogurt greco miele').map((x) => x[0])).toEqual(['yogurt greco', 'miele']);
+  it('la "e" non separa: i piatti col nome con la "e" si trovano interi', () => {
+    expect(nomi('pasta e fagioli')).toMatchObject([['pasta e fagioli', 'Zuppa di fagioli / legumi', null]]);
+    expect(analizza('pane e olio', ALIMENTI)).toHaveLength(1);
+    expect(analizza('pane, olio', ALIMENTI)).toHaveLength(2);
   });
 
-  it('un nome che è già un alimento non si divide: "caffè latte", "insalata mista"', () => {
+  it('i nomi di più parole restano insieme', () => {
+    expect(nomi('pasta al pomodoro, insalata mista').map((x) => x[0])).toEqual(['pasta al pomodoro', 'insalata mista']);
     expect(analizza('caffè latte', ALIMENTI)).toHaveLength(1);
     expect(analizza('insalata mista', ALIMENTI)).toHaveLength(1);
   });
@@ -208,9 +222,12 @@ describe('frasi senza virgole', () => {
     ]);
   });
 
-  it('la quantità resta all\'alimento a cui è scritta accanto', () => {
-    expect(nomi('2 uova pane').map((x) => x[0])).toEqual(['2 uova', 'pane']);
-    expect(nomi('riso pollo zucchine 200 g')).toMatchObject([
+  it('la quantità separa: "2 uova 100 g pane" → 2 uova (pezzi) e 100 g di pane', () => {
+    expect(nomi('2 uova 100 g pane')).toMatchObject([
+      ['2 uova', expect.stringContaining('Uovo'), 100], // 2 × 50 g, peso a pezzo
+      ['100 g pane', expect.stringContaining('Pane'), 100],
+    ]);
+    expect(nomi('riso, pollo, zucchine 200 g')).toMatchObject([
       ['riso', expect.any(String), null],
       ['pollo', expect.any(String), null],
       ['zucchine 200 g', expect.any(String), 200],
@@ -224,8 +241,8 @@ describe('frasi senza virgole', () => {
   });
 });
 
-// ---- Esempi della finestra (i) della pagina Aggiungi: devono funzionare come sono scritti ----
-describe('esempi della finestra (i)', () => {
+// ---- Una ricetta scritta riga per riga (lo schema della finestra (i) della pagina Aggiungi) ----
+describe('ricetta riga per riga', () => {
   it('ricetta con i grammi, una riga per alimento: tutti riconosciuti con la quantità', () => {
     const r = analizza(
       '280 g riso carnaroli\n250 g piselli\n2 peperoni\n1 kg cozze\n1 cucchiaio di olio evo\n100 ml vino bianco',
@@ -242,7 +259,7 @@ describe('esempi della finestra (i)', () => {
     expect(analizza('350 g gamberoni', ALIMENTI)[0]!.alimento!.id).toBe('gamberi');
   });
   it('senza grammi: riconosce gli alimenti e chiede la quantità', () => {
-    const r = analizza('riso carnaroli piselli peperoni cozze', ALIMENTI);
+    const r = analizza('riso carnaroli, piselli, peperoni, cozze', ALIMENTI);
     expect(r).toHaveLength(4);
     expect(r.every((v) => v.alimento !== null && v.stato === 'manca-quantita')).toBe(true);
   });
@@ -252,12 +269,13 @@ describe('esempi della finestra (i)', () => {
 describe('ingredienti o pizza', () => {
   const ids = (frase: string) => analizza(frase, ALIMENTI).map((v) => v.alimento?.nome ?? null);
 
-  it('"pomodoro mozzarella" sono due alimenti, non la pizza con pomodoro e mozzarella', () => {
-    const r = ids('pomodoro mozzarella');
+  it('"pomodoro, mozzarella" sono due alimenti; senza virgola non diventa la pizza con pomodoro e mozzarella', () => {
+    const r = ids('pomodoro, mozzarella');
     expect(r).toHaveLength(2);
     expect(r.some((n) => /pizza/i.test(n ?? ''))).toBe(false);
-    expect(ids('tonno cipolla').some((n) => /pizza/i.test(n ?? ''))).toBe(false);
-    expect(ids('prosciutto funghi').some((n) => /pizza/i.test(n ?? ''))).toBe(false);
+    for (const frase of ['pomodoro mozzarella', 'tonno cipolla', 'prosciutto funghi']) {
+      expect(ids(frase).some((n) => /pizza/i.test(n ?? ''))).toBe(false);
+    }
   });
   it('scrivendo il nome della pizza resta una pizza', () => {
     expect(ids('pizza margherita')).toEqual(['Pizza margherita']);
@@ -272,9 +290,8 @@ describe('la "e" nel nome della pizza', () => {
     expect(nomi('pizza prosciutto e funghi')).toEqual(['Pizza prosciutto e funghi']);
     expect(nomi('pizza wurstel e patatine')).toEqual(['Pizza wurstel e patatine']);
   });
-  it('dopo la pizza si può ancora aggiungere altro', () => {
-    expect(nomi('pizza margherita e birra')).toEqual(['Pizza margherita', 'Birra']);
-    expect(nomi('pane e olio')).toHaveLength(2);
+  it('dopo la pizza si aggiunge altro con la virgola', () => {
+    expect(nomi('pizza margherita, birra')).toEqual(['Pizza margherita', 'Birra']);
   });
 });
 

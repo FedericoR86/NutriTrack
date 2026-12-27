@@ -15,6 +15,15 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-27-5',
+    voci: [
+      'Nuova regola per scrivere cosa hai mangiato: separa gli alimenti con la quantità ("100 g pasta 50 g tonno"), una virgola, un punto o andando a capo.',
+      'La "e" non separa più: "pasta e fagioli" e "pizza prosciutto e funghi" si trovano interi. Per due alimenti scrivi "pane, olio".',
+      'Se scrivi più alimenti senza separarli, l\'app te lo dice. Lo schema con gli esempi è nel tasto (i) accanto a "Cosa hai mangiato".',
+    ],
+  },
+  {
+    // già pubblicata
     id: '2026-12-27-4',
     voci: ['Pagina Aggiungi: il tasto (i) con gli esempi ora è accanto al titolo "Cosa hai mangiato", come nella pagina Obiettivi.'],
   },
