@@ -15,6 +15,11 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-27-4',
+    voci: ['Pagina Aggiungi: il tasto (i) con gli esempi ora è accanto al titolo "Cosa hai mangiato", come nella pagina Obiettivi.'],
+  },
+  {
+    // già pubblicata
     id: '2026-12-27-3',
     voci: ['Pagina Aggiungi: il pulsante ora si chiama "Analizza la frase" e, con il codice a barre e il tasto (i), sta a destra, più comodo da toccare.'],
   },

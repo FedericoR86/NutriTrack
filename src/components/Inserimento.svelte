@@ -229,15 +229,11 @@
   <span></span>
 </header>
 
-<label class="campo">
-  <span>Cosa hai mangiato</span>
-  <!-- 5 righe: c'è spazio per una ricetta scritta un alimento per riga -->
-  <!-- aperta da "+ Aggiungi" (casella vuota): il cursore è già qui, si scrive subito -->
-  <textarea bind:value={testo} rows="5" use:fuocoIniziale={!testoIniziale && !codiceAperto}></textarea>
-</label>
-<!-- tutti a destra, più comodi da toccare col pollice: (i), codice a barre, Analizza la frase -->
-<div class="azioni">
-  <Info titolo="Come scrivere cosa hai mangiato" pulsante>
+<div class="campo">
+  <!-- la (i) accanto al titolo, come nelle pagine Obiettivi e Calcola (fuori dalla label: toccarla non sposta il cursore) -->
+  <div class="con-info">
+    <label for="cosa-hai-mangiato">Cosa hai mangiato</label>
+    <Info titolo="Come scrivere cosa hai mangiato">
     <p>Scrivi gli alimenti uno per riga, oppure separati da una virgola o da uno spazio. Poi tocca <strong>Analizza la frase</strong>.</p>
     <p><strong>Con i grammi</strong>, per esempio una ricetta:</p>
     <pre class="esempio">280 g riso carnaroli
@@ -251,7 +247,14 @@
     <ul>
       <li>Puoi usare <strong>g</strong>, <strong>kg</strong>, <strong>ml</strong>, i pezzi ("2 peperoni", "1 mela") e i cucchiai ("1 cucchiaio di olio").</li>
     </ul>
-  </Info>
+    </Info>
+  </div>
+  <!-- 5 righe: c'è spazio per una ricetta scritta un alimento per riga -->
+  <!-- aperta da "+ Aggiungi" (casella vuota): il cursore è già qui, si scrive subito -->
+  <textarea id="cosa-hai-mangiato" bind:value={testo} rows="5" use:fuocoIniziale={!testoIniziale && !codiceAperto}></textarea>
+</div>
+<!-- a destra, più comodi da toccare col pollice: codice a barre e Analizza la frase -->
+<div class="azioni">
   {#if !mostraCodice}
     <!-- stesso disegno del pulsante nel Diario (Home.svelte) -->
     <button type="button" class="secondario codice" aria-label="Aggiungi con il codice a barre" title="Codice a barre"
@@ -406,11 +409,20 @@
     color: var(--muted);
     cursor: pointer;
   }
-  .campo span,
+  .campo label,
   legend {
     display: block;
     font-weight: 600;
     margin-bottom: 0.3rem;
+  }
+  .con-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+  }
+  .con-info label {
+    margin-bottom: 0;
   }
   textarea,
   select,
