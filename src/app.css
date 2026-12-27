@@ -815,3 +815,47 @@ body {
 button {
   font: inherit;
 }
+
+/* "Obiettivo acqua raggiunto": nei temi segue lo stile di "Obiettivo raggiunto" delle proteine,
+   con il disegno del tema al posto dell'emoji 🎉 (che resta solo nell'Originale) */
+:root[data-tema] section.acqua .festa .coriandoli {
+  display: none;
+}
+:root[data-tema] section.acqua .festa::before {
+  content: '';
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.4em;
+  vertical-align: -0.3em;
+}
+:root[data-tema='bosco'] section.acqua .festa {
+  background: rgba(98, 176, 112, 0.08);
+  border: 1px solid #5b5a3e;
+  color: var(--text);
+}
+:root[data-tema='bosco'] section.acqua .festa::before {
+  height: 1.45em;
+  vertical-align: -0.4em;
+  background: url('./assets/coccarda.png') center / contain no-repeat;
+}
+:root[data-tema='quaderno'] section.acqua .festa {
+  background: none;
+  border: 1.5px dashed rgba(47, 85, 54, 0.45);
+  color: #2f5536;
+  font-weight: 700;
+}
+/* Quaderno e Lavagna: la goccia d'acqua, come nel titolo "💧 Acqua" */
+:root[data-tema='quaderno'] section.acqua .festa::before,
+:root[data-tema='lavagna'] section.acqua .festa::before {
+  content: '💧';
+  width: auto;
+  height: auto;
+  vertical-align: baseline;
+}
+:root[data-tema='lavagna'] section.acqua .festa {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px dashed rgba(169, 198, 164, 0.6);
+  color: #a9c6a4;
+  font-weight: 700;
+}

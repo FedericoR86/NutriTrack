@@ -8,7 +8,7 @@
   import { vociDelGiorno } from '../lib/db/diario';
   import { tuttiAlimenti } from '../lib/foods/catalogo.svelte';
   import { NUTRIENTI_HOME, arrotonda, calcolaTotali, infoNutriente, type ChiaveHome } from '../lib/nutrients';
-  import { DEL_NUTRIENTE, esitoObiettivo, nomeCorto, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../lib/resoconto';
+  import { esitoObiettivo, nomeCorto, nomeEPeso, riepilogoPasti, segnoEsito, valoreVoce } from '../lib/resoconto';
   import { esitoConStime } from '../lib/stime';
 
   let { impostazioni }: { impostazioni: Impostazioni } = $props();
@@ -57,7 +57,6 @@
       vuoto: d.voci.length === 0 && d.acquaMl === 0,
     })),
   );
-  const totaleSettimana = $derived(righe.reduce((s, r) => s + r.totali[colonna].valore, 0));
   const conObiettivo = $derived(
     NUTRIENTI_HOME.filter((n) => esitoObiettivo(0, impostazioni.obiettivi[n.key], n.unita, true) !== null),
   );
@@ -135,7 +134,6 @@
 
     {#each righe as r (r.giorno)}
       {@const aperto = aperti.includes(r.giorno)}
-      {@const quota = totaleSettimana > 0 ? Math.round((r.totali[colonna].valore / totaleSettimana) * 100) : 0}
       <div class="giorno" class:aperto>
         {#if r.vuoto}
           <div class="intestazione-giorno">
@@ -153,12 +151,6 @@
               <span class="niente">solo acqua</span>
             {/if}
           </button>
-          {#if r.voci.length}
-            <div class="riga-quota">
-              <div class="quota" aria-hidden="true"><div style:width="{quota}%"></div></div>
-              <small>{quota}% {DEL_NUTRIENTE[colonna]} della settimana</small>
-            </div>
-          {/if}
           {#if aperto}
             <div class="dentro" use:inVista={'.giorno'}>
               {#if r.voci.length === 0}<p class="vuoto">Nessun alimento segnato</p>{/if}
@@ -398,8 +390,9 @@
     display: grid;
     grid-template-columns: 1.2rem minmax(0, 1fr) auto;
     gap: 0.4rem;
-    align-items: baseline;
-    padding: 0.7rem 0 0.2rem;
+    align-items: center;
+    /* stesso spazio sopra e sotto: il giorno sta al centro della sua riga */
+    padding: 0.9rem 0;
     border: none;
     background: none;
     color: var(--text);
@@ -429,29 +422,6 @@
   }
   .niente {
     color: var(--muted);
-  }
-  .riga-quota {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0.25rem 0 0.6rem 1.6rem;
-  }
-  .quota {
-    flex: 1;
-    height: 5px;
-    border-radius: 99px;
-    background: var(--track);
-    overflow: hidden;
-  }
-  .quota div {
-    height: 100%;
-    background: #e8892b;
-    transition: width 0.3s;
-  }
-  .riga-quota small {
-    font-size: 0.78rem;
-    color: var(--muted);
-    white-space: nowrap;
   }
   .dentro {
     margin: 0 0 0.8rem 1.6rem;

@@ -320,9 +320,9 @@
             d="M16 7c-1.1 0-1.7 1.6-1.7 3.1 0 1.3.7 2.2 1.7 2.2v5.2" /></svg></span>Diario
     </button>
     <button type="button" class:attiva={vista === 'statistiche'} onclick={() => vai('statistiche')}>
-      <span aria-hidden="true" class="emoji">📊</span>
-      <span aria-hidden="true" class="icona-svg linee"><svg viewBox="0 0 24 24"><path d="M3 21h18" /><path
-            d="M6 21v-6h3v6M10.5 21v-9h3v9M15 21V9h3v12" /><path d="M4 11l5-4 4 2 7-5.5M16.5 3.5H20V7" /></svg></span>Andamento
+      <span aria-hidden="true" class="emoji">📅</span>
+      <span aria-hidden="true" class="icona-svg linee"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path
+            d="M3.5 10h17M8 3v4M16 3v4" /><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2" /></svg></span>Calendario
     </button>
     <button type="button" class:attiva={vista === 'obiettivi'} onclick={() => vai('obiettivi')}>
       <span aria-hidden="true" class="emoji">🎯</span>

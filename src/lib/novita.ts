@@ -15,6 +15,15 @@ export interface Novita {
 
 export const NOVITA: Novita[] = [
   {
+    id: '2026-12-27',
+    voci: [
+      'La sezione "Andamento" ora si chiama "Calendario", con una nuova icona.',
+      'Calendario → Settimana: tolta la barra con la percentuale sotto ogni giorno, e più spazio tra un giorno e l\'altro.',
+      '"Obiettivo acqua raggiunto" ora ha lo stile del tema che hai scelto.',
+    ],
+  },
+  {
+    // già pubblicata
     id: '2026-12-26-9',
     voci: [
       'Se scrivi "pomodoro mozzarella" l\'app trova i due alimenti e non più la pizza. Per la pizza scrivi "pizza…" o il suo nome (margherita, capricciosa…).',

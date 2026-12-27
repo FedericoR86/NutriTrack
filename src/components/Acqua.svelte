@@ -129,7 +129,8 @@
     {/if}
   </p>
   {#if raggiunto}
-    <p class="festa">🎉 Obiettivo acqua raggiunto!</p>
+    <!-- nei temi l'emoji si nasconde e al suo posto c'è il disegno del tema (app.css) -->
+    <p class="festa"><span class="coriandoli" aria-hidden="true">🎉</span>Obiettivo acqua raggiunto!</p>
   {/if}
   {#if errore}<p class="errore">{errore}</p>{/if}
 </section>
@@ -311,6 +312,9 @@
     font-weight: 600;
     background: color-mix(in srgb, var(--acqua) 18%, transparent);
     animation: compare 0.5s;
+  }
+  .coriandoli {
+    margin-right: 0.4em;
   }
   @keyframes compare {
     from {

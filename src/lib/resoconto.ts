@@ -88,7 +88,7 @@ export function nomeEPeso(
 }
 
 /**
- * Nome corto per l'Andamento: "Mozzarella vaccina (fior di latte)" → "Mozzarella vaccina".
+ * Nome corto per il Calendario: "Mozzarella vaccina (fior di latte)" → "Mozzarella vaccina".
  * "(a crudo)" invece resta, perché dice come è stato pesato: "Hamburger di pollo, solo carne (a crudo)".
  */
 export function nomeCorto(nome: string): string {
