@@ -31,7 +31,7 @@
     font: italic 700 0.8rem/1 Georgia, serif;
     cursor: pointer;
   }
-  /* stessa misura dei pulsanti "Rianalizza" e codice a barre, con la "i" tonda dentro */
+  /* stessa misura dei pulsanti "Analizza la frase" e codice a barre, con la "i" tonda dentro */
   .info-pulsante {
     display: flex;
     align-items: center;

@@ -235,20 +235,10 @@
   <!-- aperta da "+ Aggiungi" (casella vuota): il cursore è già qui, si scrive subito -->
   <textarea bind:value={testo} rows="5" use:fuocoIniziale={!testoIniziale && !codiceAperto}></textarea>
 </label>
+<!-- tutti a destra, più comodi da toccare col pollice: (i), codice a barre, Analizza la frase -->
 <div class="azioni">
-  <button type="button" class="secondario" onclick={rianalizza}>Rianalizza la frase</button>
-  {#if !mostraCodice}
-    <!-- stesso disegno del pulsante nel Diario (Home.svelte) -->
-    <button type="button" class="secondario codice" aria-label="Aggiungi con il codice a barre" title="Codice a barre"
-      onclick={() => (mostraCodice = true)}>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
-        <rect x="2" y="5" width="2" height="14" /><rect x="6" y="5" width="1" height="14" /><rect x="9" y="5" width="2" height="14" />
-        <rect x="13" y="5" width="1" height="14" /><rect x="16" y="5" width="3" height="14" /><rect x="21" y="5" width="1" height="14" />
-      </svg>
-    </button>
-  {/if}
   <Info titolo="Come scrivere cosa hai mangiato" pulsante>
-    <p>Scrivi gli alimenti uno per riga, oppure separati da una virgola o da uno spazio. Poi tocca <strong>Rianalizza la frase</strong>.</p>
+    <p>Scrivi gli alimenti uno per riga, oppure separati da una virgola o da uno spazio. Poi tocca <strong>Analizza la frase</strong>.</p>
     <p><strong>Con i grammi</strong>, per esempio una ricetta:</p>
     <pre class="esempio">280 g riso carnaroli
 250 g piselli
@@ -262,6 +252,17 @@
       <li>Puoi usare <strong>g</strong>, <strong>kg</strong>, <strong>ml</strong>, i pezzi ("2 peperoni", "1 mela") e i cucchiai ("1 cucchiaio di olio").</li>
     </ul>
   </Info>
+  {#if !mostraCodice}
+    <!-- stesso disegno del pulsante nel Diario (Home.svelte) -->
+    <button type="button" class="secondario codice" aria-label="Aggiungi con il codice a barre" title="Codice a barre"
+      onclick={() => (mostraCodice = true)}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+        <rect x="2" y="5" width="2" height="14" /><rect x="6" y="5" width="1" height="14" /><rect x="9" y="5" width="2" height="14" />
+        <rect x="13" y="5" width="1" height="14" /><rect x="16" y="5" width="3" height="14" /><rect x="21" y="5" width="1" height="14" />
+      </svg>
+    </button>
+  {/if}
+  <button type="button" class="secondario" onclick={rianalizza}>Analizza la frase</button>
 </div>
 
 {#if mostraCodice}
@@ -429,6 +430,7 @@
   .azioni {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.5rem;
   }
   .secondario {
